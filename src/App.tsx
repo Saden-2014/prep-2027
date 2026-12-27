@@ -1,0 +1,999 @@
+import React, { useEffect, useState } from 'react';
+import { CopyButton } from '@instinct/files';
+import { subjects, subjectGlyph } from './subjects';
+import type { Lesson, Q, QKind, Subject, Unit } from './types';
+import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
+import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
+import { exams, GOVS, type Exam, type ExamStage } from './exams';
+
+type Mode = 'explain' | 'solve' | 'exam';
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null };
+
+const KIND: Record<QKind, { en: string; ar: string }> = {
+    mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
+    tf: { en: 'True or false', ar: 'صح أو خطأ' },
+    fill: { en: 'Fill in the blank', ar: 'أكمل' },
+    why: { en: 'Explain why', ar: 'علّل' },
+    calc: { en: 'Problems and applications', ar: 'مسائل وتطبيقات' },
+};
+const KIND_ORDER: QKind[] = ['mcq', 'tf', 'fill', 'why', 'calc'];
+const SEG_ORDER: Mode[] = ['explain', 'solve', 'exam'];
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+function Ico({ back = false, play = false }: { back?: boolean; play?: boolean }) {
+    if (play) {
+        return (
+            <svg className="p2-ico p2-ico-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8.5 5.5 19 12 8.5 18.5z" />
+            </svg>
+        );
+    }
+    return (
+        <svg className="p2-ico" viewBox="0 0 24 24" aria-hidden="true">
+            {back ? <path d="M19.5 12H5M10.5 6l-6 6 6 6" /> : <path d="M4.5 12h14.5M13.5 6l6 6-6 6" />}
+        </svg>
+    );
+}
+
+function useAnswers() {
+    const [snap, setSnap] = useState(() => ({ ...snapshot() }));
+    useEffect(() => {
+        init();
+        setSnap({ ...snapshot() });
+        return subscribe(() => setSnap({ ...snapshot() }));
+    }, []);
+    return snap;
+}
+
+function parseRoute(): Route {
+    try {
+        const p = new URLSearchParams(window.location.search);
+        const s = p.get('s');
+        const l = p.get('l');
+        const m = p.get('m');
+        const st = p.get('st');
+        const ex = p.get('e');
+        return {
+            mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
+            subject: s && subjects.some((x) => x.id === s) ? s : null,
+            lesson: l || null,
+            stage: st === 'nov' || st === 'final' ? st : st === 'oct' ? 'oct' : null,
+            exam: ex && exams.some((x) => x.id === ex) ? ex : null,
+        };
+    } catch (e) {
+        return { mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+    }
+}
+
+function writeRoute(r: Route) {
+    try {
+        const p = new URLSearchParams();
+        if (r.mode === 'solve') p.set('m', 'solve');
+        if (r.mode === 'exam') p.set('m', 'exam');
+        if (r.subject) p.set('s', r.subject);
+        if (r.lesson) p.set('l', r.lesson);
+        if (r.mode === 'exam' && r.stage) p.set('st', r.stage);
+        if (r.mode === 'exam' && r.exam) p.set('e', r.exam);
+        const qs = p.toString();
+        window.history.pushState({}, '', qs ? '?' + qs : window.location.pathname);
+    } catch (e) {
+        /* history is unavailable in some viewers */
+    }
+}
+
+function findSubject(id: string | null): Subject | null {
+    return id ? subjects.find((s) => s.id === id) || null : null;
+}
+
+function findLesson(subject: Subject | null, id: string | null): { unit: Unit; lesson: Lesson } | null {
+    if (!subject || !id) return null;
+    for (const u of subject.units) {
+        const l = u.lessons.find((x) => x.id === id);
+        if (l) return { unit: u, lesson: l };
+    }
+    return null;
+}
+
+function key(lessonId: string, i: number) {
+    return `${lessonId}:${i}`;
+}
+
+/** Pick the lesson text in the site language, falling back to the language it was written in. */
+function lessonText(lesson: Lesson, subject: Subject, lang: Lang) {
+    const variant = lang === 'ar' ? lesson.ar : lesson.en;
+    if (variant) return { t: variant, rtl: lang === 'ar', translated: true as const };
+    return {
+        t: { title: lesson.title, terms: lesson.terms, secs: lesson.secs, qs: lesson.qs },
+        rtl: subject.lang === 'ar',
+        translated: subject.lang === lang,
+    };
+}
+
+/** Unit title and blurb in the site language, falling back to the language they were written in. */
+function unitText(u: Unit, lang: Lang) {
+    if (lang === 'ar' && u.ar) return u.ar;
+    if (lang === 'en' && u.en) return u.en;
+    return { title: u.title, blurb: u.blurb };
+}
+
+function lessonStats(lesson: Lesson, data: Record<string, string>) {
+    const total = lesson.qs.length;
+    let done = 0;
+    lesson.qs.forEach((_, i) => {
+        if (data[key(lesson.id, i)]) done += 1;
+    });
+    return { done, total };
+}
+
+function subjectStats(s: Subject, data: Record<string, string>) {
+    let done = 0;
+    let total = 0;
+    s.units.forEach((u) =>
+        u.lessons.forEach((l) => {
+            const st = lessonStats(l, data);
+            done += st.done;
+            total += st.total;
+        }),
+    );
+    return { done, total };
+}
+
+function Bar({ done, total }: { done: number; total: number }) {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return (
+        <span className="p2-bar" aria-hidden="true">
+            <span className="p2-bar-fill" style={{ width: `${pct}%` }} />
+        </span>
+    );
+}
+
+/* ---------- top bar ---------- */
+
+function TopBar({
+    route,
+    lang,
+    onMode,
+    onLang,
+    onHome,
+}: {
+    route: Route;
+    lang: Lang;
+    onMode: (m: Mode) => void;
+    onLang: (l: Lang) => void;
+    onHome: () => void;
+}) {
+    const t = T[lang];
+    return (
+        <div className="p2-top">
+            <div className="p2-top-in">
+                <button type="button" className="p2-brand" onClick={onHome} aria-label={t.allSubjects}>
+                    <span className="p2-mark" aria-hidden="true">{lang === 'ar' ? 'ت' : 'P'}</span>
+                    <span className="p2-brand-txt">
+                        <strong>Prep 2027</strong>
+                        <small>{t.brandSub}</small>
+                    </span>
+                </button>
+                <div className="p2-seg p2-seg-3" role="tablist" aria-label="Section">
+                    <span
+                        className="p2-seg-pill"
+                        style={{ transform: `translateX(${SEG_ORDER.indexOf(route.mode) * 100}%)` }}
+                        aria-hidden="true"
+                    />
+                    {SEG_ORDER.map((m) => (
+                        <button
+                            key={m}
+                            type="button"
+                            role="tab"
+                            aria-selected={route.mode === m}
+                            className={`p2-seg-btn${route.mode === m ? ' is-on' : ''}`}
+                            onClick={() => onMode(m)}
+                        >
+                            <span className="p2-seg-ar">{m === 'explain' ? t.explain : m === 'solve' ? t.solve : t.exams}</span>
+                        </button>
+                    ))}
+                </div>
+                <button
+                    type="button"
+                    className="p2-lang"
+                    onClick={() => onLang(lang === 'ar' ? 'en' : 'ar')}
+                    aria-label={t.langSwitch}
+                    title={t.langSwitch}
+                >
+                    {lang === 'ar' ? 'EN' : 'ع'}
+                </button>
+            </div>
+        </div>
+    );
+}
+
+
+/* ---------- splash ---------- */
+
+function Splash({ lang, onDone }: { lang: Lang; onDone: () => void }) {
+    const t = T[lang];
+    const [leaving, setLeaving] = useState(false);
+    useEffect(() => {
+        const a = window.setTimeout(() => setLeaving(true), 1400);
+        const b = window.setTimeout(() => onDone(), 2000);
+        return () => {
+            window.clearTimeout(a);
+            window.clearTimeout(b);
+        };
+    }, [onDone]);
+    return (
+        <div className={`p2-splash${leaving ? ' is-leaving' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={() => onDone()}>
+            <div className="p2-splash-glow" aria-hidden="true" />
+            <div className="p2-splash-mark" aria-hidden="true">{lang === 'ar' ? 'ت' : 'P'}</div>
+            <h1 className="p2-splash-name">Prep 2027</h1>
+            <p className="p2-splash-sub">{t.brandSub}</p>
+            <p className="p2-splash-line">{t.splashLine}</p>
+            <div className="p2-splash-bar" aria-hidden="true"><span /></div>
+        </div>
+    );
+}
+
+/* ---------- home ---------- */
+
+function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: string) => void }) {
+    const { data } = useAnswers();
+    const t = T[lang];
+    const solve = route.mode === 'solve';
+    const lessonCount = subjects.reduce((n, s) => n + s.units.reduce((m, u) => m + u.lessons.length, 0), 0);
+    const qCount = subjects.reduce(
+        (n, s) => n + s.units.reduce((m, u) => m + u.lessons.reduce((k, l) => k + l.qs.length, 0), 0),
+        0,
+    );
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <header className="p2-cover">
+                <div className="p2-cover-glow" aria-hidden="true" />
+                <p className="p2-cover-kicker">{t.homeKicker}</p>
+                <h1 className="p2-cover-name">Prep 2027</h1>
+                <p className="p2-cover-sub">{t.brandSub}</p>
+                <p className="p2-cover-line">{solve ? t.homeSolveSub : t.homeExplainSub}</p>
+                <div className="p2-cover-stats">
+                    <span><strong>{subjects.length}</strong> {t.statSubjects}</span>
+                    <span><strong>{lessonCount}</strong> {t.statLessons}</span>
+                    <span><strong>{qCount}</strong> {t.statQuestions}</span>
+                </div>
+            </header>
+
+            <h2 className="p2-section-title">{solve ? t.homeSolveTitle : t.homeExplainTitle}</h2>
+
+            <div className="p2-grid">
+                {subjects.map((s) => {
+                    const lessons = s.units.reduce((m, u) => m + u.lessons.length, 0);
+                    const st = subjectStats(s, data);
+                    const primary = lang === 'ar' ? s.nameAr : s.name;
+                    const secondary = lang === 'ar' ? s.name : s.nameAr;
+                    return (
+                        <button
+                            key={s.id}
+                            type="button"
+                            className="p2-subj"
+                            style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}
+                            onClick={() => onOpen(s.id)}
+                        >
+                            <span className="p2-subj-glow" aria-hidden="true" />
+                            <span className={`p2-subj-glyph${subjectGlyph(s, lang).length > 1 ? ' is-word' : ''}`} aria-hidden="true">{subjectGlyph(s, lang)}</span>
+                            <span className="p2-subj-body">
+                                <span className="p2-subj-name">{primary}</span>
+                                <span className="p2-subj-ar">{secondary}</span>
+                                <span className="p2-subj-meta">
+                                    {s.units.length} {t.units} · {lessons} {t.lessons}
+                                </span>
+                                {solve && (
+                                    <span className="p2-subj-prog">
+                                        <Bar done={st.done} total={st.total} />
+                                        <span className="p2-subj-prog-txt">{st.done} / {st.total}</span>
+                                    </span>
+                                )}
+                            </span>
+                            <span className="p2-subj-arrow" aria-hidden="true"><Ico /></span>
+                        </button>
+                    );
+                })}
+            </div>
+
+            {solve && <AnswersCard lang={lang} />}
+
+            <p className="p2-foot">{t.homeFoot}</p>
+        </div>
+    );
+}
+
+/* ---------- subject ---------- */
+
+function SubjectView({
+    subject,
+    route,
+    lang,
+    onOpen,
+    onBack,
+}: {
+    subject: Subject;
+    route: Route;
+    lang: Lang;
+    onOpen: (lessonId: string) => void;
+    onBack: () => void;
+}) {
+    const { data } = useAnswers();
+    const t = T[lang];
+    const solve = route.mode === 'solve';
+    const lessons = subject.units.reduce((m, u) => m + u.lessons.length, 0);
+    const st = subjectStats(subject, data);
+    const primary = lang === 'ar' ? subject.nameAr : subject.name;
+    const secondary = lang === 'ar' ? subject.name : subject.nameAr;
+
+    return (
+        <div
+            className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`}
+            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+            style={{ '--ac': subject.accent, '--ac2': subject.accent2 } as React.CSSProperties}
+        >
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {t.allSubjects}
+            </button>
+
+            <header className="p2-subj-head">
+                <span className={`p2-subj-glyph p2-subj-glyph-lg${subjectGlyph(subject, lang).length > 1 ? ' is-word' : ''}`} aria-hidden="true">{subjectGlyph(subject, lang)}</span>
+                <div>
+                    <h1 className="p2-h1">{primary}</h1>
+                    <p className="p2-h1-ar" dir={lang === 'ar' ? 'ltr' : 'rtl'}>{secondary}</p>
+                    <p className="p2-subj-blurb">{lang === 'en' && subject.blurbEn ? subject.blurbEn : subject.blurb}</p>
+                    <p className="p2-subj-meta2">
+                        {subject.units.length} {t.units} · {lessons} {t.lessons}
+                        {solve ? ` · ${t.answeredOf(st.done, st.total)}` : ''}
+                    </p>
+                </div>
+            </header>
+
+            {subject.bookUrl && (
+                <a className="p2-book" href={subject.bookUrl} target="_blank" rel="noreferrer">
+                    <span aria-hidden="true">▤</span>
+                    <span>
+                        <strong>{t.officialBook}</strong>
+                        <small>{subject.book}</small>
+                    </span>
+                </a>
+            )}
+
+            {subject.units.map((u) => (
+                <section className="p2-card p2-unit" key={u.n}>
+                    <div className="p2-unit-head">
+                        <span className="p2-unit-num">{u.n}</span>
+                        <div>
+                            <h2 className="p2-h2">
+                                {t.unit} {u.n} · {unitText(u, lang).title}
+                            </h2>
+                            <p className="p2-unit-blurb">{unitText(u, lang).blurb}</p>
+                        </div>
+                    </div>
+                    <ul className="p2-lessons">
+                        {u.lessons.map((l) => {
+                            const ls = lessonStats(l, data);
+                            const title = lang === 'ar' && l.ar ? l.ar.title : lang === 'en' && l.en ? l.en.title : l.title;
+                            return (
+                                <li key={l.id}>
+                                    <button type="button" className="p2-lesson" onClick={() => onOpen(l.id)}>
+                                        <span className="p2-lesson-main">
+                                            <span className="p2-lesson-n">{lessonNo(l.n, lang)}</span>
+                                            <span className="p2-lesson-t">{title}</span>
+                                        </span>
+                                        <span className="p2-lesson-side">
+                                            {solve ? (
+                                                <span className="p2-lesson-prog">
+                                                    <Bar done={ls.done} total={ls.total} />
+                                                    <span>{ls.done}/{ls.total}</span>
+                                                </span>
+                                            ) : (
+                                                <span className="p2-lesson-go">{t.explain} <Ico /></span>
+                                            )}
+                                        </span>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            ))}
+        </div>
+    );
+}
+
+/* ---------- video ---------- */
+
+function VideoCard({ v, lang }: { v: NonNullable<Lesson['video']>; lang: Lang }) {
+    const t = T[lang];
+    const href = `https://drive.google.com/file/d/${v.id}/view`;
+    return (
+        <section className="p2-card p2-video">
+            <div className="p2-video-in">
+                <a className="p2-video-poster" href={href} target="_blank" rel="noreferrer">
+                    <span className="p2-video-play" aria-hidden="true"><Ico play /></span>
+                    <span className="p2-video-t">{v.title}</span>
+                    {v.meta && <span className="p2-video-meta">{v.meta}</span>}
+                    <span className="p2-video-open">{t.videoOpen}</span>
+                </a>
+            </div>
+            <div className="p2-video-foot">{t.videoNote}</div>
+        </section>
+    );
+}
+
+/* ---------- question ---------- */
+
+function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId: string; lang: Lang }) {
+    const { data } = useAnswers();
+    const t = T[lang];
+    const k = key(lessonId, index);
+    const raw = data[k] || '';
+    const [open, setOpen] = useState(false);
+    const [showHint, setShowHint] = useState(false);
+
+    const isChoice = q.k === 'mcq' || q.k === 'tf';
+    const picked = isChoice && raw !== '' ? Number(raw) : null;
+    const correct = q.k === 'mcq' ? q.a : q.k === 'tf' ? (q.a ? 0 : 1) : -1;
+    const answerText = q.k === 'mcq' ? `${LETTERS[q.a]}. ${q.o[q.a]}` : q.k === 'tf' ? (q.a ? t.trueLabel : t.falseLabel) : q.a;
+    const done = isChoice ? picked !== null : raw.length > 0;
+
+    return (
+        <div className={`p2-q${done ? ' is-done' : ''}`}>
+            <div className="p2-q-head">
+                <span className="p2-q-num">{index + 1}</span>
+                <p className="p2-q-text">{q.q}</p>
+            </div>
+
+            {q.k === 'mcq' && (
+                <div className="p2-opts">
+                    {q.o.map((opt, i) => {
+                        const state = picked === null ? '' : i === correct ? ' is-right' : i === picked ? ' is-wrong' : '';
+                        return (
+                            <button
+                                key={i}
+                                type="button"
+                                className={`p2-opt${state}`}
+                                aria-pressed={picked === i}
+                                onClick={() => setAnswer(k, String(i))}
+                            >
+                                <span className="p2-opt-letter">{LETTERS[i] || i + 1}</span>
+                                <span className="p2-opt-text">{opt}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            {q.k === 'tf' && (
+                <div className="p2-opts p2-opts-tf">
+                    {[t.trueLabel, t.falseLabel].map((opt, i) => {
+                        const state = picked === null ? '' : i === correct ? ' is-right' : i === picked ? ' is-wrong' : '';
+                        return (
+                            <button
+                                key={opt}
+                                type="button"
+                                className={`p2-opt${state}`}
+                                aria-pressed={picked === i}
+                                onClick={() => setAnswer(k, String(i))}
+                            >
+                                <span className="p2-opt-text">{opt}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            {!isChoice && (
+                <textarea
+                    className="p2-input"
+                    rows={3}
+                    value={raw}
+                    placeholder={t.placeholder}
+                    aria-label={t.placeholder}
+                    onChange={(ev) => setAnswer(k, ev.target.value)}
+                />
+            )}
+
+            {q.h && (
+                <div className="p2-hint-wrap">
+                    <button
+                        type="button"
+                        className={`p2-hint-btn${showHint ? ' is-open' : ''}`}
+                        onClick={() => setShowHint(!showHint)}
+                        aria-expanded={showHint}
+                    >
+                        <span className="p2-bulb" aria-hidden="true">◐</span>
+                        {showHint ? t.hideHint : t.hint}
+                    </button>
+                    {showHint && <p className="p2-hint">{q.h}</p>}
+                </div>
+            )}
+
+            <div className="p2-q-foot">
+                <button
+                    type="button"
+                    className={`p2-reveal${open ? ' is-open' : ''}`}
+                    onClick={() => setOpen(!open)}
+                    aria-expanded={open}
+                >
+                    {open ? t.hideAnswer : t.showAnswer}
+                    <span className="p2-chev" aria-hidden="true">▾</span>
+                </button>
+                {!isChoice && raw.length > 0 && (
+                    <button type="button" className="p2-clear" onClick={() => clearAnswer(k)}>
+                        {t.clear}
+                    </button>
+                )}
+            </div>
+
+            {open && (
+                <div className="p2-answer">
+                    <p><span className="p2-answer-label">{t.answerLabel} </span>{answerText}</p>
+                    {q.e && <p className="p2-answer-note">{q.e}</p>}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function QuestionList({ lesson, qs, lang }: { lesson: Lesson; qs: Q[]; lang: Lang }) {
+    const groups = KIND_ORDER.map((kd) => ({ kd, items: qs.filter((q) => q.k === kd) })).filter((g) => g.items.length);
+    let counter = 0;
+    return (
+        <div className="p2-qs">
+            {groups.map((g) => (
+                <div className="p2-qgroup" key={g.kd}>
+                    <h3 className="p2-h3">
+                        <span className="p2-h3-en">{KIND[g.kd][lang]}</span>
+                        <span className="p2-count">{g.items.length}</span>
+                    </h3>
+                    {g.items.map((q) => {
+                        const at = counter;
+                        counter += 1;
+                        return <Question key={at} q={q} index={at} lessonId={lesson.id} lang={lang} />;
+                    })}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+/* ---------- lesson ---------- */
+
+function LessonView({
+    subject,
+    unit,
+    lesson,
+    route,
+    lang,
+    onMode,
+    onBack,
+    onGo,
+}: {
+    subject: Subject;
+    unit: Unit;
+    lesson: Lesson;
+    route: Route;
+    lang: Lang;
+    onMode: (m: Mode) => void;
+    onBack: () => void;
+    onGo: (lessonId: string) => void;
+}) {
+    const { data } = useAnswers();
+    const t = T[lang];
+    const solve = route.mode === 'solve';
+    const { t: text, rtl, translated } = lessonText(lesson, subject, lang);
+    const st = lessonStats(lesson, data);
+    const flat = subject.units.flatMap((u) => u.lessons);
+    const at = flat.findIndex((l) => l.id === lesson.id);
+    const next = at >= 0 && at < flat.length - 1 ? flat[at + 1] : null;
+    const unitTitle = unitText(unit, lang).title;
+
+    return (
+        <div
+            className={`p2-view${rtl ? ' p2-rtl' : ''}`}
+            dir={rtl ? 'rtl' : 'ltr'}
+            style={{ '--ac': subject.accent, '--ac2': subject.accent2 } as React.CSSProperties}
+        >
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {lang === 'ar' ? subject.nameAr : subject.name}
+            </button>
+
+            <header className="p2-lesson-head">
+                <p className="p2-kicker">
+                    {lang === 'ar' ? subject.nameAr : subject.name} · {t.unit} {unit.n} · {lessonNo(lesson.n, lang)}
+                </p>
+                <h1 className="p2-h1">{text.title}</h1>
+                {!translated && (
+                    <p className="p2-orig-chip">{t.originalChip(subject.lang)}</p>
+                )}
+                <div className="p2-lesson-meta">
+                    <span>{text.terms.length} {t.terms}</span>
+                    <span>{text.qs.length} {t.questions}</span>
+                    {solve && <span className="p2-lesson-meta-prog">{st.done} / {st.total} {t.answered}</span>}
+                </div>
+                {solve && <Bar done={st.done} total={st.total} />}
+            </header>
+
+            {!solve && (
+                <>
+                    {lesson.video && <VideoCard v={lesson.video} lang={lang} />}
+
+                    {text.terms.length > 0 && (
+                        <section className="p2-card">
+                            <h2 className="p2-h2">{t.keyTerms}</h2>
+                            <dl className="p2-terms" dir={rtl ? 'rtl' : 'ltr'}>
+                                {text.terms.map((term) => (
+                                    <div className="p2-term" key={term.t}>
+                                        <dt dir="ltr">{term.t}</dt>
+                                        {term.d && <dd>{term.d}</dd>}
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
+                    )}
+
+                    {text.secs.map((s, i) => (
+                        <section className="p2-card" key={s.h}>
+                            <h2 className="p2-h2">
+                                <span className="p2-h2-num">{i + 1}</span>
+                                {s.h}
+                            </h2>
+                            <div className="p2-prose" dir={rtl ? 'rtl' : 'ltr'}>
+                                {s.p.map((p, j) => (
+                                    <p key={j}>{p}</p>
+                                ))}
+                            </div>
+                        </section>
+                    ))}
+
+                    <div className="p2-cta">
+                        <button type="button" className="p2-btn" onClick={() => onMode('solve')}>
+                            {t.solveCta} <Ico />
+                        </button>
+                    </div>
+                </>
+            )}
+
+            {solve && (
+                <>
+                    <QuestionList lesson={lesson} qs={text.qs} lang={lang} />
+                    <div className="p2-lesson-nav">
+                        <button type="button" className="p2-btn-ghost" onClick={() => onMode('explain')}>
+                            <Ico back /> {t.backToExplain}
+                        </button>
+                        {next && (
+                            <button type="button" className="p2-btn-ghost" onClick={() => onGo(next.id)}>
+                                {next.n} <Ico />
+                            </button>
+                        )}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
+
+/* ---------- answers ---------- */
+
+function buildExport(data: Record<string, string>, lang: Lang): string {
+    const t = T[lang];
+    const lines: string[] = [`تانية إعدادي — الترم الأول · ${t.myAnswers}`, `Saved ${new Date().toLocaleString()}`, ''];
+    let total = 0;
+    subjects.forEach((s) => {
+        const subjLines: string[] = [];
+        s.units.forEach((u) => {
+            u.lessons.forEach((l) => {
+                const text = lessonText(l, s, lang).t;
+                const lessonLines: string[] = [];
+                l.qs.forEach((q, i) => {
+                    const v = data[key(l.id, i)];
+                    if (!v) return;
+                    total += 1;
+                    let mine = v;
+                    if (q.k === 'mcq') mine = `${LETTERS[Number(v)] || v}. ${q.o[Number(v)] || ''}`;
+                    if (q.k === 'tf') mine = Number(v) === 0 ? t.trueLabel : t.falseLabel;
+                    lessonLines.push(`Q${i + 1}. ${text.qs[i]?.q || q.q}`);
+                    lessonLines.push(`My answer: ${mine}`);
+                    lessonLines.push('');
+                });
+                if (lessonLines.length) subjLines.push(`${l.n} — ${text.title}`, ...lessonLines);
+            });
+        });
+        if (subjLines.length) lines.push(`== ${lang === 'ar' ? s.nameAr : s.name} ==`, ...subjLines);
+    });
+    if (total === 0) lines.push(t.noAnswersYet);
+    return lines.join('\n');
+}
+
+function AnswersCard({ lang }: { lang: Lang }) {
+    const { data, backend } = useAnswers();
+    const t = T[lang];
+    const [show, setShow] = useState(false);
+    const count = Object.keys(data).length;
+    const text = buildExport(data, lang);
+
+    return (
+        <section className="p2-card p2-answers">
+            <h2 className="p2-h2">
+                {t.myAnswers}
+                <span className="p2-count">{count}</span>
+            </h2>
+            <p className="p2-prose p2-answers-note">
+                {count === 0 ? t.answersEmpty : `${t.answersCount(count)} · ${t.savedIn(backend)}.`}
+            </p>
+            {backend === 'memory' && <p className="p2-warn">{t.memoryWarn}</p>}
+            <div className="p2-answers-actions">
+                <button type="button" className="p2-btn-sm" onClick={() => setShow(!show)}>
+                    {show ? t.hideMine : t.showMine}
+                </button>
+                <CopyButton text={text} label={t.copyMine} variant="secondary" />
+            </div>
+            {show && <textarea className="p2-input p2-input-read" readOnly value={text} aria-label={t.myAnswers} />}
+        </section>
+    );
+}
+
+/* ---------- exams ---------- */
+
+const STAGE_ORDER: ExamStage[] = ['oct', 'nov', 'final'];
+
+function stageLabel(stage: ExamStage, t: (typeof T)['ar']) {
+    return stage === 'oct' ? t.stageOct : stage === 'nov' ? t.stageNov : t.stageFinal;
+}
+
+function subjectOf(id: string) {
+    return subjects.find((s) => s.id === id) || null;
+}
+
+function ExamHome({
+    route,
+    lang,
+    onStage,
+    onOpen,
+}: {
+    route: Route;
+    lang: Lang;
+    onStage: (s: ExamStage) => void;
+    onOpen: (id: string) => void;
+}) {
+    const t = T[lang];
+    const stage: ExamStage = route.stage || 'oct';
+    const papers = exams.filter((e) => e.stage === stage);
+    const govs = GOVS.filter((g) => papers.some((e) => e.gov === g.id));
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <header className="p2-subj-head">
+                <span className="p2-subj-glyph p2-subj-glyph-lg" aria-hidden="true">؟</span>
+                <div>
+                    <h1 className="p2-h1">{t.exams}</h1>
+                    <p className="p2-subj-blurb">{t.examsSub}</p>
+                    <p className="p2-subj-meta2">{t.examSample}</p>
+                </div>
+            </header>
+
+            <div className="p2-stages" role="tablist" aria-label={t.exams}>
+                {STAGE_ORDER.map((s) => (
+                    <button
+                        key={s}
+                        type="button"
+                        role="tab"
+                        aria-selected={s === stage}
+                        className={`p2-stage${s === stage ? ' is-on' : ''}`}
+                        onClick={() => onStage(s)}
+                    >
+                        {stageLabel(s, t)}
+                    </button>
+                ))}
+            </div>
+
+            {govs.length === 0 && <p className="p2-empty">{t.answersEmpty}</p>}
+
+            {govs.map((g) => (
+                <section className="p2-card p2-gov" key={g.id}>
+                    <div className="p2-gov-head">
+                        <span className="p2-gov-pin" aria-hidden="true">◈</span>
+                        <h2 className="p2-h2">{lang === 'ar' ? `محافظة ${g.ar}` : g.en}</h2>
+                    </div>
+                    <ul className="p2-lessons">
+                        {papers
+                            .filter((e) => e.gov === g.id)
+                            .map((e) => {
+                                const subj = subjectOf(e.subject);
+                                const name = subj ? (lang === 'ar' ? subj.nameAr : subj.name) : e.subject;
+                                const qn = e.sections.reduce((n, sec) => n + sec.items.length, 0);
+                                return (
+                                    <li key={e.id}>
+                                        <button type="button" className="p2-lesson" onClick={() => onOpen(e.id)}>
+                                            <span className="p2-lesson-main">
+                                                <span className="p2-lesson-n">{name}</span>
+                                                <span className="p2-lesson-t">
+                                                    {stageLabel(e.stage, t)} · {t.examQuestions(qn)} · {t.examMarks(e.total)} · {e.duration}
+                                                </span>
+                                            </span>
+                                            <span className="p2-lesson-side">
+                                                <Ico />
+                                            </span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                    </ul>
+                </section>
+            ))}
+        </div>
+    );
+}
+
+function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () => void }) {
+    const t = T[lang];
+    const [zoom, setZoom] = useState<string | null>(null);
+    const subj = subjectOf(exam.subject);
+    const gov = GOVS.find((g) => g.id === exam.gov);
+    const govName = gov ? (lang === 'ar' ? gov.ar : gov.en) : exam.gov;
+    const subjName = subj ? (lang === 'ar' ? subj.nameAr : subj.name) : exam.subject;
+    const stage = stageLabel(exam.stage, t);
+    return (
+        <div
+            className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`}
+            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+            style={{ '--ac': subj?.accent || '#2fd6c4', '--ac2': subj?.accent2 || '#3b9cff' } as React.CSSProperties}
+        >
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {t.backToExams}
+            </button>
+
+            <header className="p2-exam-head">
+                <p className="p2-exam-kicker">
+                    {lang === 'ar' ? `محافظة ${govName}` : govName} · {stage}
+                </p>
+                <h1 className="p2-h1">{subjName}</h1>
+                <p className="p2-subj-meta2">
+                    {t.examDuration}: {exam.duration} · {t.examTotal}: {t.examMarks(exam.total)}
+                </p>
+                <p className="p2-exam-sample">{t.examSample}</p>
+            </header>
+
+            <section className="p2-card p2-answer">
+                <div className="p2-exam-sec-head">
+                    <h2 className="p2-h2">{t.examPaper}</h2>
+                </div>
+                <p className="p2-answer-note">{t.answerNote}</p>
+                {exam.paper.map((src, i) => (
+                    <img
+                        key={i}
+                        className="p2-answer-img"
+                        src={src}
+                        alt={t.paperSheetLabel(govName, stage)}
+                        loading="lazy"
+                        onClick={() => setZoom(src)}
+                    />
+                ))}
+            </section>
+
+            <section className="p2-card p2-answer">
+                <div className="p2-exam-sec-head">
+                    <h2 className="p2-h2">{t.answerModel}</h2>
+                </div>
+                <p className="p2-answer-note">{t.answerNote}</p>
+                {exam.answers.map((src, i) => (
+                    <img
+                        key={i}
+                        className="p2-answer-img"
+                        src={src}
+                        alt={t.answerSheetLabel(govName, stage)}
+                        loading="lazy"
+                        onClick={() => setZoom(src)}
+                    />
+                ))}
+            </section>
+
+            {zoom && (
+                <div className="p2-zoom" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
+                    <img src={zoom} alt={t.answerModel} />
+                </div>
+            )}
+        </div>
+    );
+}
+
+/* ---------- app ---------- */
+
+export function App() {
+    const [route, setRoute] = useState<Route>(() => parseRoute());
+    const [lang, setLang] = useState<Lang>(() => readLang());
+    const [splash, setSplash] = useState(true);
+
+    // The File viewer blocks browser storage, so answers and the last language are
+    // kept in the viewer's device-local store instead.
+
+    // The File viewer blocks browser storage: answers persist only in a real host.
+
+    useEffect(() => {
+        init();
+        try {
+            document.title = 'Prep 2027 — تانية إعدادي';
+        } catch (e) {
+            /* title is unavailable in some viewers */
+        }
+    }, []);
+
+    useEffect(() => {
+        const onPop = () => setRoute(parseRoute());
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+    }, []);
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [route.subject, route.lesson, route.mode]);
+
+    const go = (patch: Partial<Route>) => {
+        const next: Route = { ...route, ...patch };
+        setRoute(next);
+        writeRoute(next);
+    };
+
+    const changeLang = (l: Lang) => {
+        setLang(l);
+        saveLang(l);
+    };
+
+    const subject = findSubject(route.subject);
+    const found = findLesson(subject, route.lesson);
+
+    return (
+        <div className={`p2-shell${lang === 'ar' ? ' p2-shell-ar' : ''}`}>
+            {splash && <Splash lang={lang} onDone={() => setSplash(false)} />}
+            <TopBar
+                route={route}
+                lang={lang}
+                onMode={(m) => go({ mode: m })}
+                onLang={changeLang}
+                onHome={() => go({ subject: null, lesson: null, exam: null })}
+            />
+            <div
+                className="p2-wrap"
+                key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
+            >
+                {route.mode === 'exam' && route.exam ? (
+                    <ExamView
+                        exam={exams.find((e) => e.id === route.exam)!}
+                        lang={lang}
+                        onBack={() => go({ exam: null })}
+                    />
+                ) : route.mode === 'exam' ? (
+                    <ExamHome
+                        route={route}
+                        lang={lang}
+                        onStage={(s) => go({ stage: s, exam: null })}
+                        onOpen={(id) => go({ exam: id })}
+                    />
+                ) : subject && found ? (
+                    <LessonView
+                        subject={subject}
+                        unit={found.unit}
+                        lesson={found.lesson}
+                        route={route}
+                        lang={lang}
+                        onMode={(m) => go({ mode: m })}
+                        onBack={() => go({ lesson: null })}
+                        onGo={(id) => go({ lesson: id })}
+                    />
+                ) : subject ? (
+                    <SubjectView
+                        subject={subject}
+                        route={route}
+                        lang={lang}
+                        onOpen={(id) => go({ lesson: id })}
+                        onBack={() => go({ subject: null, lesson: null })}
+                    />
+                ) : (
+                    <Home route={route} lang={lang} onOpen={(id) => go({ subject: id, lesson: null })} />
+                )}
+            </div>
+        </div>
+    );
+}

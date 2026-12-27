@@ -1,0 +1,235 @@
+export type Lang = 'ar' | 'en';
+
+type Dict = {
+    brandSub: string;
+    explain: string;
+    solve: string;
+    homeKicker: string;
+    homeExplainTitle: string;
+    homeSolveTitle: string;
+    homeExplainSub: string;
+    homeSolveSub: string;
+    statSubjects: string;
+    statLessons: string;
+    statQuestions: string;
+    homeFoot: string;
+    allSubjects: string;
+    officialBook: string;
+    units: string;
+    lessons: string;
+    answeredOf: (done: number, total: number) => string;
+    keyTerms: string;
+    terms: string;
+    questions: string;
+    answered: string;
+    solveCta: string;
+    backToExplain: string;
+    showAnswer: string;
+    hideAnswer: string;
+    hint: string;
+    hideHint: string;
+    answerLabel: string;
+    placeholder: string;
+    clear: string;
+    trueLabel: string;
+    falseLabel: string;
+    myAnswers: string;
+    answersEmpty: string;
+    answersCount: (n: number) => string;
+    memoryWarn: string;
+    showMine: string;
+    hideMine: string;
+    copyMine: string;
+    noAnswersYet: string;
+    savedIn: (backend: string) => string;
+    videoOpen: string;
+    videoNote: string;
+    langSwitch: string;
+    exams: string;
+    examsSub: string;
+    stageOct: string;
+    stageNov: string;
+    stageFinal: string;
+    answerModel: string;
+    answerNote: string;
+    examDuration: string;
+    examTotal: string;
+    examMarks: (n: number) => string;
+    examQuestions: (n: number) => string;
+    examSample: string;
+    backToExams: string;
+    answerSheetLabel: (gov: string, stage: string) => string;
+    examPaper: string;
+    splashLine: string;
+    paperSheetLabel: (gov: string, stage: string) => string;
+    originalChip: (l: string) => string;
+    unit: string;
+};
+
+const ar: Dict = {
+    brandSub: 'الصف الثاني الإعدادي · الترم الأول',
+    explain: 'شرح',
+    solve: 'حل',
+    homeKicker: 'كتب الوزارة · 2026 / 2027',
+    homeExplainTitle: 'شرح الدروس',
+    homeSolveTitle: 'حل الأسئلة',
+    homeExplainSub: 'كل مواد تانية إعدادي الترم الأول: المصطلحات الأول، وبعدها شرح قصير لكل جزء من الدرس.',
+    homeSolveSub: 'كل درس فيه اختيار من متعدد، صح أو خطأ، أكمل، علّل، ومسائل. الإجابة بتفتح لما تضغط.',
+    statSubjects: 'مواد',
+    statLessons: 'درس',
+    statQuestions: 'سؤال',
+    homeFoot: 'المحتوى متوافق مع كتب وزارة التربية والتعليم للصف الثاني الإعدادي، الفصل الدراسي الأول.',
+    allSubjects: 'كل المواد',
+    officialBook: 'الكتاب المدرسي الرسمي',
+    units: 'وحدات',
+    lessons: 'دروس',
+    answeredOf: (done, total) => `${done} من ${total} تمت الإجابة`,
+    keyTerms: 'المصطلحات',
+    terms: 'مصطلح',
+    questions: 'سؤال',
+    answered: 'تمت الإجابة',
+    solveCta: 'حل أسئلة الدرس',
+    backToExplain: 'الشرح',
+    showAnswer: 'اعرض الإجابة',
+    hideAnswer: 'اخفي الإجابة',
+    hint: 'تلميح',
+    hideHint: 'اخفي التلميح',
+    answerLabel: 'الإجابة',
+    placeholder: 'اكتب إجابتك هنا…',
+    clear: 'مسح',
+    trueLabel: 'صح',
+    falseLabel: 'خطأ',
+    myAnswers: 'إجاباتي',
+    answersEmpty: 'لسه مفيش إجابات. اختياراتك وكتابتك بتتحفظ أول بأول.',
+    answersCount: (n) => `${n} إجابة`,
+    memoryWarn: 'العارض بيمنع تخزين المتصفح، فالإجابات بتضيع لو قفلت الصفحة أو عملت تحديث. انسخها قبل ما تمشي.',
+    showMine: 'اعرض إجاباتي',
+    hideMine: 'اخفي إجاباتي',
+    copyMine: 'انسخ إجاباتي',
+    noAnswersYet: 'لسه مفيش إجابات.',
+    savedIn: (b) => (b === 'device' ? 'محفوظة على جهازك' : b === 'sessionStorage' ? 'محفوظة طول الجلسة' : b === 'memory' ? 'محفوظة طول ما الصفحة مفتوحة' : 'محفوظة في المتصفح'),
+    videoOpen: 'اضغط لتشغيل الفيديو في تاب جديد',
+    videoNote: 'العارض بيمنع تشغيل فيديو من موقع تاني جوه الصفحة، فالفيديو بيفتح في Google Drive.',
+    langSwitch: 'لغة الموقع',
+    originalChip: (l) => (l === 'en' ? 'الشرح ده بالإنجليزي' : 'This lesson is in Arabic'),
+    unit: 'الوحدة',
+    exams: 'امتحانات',
+    examsSub: 'امتحانات المحافظات: أكتوبر، نوفمبر، والنهائي — ورقة الأسئلة كصورة ونموذج الإجابة كصورة.',
+    stageOct: 'أكتوبر',
+    stageNov: 'نوفمبر',
+    stageFinal: 'النهائي',
+    answerModel: 'نموذج الإجابة',
+    answerNote: 'اضغط على الصورة تكبير، ولو عايز تحفظها في صور الموبايل اضغط عليها مطولًا.',
+    examDuration: 'الزمن',
+    examTotal: 'الدرجة',
+    examMarks: (n) => `${n} درجة`,
+    examQuestions: (n) => `${n} سؤال`,
+    examSample: 'نماذج مكتوبة على نمط ورقة امتحان المحافظة، مش أوراق رسمية من الوزارة.',
+    backToExams: 'كل الامتحانات',
+    answerSheetLabel: (gov, stage) => `نموذج إجابة ${gov} — ${stage}`,
+    examPaper: 'ورقة الأسئلة',
+    splashLine: 'كل مواد تانية إعدادي — شرح وحل وامتحانات محافظات.',
+    paperSheetLabel: (gov, stage) => `ورقة أسئلة ${gov} — ${stage}`,
+};
+
+const en: Dict = {
+    brandSub: 'Prep 2 · Term 1',
+    explain: 'Explain',
+    solve: 'Solve',
+    homeKicker: 'Ministry books · 2026 / 2027',
+    homeExplainTitle: 'Explain',
+    homeSolveTitle: 'Solve',
+    homeExplainSub: 'Every Prep 2 subject for the first term: key terms first, then a short explanation of each part of the lesson.',
+    homeSolveSub: 'Every lesson has multiple choice, true or false, fill in, explain why and problems. Answers open when you press.',
+    statSubjects: 'subjects',
+    statLessons: 'lessons',
+    statQuestions: 'questions',
+    homeFoot: 'Content follows the Egyptian Ministry of Education student books for the second preparatory grade, first term.',
+    allSubjects: 'All subjects',
+    officialBook: 'Official student book',
+    units: 'units',
+    lessons: 'lessons',
+    answeredOf: (done, total) => `${done} of ${total} answered`,
+    keyTerms: 'Key terms',
+    terms: 'terms',
+    questions: 'questions',
+    answered: 'answered',
+    solveCta: 'Solve this lesson',
+    backToExplain: 'Explanation',
+    showAnswer: 'Show answer',
+    hideAnswer: 'Hide answer',
+    hint: 'Hint',
+    hideHint: 'Hide hint',
+    answerLabel: 'Answer',
+    placeholder: 'Write your answer here…',
+    clear: 'Clear',
+    trueLabel: 'True',
+    falseLabel: 'False',
+    myAnswers: 'My answers',
+    answersEmpty: 'Nothing answered yet. Your choices and writing are kept as you go.',
+    answersCount: (n) => `${n} answer${n === 1 ? '' : 's'}`,
+    memoryWarn: 'This viewer blocks browser storage, so answers are lost if you close or reload the page. Copy them before you leave.',
+    showMine: 'Show my answers',
+    hideMine: 'Hide my answers',
+    copyMine: 'Copy my answers',
+    noAnswersYet: 'No answers written yet.',
+    savedIn: (b) => (b === 'device' ? 'saved on your device' : b === 'sessionStorage' ? 'saved for this session' : b === 'memory' ? 'kept only while this page stays open' : 'saved in this browser'),
+    videoOpen: 'Tap to play the video in a new tab',
+    videoNote: 'The viewer blocks embedded players from other sites, so the video opens in Google Drive.',
+    langSwitch: 'Site language',
+    originalChip: (l) => (l === 'en' ? 'This lesson is in English' : 'الدرس ده بالعربي'),
+    unit: 'Unit',
+    exams: 'Exams',
+    examsSub: 'Governorate exams: October, November and the final — the full paper and the answer sheet as images.',
+    stageOct: 'October',
+    stageNov: 'November',
+    stageFinal: 'Final',
+    answerModel: 'Answer sheet',
+    answerNote: 'Tap an image to enlarge it; to save it to your phone photos, press and hold it.',
+    examDuration: 'Time',
+    examTotal: 'Total',
+    examMarks: (n) => `${n} marks`,
+    examQuestions: (n) => `${n} questions`,
+    examSample: 'Papers written in the style of a governorate exam — not official ministry papers.',
+    backToExams: 'All exams',
+    answerSheetLabel: (gov, stage) => `Answer sheet — ${gov}, ${stage}`,
+    examPaper: 'Question paper',
+    splashLine: 'Every Prep 2 subject — explanations, practice and governorate exams.',
+    paperSheetLabel: (gov, stage) => `Question paper — ${gov}, ${stage}`,
+};
+
+export const T: Record<Lang, Dict> = { ar, en };
+
+const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+
+/** "Lesson 3" becomes «الدرس الثالث» in Arabic, and «الدرس الثالث» becomes "Lesson 3" in English. */
+export function lessonNo(n: string, lang: Lang): string {
+    if (lang === 'en') {
+        if (/\d/.test(n)) return n;
+        const i = ORD.indexOf(n.replace(/^الدرس\s+/, '').trim());
+        return i >= 0 ? `Lesson ${i + 1}` : n;
+    }
+    const m = /(\d+)/.exec(n);
+    const i = m ? Number(m[1]) : 0;
+    return i && ORD[i - 1] ? `الدرس ${ORD[i - 1]}` : n;
+}
+
+const KEY = 'p2-lang';
+
+export function readLang(): Lang {
+    try {
+        const v = window.sessionStorage.getItem(KEY);
+        if (v === 'ar' || v === 'en') return v;
+    } catch (e) {
+        /* storage blocked */
+    }
+    return 'ar';
+}
+
+export function saveLang(l: Lang) {
+    try {
+        window.sessionStorage.setItem(KEY, l);
+    } catch (e) {
+        /* keep it in memory only */
+    }
+}
