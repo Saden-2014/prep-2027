@@ -752,7 +752,7 @@ def render_sheet(paper, mode="answers"):
     subj_en = SUBJECT_EN[paper["subject"]]
 
     head_ar = f"محافظة {gov['ar']}، {stage['ar']}"
-    head_en = f"{subj_en} | Prep 2 | Term 1 - {stage['en']}"
+    head_en = f"{subj_en} | Prep 2027 | Term 1 - {stage['en']}"
     meta_ar = f"الزمن: {body['duration_ar']}    الدرجة الكلية: {body['total']}"
     kind_ar = "ورقة الأسئلة" if mode == "paper" else "نموذج الإجابة"
 
