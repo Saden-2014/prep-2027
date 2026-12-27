@@ -37,6 +37,10 @@ type Dict = {
     answersEmpty: string;
     answersCount: (n: number) => string;
     memoryWarn: string;
+    autoSaved: string;
+    saveOff: string;
+    soundOn: string;
+    soundOff: string;
     showMine: string;
     hideMine: string;
     copyMine: string;
@@ -103,6 +107,10 @@ const ar: Dict = {
     answersEmpty: 'لسه مفيش إجابات. اختياراتك وكتابتك بتتحفظ أول بأول.',
     answersCount: (n) => `${n} إجابة`,
     memoryWarn: 'العارض بيمنع تخزين المتصفح، فالإجابات بتضيع لو قفلت الصفحة أو عملت تحديث. انسخها قبل ما تمشي.',
+    autoSaved: 'بيتحفظ تلقائيًا ✓',
+    soundOn: 'الصوت شغال — اضغط للكتم',
+    soundOff: 'الصوت مكتوم — اضغط للتشغيل',
+    saveOff: 'الحفظ مش شغال هنا — افتح اللينك في Chrome أو Safari عشان إجاباتك تفضل محفوظة.',
     showMine: 'اعرض إجاباتي',
     hideMine: 'اخفي إجاباتي',
     copyMine: 'انسخ إجاباتي',
@@ -133,13 +141,13 @@ const ar: Dict = {
 };
 
 const en: Dict = {
-    brandSub: 'Prep 2 · Term 1',
+    brandSub: 'Prep 2027 · Term 1',
     explain: 'Explain',
     solve: 'Solve',
     homeKicker: 'Ministry books · 2026 / 2027',
     homeExplainTitle: 'Explain',
     homeSolveTitle: 'Solve',
-    homeExplainSub: 'Every Prep 2 subject for the first term: key terms first, then a short explanation of each part of the lesson.',
+    homeExplainSub: 'Every subject for the first term: key terms first, then a short explanation of each part of the lesson.',
     homeSolveSub: 'Every lesson has multiple choice, true or false, fill in, explain why and problems. Answers open when you press.',
     statSubjects: 'subjects',
     statLessons: 'lessons',
@@ -169,6 +177,10 @@ const en: Dict = {
     answersEmpty: 'Nothing answered yet. Your choices and writing are kept as you go.',
     answersCount: (n) => `${n} answer${n === 1 ? '' : 's'}`,
     memoryWarn: 'This viewer blocks browser storage, so answers are lost if you close or reload the page. Copy them before you leave.',
+    autoSaved: 'Saves automatically ✓',
+    soundOn: 'Sound on — tap to mute',
+    soundOff: 'Sound muted — tap to turn on',
+    saveOff: 'Saving is off here — open the link in Chrome or Safari so your answers stay saved.',
     showMine: 'Show my answers',
     hideMine: 'Hide my answers',
     copyMine: 'Copy my answers',
@@ -194,7 +206,7 @@ const en: Dict = {
     backToExams: 'All exams',
     answerSheetLabel: (gov, stage) => `Answer sheet — ${gov}, ${stage}`,
     examPaper: 'Question paper',
-    splashLine: 'Every Prep 2 subject — explanations, practice and governorate exams.',
+    splashLine: 'All subjects — explanations, practice and governorate exams.',
     paperSheetLabel: (gov, stage) => `Question paper — ${gov}, ${stage}`,
 };
 

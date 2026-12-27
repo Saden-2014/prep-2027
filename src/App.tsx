@@ -5,6 +5,7 @@ import type { Lesson, Q, QKind, Subject, Unit } from './types';
 import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
 import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
 import { exams, GOVS, type Exam, type ExamStage } from './exams';
+import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 
 type Mode = 'explain' | 'solve' | 'exam';
 type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null };
@@ -155,12 +156,16 @@ function TopBar({
     onMode,
     onLang,
     onHome,
+    sound,
+    onSound,
 }: {
     route: Route;
     lang: Lang;
     onMode: (m: Mode) => void;
     onLang: (l: Lang) => void;
     onHome: () => void;
+    sound: boolean;
+    onSound: (v: boolean) => void;
 }) {
     const t = T[lang];
     return (
@@ -200,6 +205,16 @@ function TopBar({
                     title={t.langSwitch}
                 >
                     {lang === 'ar' ? 'EN' : 'ع'}
+                </button>
+                <button
+                    type="button"
+                    className={`p2-sound${sound ? '' : ' is-off'}`}
+                    onClick={() => onSound(!sound)}
+                    aria-label={sound ? t.soundOn : t.soundOff}
+                    title={sound ? t.soundOn : t.soundOff}
+                    aria-pressed={sound}
+                >
+                    <span aria-hidden="true">{sound ? '♪' : '×'}</span>
                 </button>
             </div>
         </div>
@@ -580,7 +595,7 @@ function LessonView({
     onBack: () => void;
     onGo: (lessonId: string) => void;
 }) {
-    const { data } = useAnswers();
+    const { data, backend } = useAnswers();
     const t = T[lang];
     const solve = route.mode === 'solve';
     const { t: text, rtl, translated } = lessonText(lesson, subject, lang);
@@ -612,6 +627,11 @@ function LessonView({
                     <span>{text.terms.length} {t.terms}</span>
                     <span>{text.qs.length} {t.questions}</span>
                     {solve && <span className="p2-lesson-meta-prog">{st.done} / {st.total} {t.answered}</span>}
+                    {solve && (
+                        <span className={`p2-save-chip${backend === 'memory' ? ' is-off' : ''}`}>
+                            {backend === 'memory' ? t.saveOff : t.autoSaved}
+                        </span>
+                    )}
                 </div>
                 {solve && <Bar done={st.done} total={st.total} />}
             </header>
@@ -905,6 +925,8 @@ export function App() {
     const [route, setRoute] = useState<Route>(() => parseRoute());
     const [lang, setLang] = useState<Lang>(() => readLang());
     const [splash, setSplash] = useState(true);
+    const { backend } = useAnswers();
+    const [sound, setSound] = useState<boolean>(() => readSound());
 
     // The File viewer blocks browser storage, so answers and the last language are
     // kept in the viewer's device-local store instead.
@@ -930,6 +952,25 @@ export function App() {
         window.scrollTo(0, 0);
     }, [route.subject, route.lesson, route.mode]);
 
+    useEffect(() => {
+        setSoundEnabled(sound);
+    }, [sound]);
+
+    useEffect(() => {
+        const onDown = (e: Event) => {
+            const target = e.target as HTMLElement | null;
+            if (!target) return;
+            const el = target.closest('button, [role="tab"]') as HTMLElement | null;
+            if (!el) return;
+            if (el.closest('a')) return;
+            if (el.classList.contains('p2-sound')) return;
+            const kind = el.classList.contains('p2-opt') || el.classList.contains('p2-subj') ? 'select' : 'tap';
+            pop(kind);
+        };
+        document.addEventListener('pointerdown', onDown, true);
+        return () => document.removeEventListener('pointerdown', onDown, true);
+    }, []);
+
     const go = (patch: Partial<Route>) => {
         const next: Route = { ...route, ...patch };
         setRoute(next);
@@ -947,12 +988,24 @@ export function App() {
     return (
         <div className={`p2-shell${lang === 'ar' ? ' p2-shell-ar' : ''}`}>
             {splash && <Splash lang={lang} onDone={() => setSplash(false)} />}
+            {backend === 'memory' && (
+                <div className="p2-save-banner" role="status">
+                    <span aria-hidden="true">!</span> {T[lang].saveOff}
+                </div>
+            )}
             <TopBar
                 route={route}
                 lang={lang}
                 onMode={(m) => go({ mode: m })}
                 onLang={changeLang}
                 onHome={() => go({ subject: null, lesson: null, exam: null })}
+                sound={sound}
+                onSound={(v) => {
+                    setSound(v);
+                    saveSound(v);
+                    setSoundEnabled(v);
+                    if (v) pop('tap');
+                }}
             />
             <div
                 className="p2-wrap"
