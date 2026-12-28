@@ -16,7 +16,7 @@ import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -58,6 +58,7 @@ function parseRoute(): Route {
             quick: p.get('v') === 'quick',
             games: p.get('v') === 'games',
             mistakes: p.get('v') === 'mistakes',
+            report: p.get('v') === 'report',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -65,7 +66,7 @@ function parseRoute(): Route {
             exam: ex,
         };
     } catch (e) {
-        return { dash: false, books: false, quick: false, games: false, mistakes: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -77,6 +78,7 @@ function writeRoute(r: Route) {
         if (r.quick) p.set('v', 'quick');
         if (r.games) p.set('v', 'games');
         if (r.mistakes) p.set('v', 'mistakes');
+        if (r.report) p.set('v', 'report');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -454,6 +456,7 @@ function TopBar({
     onRail,
     onGames,
     onMistakes,
+    onReport,
 }: {
     route: Route;
     lang: Lang;
@@ -467,6 +470,7 @@ function TopBar({
     onRail: () => void;
     onGames: () => void;
     onMistakes: () => void;
+    onReport: () => void;
 }) {
     const t = T[lang];
     const [menu, setMenu] = useState(false);
@@ -525,6 +529,12 @@ function TopBar({
                             <span>{t.allSubjects}</span>
                             <button type="button" className="p2-menu-pill" onClick={() => { setMenu(false); onRail(); }}>
                                 ☰
+                            </button>
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{t.reportTitle}</span>
+                            <button type="button" className="p2-menu-pill" onClick={() => { setMenu(false); onReport(); }}>
+                                ▤
                             </button>
                         </div>
                         <div className="p2-menu-row">
@@ -2282,6 +2292,146 @@ function MistakesView({ lang, onLesson }: { lang: Lang; onLesson: (subject: stri
     );
 }
 
+/* ---------- performance report ---------- */
+
+type ReportRow = { key: string; label: string; subject: string; pct: number; right: number; total: number; at: number; mins: number };
+
+function collectReport(data: Record<string, string>): ReportRow[] {
+    const rows: ReportRow[] = [];
+    Object.keys(data).forEach((k) => {
+        if (!k.startsWith('x:')) return;
+        const id = k.slice(2);
+        try {
+            const v = JSON.parse(data[k]);
+            const total = Number(v.t) || 0;
+            if (!total) return;
+            const right = Number(v.r) || 0;
+            const isQuick = id.startsWith('quick-');
+            const subject = isQuick ? id.slice(6) : id.split('-')[0];
+            rows.push({
+                key: k,
+                label: typeof v.l === 'string' && v.l ? v.l : id,
+                subject,
+                pct: Math.round((right / total) * 100),
+                right,
+                total,
+                at: Number(v.at) || 0,
+                mins: Number(v.m) || 0,
+            });
+        } catch (e) {
+            /* ignore a malformed attempt */
+        }
+    });
+    return rows.sort((a, b) => b.at - a.at);
+}
+
+function ReportView({ lang }: { lang: Lang }) {
+    const { data } = useAnswers();
+    const t = T[lang];
+    const rows = collectReport(data);
+    const avg = rows.length ? Math.round(rows.reduce((n, r) => n + r.pct, 0) / rows.length) : 0;
+    const best = rows.length ? Math.max(...rows.map((r) => r.pct)) : 0;
+    const questions = rows.reduce((n, r) => n + r.total, 0);
+    const mins = rows.reduce((n, r) => n + r.mins, 0);
+    const latest = rows.slice(0, 10).reverse();
+
+    const bySubject = subjects
+        .map((s) => {
+            const mine = rows.filter((r) => r.subject === s.id);
+            if (!mine.length) return null;
+            const p = Math.round(mine.reduce((n, r) => n + r.pct, 0) / mine.length);
+            return { s, count: mine.length, pct: p };
+        })
+        .filter((v): v is { s: Subject; count: number; pct: number } => !!v)
+        .sort((a, b) => b.pct - a.pct);
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <header className="p2-subj-head">
+                <span className="p2-subj-glyph p2-subj-glyph-lg" aria-hidden="true">▤</span>
+                <div>
+                    <h1 className="p2-h1">{t.reportTitle}</h1>
+                    <p className="p2-subj-blurb">{t.reportSub}</p>
+                </div>
+            </header>
+
+            {rows.length === 0 ? (
+                <p className="p2-empty">{t.reportEmpty}</p>
+            ) : (
+                <>
+                    <div className="p2-dash-tiles">
+                        <div className="p2-tile">
+                            <strong>{rows.length}</strong>
+                            <span>{t.reportAttempts}</span>
+                        </div>
+                        <div className="p2-tile">
+                            <strong>{avg}%</strong>
+                            <span>{t.reportAvg}</span>
+                        </div>
+                        <div className="p2-tile">
+                            <strong>{best}%</strong>
+                            <span>{t.reportBest}</span>
+                        </div>
+                        <div className="p2-tile">
+                            <strong>{questions}</strong>
+                            <span>{t.reportQuestions}</span>
+                        </div>
+                    </div>
+
+                    <h2 className="p2-h2">{t.reportTrend}</h2>
+                    <div className="p2-chart" aria-hidden="true">
+                        {latest.map((r) => (
+                            <span key={r.key} className="p2-chart-bar" style={{ height: `${Math.max(6, r.pct)}%` }} title={`${r.pct}%`} />
+                        ))}
+                    </div>
+
+                    {bySubject.length > 0 && (
+                        <>
+                            <h2 className="p2-h2">{t.reportBySubject}</h2>
+                            <ul className="p2-dash-subs">
+                                {bySubject.map(({ s, count, pct }) => (
+                                    <li key={s.id}>
+                                        <div className="p2-dash-sub" style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}>
+                                            <span className="p2-dash-sub-glyph" aria-hidden="true">{subjectGlyph(s, lang)}</span>
+                                            <span className="p2-dash-sub-main">
+                                                <span className="p2-dash-sub-top">
+                                                    <span className="p2-dash-sub-name">{lang === 'ar' ? s.nameAr : s.name}</span>
+                                                    <span className="p2-dash-sub-pct">{pct}% · {count}</span>
+                                                </span>
+                                                <Bar done={pct} total={100} />
+                                            </span>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
+
+                    <h2 className="p2-h2">{t.reportAttempts}</h2>
+                    <ul className="p2-acts">
+                        {rows.map((r) => (
+                            <li key={r.key}>
+                                <div className="p2-act">
+                                    <span className={`p2-act-ico${r.pct >= 50 ? '' : ' is-weak'}`} aria-hidden="true">{r.pct}%</span>
+                                    <span className="p2-act-main">
+                                        <span className="p2-act-label">{r.label}</span>
+                                        <span className="p2-act-kind">
+                                            {t.examResultScore(r.right, r.total)}
+                                            {r.mins ? ` · ${t.reportMin(r.mins)}` : ''}
+                                            {r.at ? ` · ${new Date(r.at).toLocaleDateString()}` : ''}
+                                        </span>
+                                    </span>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="p2-xq-marks">{t.reportTime}: {t.reportMin(mins)}</p>
+                </>
+            )}
+        </div>
+    );
+}
+
 /* ---------- grade picker and onboarding ---------- */
 
 function GradeSheet({
@@ -2724,6 +2874,7 @@ function Dashboard({
     onBack,
     onGames,
     onMistakes,
+    onReport,
 }: {
     lang: Lang;
     onSubject: (id: string) => void;
@@ -2732,6 +2883,7 @@ function Dashboard({
     onBack: () => void;
     onGames: () => void;
     onMistakes: () => void;
+    onReport: () => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -2918,6 +3070,19 @@ function Dashboard({
                         {!b.on && <span className="p2-badge-lock">{t.dashLocked}</span>}
                     </li>
                 ))}
+            </ul>
+
+            <h2 className="p2-h2">{t.reportTitle}</h2>
+            <ul className="p2-acts">
+                <li>
+                    <button type="button" className="p2-act" onClick={() => onReport()}>
+                        <span className="p2-act-ico" aria-hidden="true">▤</span>
+                        <span className="p2-act-main">
+                            <span className="p2-act-label">{t.reportTitle}</span>
+                            <span className="p2-act-kind">{t.reportSub}</span>
+                        </span>
+                    </button>
+                </li>
             </ul>
 
             <h2 className="p2-h2">{t.mistakesTitle}</h2>
@@ -3334,6 +3499,7 @@ export function App() {
                 onRail={() => setRail(true)}
                 onGames={() => go({ games: true })}
                 onMistakes={() => go({ mistakes: true })}
+                onReport={() => go({ report: true })}
                 sound={sound}
                 onSound={(v) => {
                     setSound(v);
@@ -3358,7 +3524,9 @@ export function App() {
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
             >
-                {route.mistakes ? (
+                {route.report ? (
+                    <ReportView lang={lang} />
+                ) : route.mistakes ? (
                     <MistakesView
                         lang={lang}
                         onLesson={(sid, lid) => go({ mistakes: false, subject: sid, lesson: lid, mode: 'explain' })}
@@ -3381,6 +3549,7 @@ export function App() {
                         onBack={() => go({ dash: false, subject: null, lesson: null })}
                         onGames={() => go({ games: true })}
                         onMistakes={() => go({ mistakes: true })}
+                        onReport={() => go({ report: true })}
                     />
                 ) : route.mode === 'exam' ? (
                     <React.Suspense fallback={<p className="p2-empty">{T[lang].loading}</p>}>

@@ -4789,3 +4789,28 @@ a {
         animation: none !important;
     }
 }
+
+/* ---------- performance report ---------- */
+
+.p2-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 96px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.025);
+    margin-bottom: 16px;
+}
+
+.p2-chart-bar {
+    flex: 1 1 0;
+    min-width: 6px;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, var(--p2-ac), var(--p2-ac2));
+}
+
+:root[data-theme='light'] .p2-chart {
+    background: #ffffff;
+}

@@ -239,6 +239,17 @@ type Dict = {
     mistakesEmpty: string;
     mistakesOpen: string;
     loading: string;
+    reportTitle: string;
+    reportSub: string;
+    reportAttempts: string;
+    reportAvg: string;
+    reportBest: string;
+    reportQuestions: string;
+    reportTime: string;
+    reportTrend: string;
+    reportBySubject: string;
+    reportEmpty: string;
+    reportMin: (n: number) => string;
     recTitle: string;
     recSub: string;
     recStart: string;
@@ -487,6 +498,17 @@ const ar: Dict = {
     mistakesEmpty: 'مفيش أخطاء مسجلة. أي سؤال تجاوبه غلط هيظهر هنا لوحده.',
     mistakesOpen: 'افتح الدرس',
     loading: 'بيحمّل…',
+    reportTitle: 'تقارير الأداء',
+    reportSub: 'كل امتحان وامتحان سريع عملته، بنتيجته ووقته، ومتوسطك.',
+    reportAttempts: 'محاولات',
+    reportAvg: 'المتوسط',
+    reportBest: 'أفضل نتيجة',
+    reportQuestions: 'أسئلة',
+    reportTime: 'وقت',
+    reportTrend: 'آخر النتائج',
+    reportBySubject: 'بالمادة',
+    reportEmpty: 'لسه مفيش امتحانات مسجلة. اعمل امتحان سريع أو ورقة امتحان وهتلاقي تقريرك هنا.',
+    reportMin: (n) => `${n} دقيقة`,
     recTitle: 'مرشح لك',
     recSub: 'الدروس اللي تبدأ بيها النهاردة — الأقل تقدمًا الأول.',
     recStart: 'ابدأ',
@@ -733,6 +755,17 @@ const en: Dict = {
     mistakesEmpty: 'No mistakes recorded. Anything you get wrong shows up here on its own.',
     mistakesOpen: 'Open the lesson',
     loading: 'Loading…',
+    reportTitle: 'Performance report',
+    reportSub: 'Every exam and quick quiz you sat, with its score and time, plus your average.',
+    reportAttempts: 'attempts',
+    reportAvg: 'Average',
+    reportBest: 'Best',
+    reportQuestions: 'questions',
+    reportTime: 'time',
+    reportTrend: 'Latest results',
+    reportBySubject: 'By subject',
+    reportEmpty: 'No exams recorded yet. Try a quick quiz or a paper and your report shows up here.',
+    reportMin: (n) => `${n} min`,
     recTitle: 'Recommended for you',
     recSub: 'Lessons worth starting today — least progress first.',
     recStart: 'Start',
