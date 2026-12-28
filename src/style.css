@@ -35,6 +35,9 @@
     --p2-ac2: #3b9cff;
     --p2-ease: cubic-bezier(0.22, 0.7, 0.28, 1);
     --p2-r: 18px;
+    /* accent defaults, so views without a subject (exams) still get the theme colours */
+    --ac: var(--p2-ac);
+    --ac2: var(--p2-ac2);
 }
 
 * {
