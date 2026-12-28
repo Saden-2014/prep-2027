@@ -3514,3 +3514,208 @@ a {
 :root[data-theme='light'] .p2-term dt {
     color: var(--p2-ink);
 }
+
+/* ---------- top bar: roomy taps, one menu button ---------- */
+
+.p2-top-in {
+    gap: 10px;
+}
+
+.p2-seg {
+    min-height: 44px;
+}
+
+.p2-seg-btn {
+    min-height: 38px;
+}
+
+.p2-menu-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    border: 1px solid var(--p2-line2);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--p2-ink);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.p2-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.p2-menu-wrap {
+    align-items: flex-start;
+    padding-top: 14px;
+}
+
+.p2-menu {
+    width: min(100%, 380px);
+    margin: 0 auto;
+    border-radius: 18px;
+    border: 1px solid var(--p2-line2);
+    background: var(--p2-surface);
+    padding: 14px;
+    display: grid;
+    gap: 10px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.p2-menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.p2-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 4px;
+    border-top: 1px solid var(--p2-line);
+}
+
+.p2-menu-row > span {
+    font-size: 13px;
+    color: var(--p2-ink2);
+}
+
+.p2-menu-pill {
+    min-width: 48px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1px solid var(--p2-line2);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--p2-ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.p2-menu-pill.is-on {
+    border-color: color-mix(in srgb, var(--p2-ac) 55%, transparent);
+    background: color-mix(in srgb, var(--p2-ac) 16%, transparent);
+    color: var(--p2-ink);
+}
+
+.p2-icon-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid var(--p2-line2);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--p2-ink2);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* auth inside the menu: full width, panel flows in place */
+.p2-menu .p2-auth {
+    display: block;
+    width: 100%;
+}
+
+.p2-menu .p2-auth-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--p2-line2);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--p2-ink);
+    border-radius: 12px;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+
+.p2-menu .p2-auth-panel {
+    position: static;
+    inset: auto;
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* ---------- roomy taps: lesson, exam and modal buttons ---------- */
+
+.p2-reveal,
+.p2-clear,
+.p2-hint-btn,
+.p2-submit,
+.p2-btn,
+.p2-btn-ghost,
+.p2-xr-submit,
+.p2-done-actions .p2-btn,
+.p2-done-actions .p2-btn-ghost {
+    min-height: 44px;
+}
+
+.p2-q-foot {
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.p2-hint-wrap {
+    margin-top: 12px;
+}
+
+.p2-hint-btn {
+    padding: 10px 14px;
+    border-radius: 12px;
+}
+
+.p2-lesson-nav,
+.p2-done-actions,
+.p2-xr-foot,
+.p2-modal-actions {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.p2-xr-foot .p2-btn,
+.p2-xr-foot .p2-btn-ghost,
+.p2-modal-actions .p2-btn,
+.p2-modal-actions .p2-btn-ghost {
+    min-height: 46px;
+}
+
+.p2-xr-top {
+    gap: 12px;
+}
+
+.p2-xr-icon {
+    width: 44px;
+    height: 44px;
+}
+
+.p2-xr-submit {
+    margin-top: 12px;
+}
+
+@media (max-width: 430px) {
+    .p2-top-in {
+        gap: 10px;
+        padding: 8px 12px;
+    }
+
+    .p2-seg-btn {
+        padding: 8px 6px;
+    }
+
+    .p2-seg-btn .p2-seg-ar {
+        font-size: 11.5px;
+    }
+}

@@ -476,6 +476,7 @@ function TopBar({
     onTheme: () => void;
 }) {
     const t = T[lang];
+    const [menu, setMenu] = useState(false);
     return (
         <div className="p2-top">
             <div className="p2-top-in">
@@ -505,41 +506,64 @@ function TopBar({
                         </button>
                     ))}
                 </div>
-                <AuthBar lang={lang} />
                 <button
                     type="button"
-                    className="p2-lang"
-                    onClick={() => onLang(lang === 'ar' ? 'en' : 'ar')}
-                    aria-label={t.langSwitch}
-                    title={t.langSwitch}
+                    className="p2-menu-btn"
+                    onClick={() => setMenu(true)}
+                    aria-label={t.menuLabel}
+                    aria-expanded={menu}
+                    title={t.menuLabel}
                 >
-                    {lang === 'ar' ? 'EN' : 'ع'}
-                </button>
-                <button
-                    type="button"
-                    className="p2-sound"
-                    onClick={onTheme}
-                    aria-label={t.themeToggle}
-                    title={t.themeToggle}
-                    aria-pressed={theme === 'light'}
-                >
-                    <span aria-hidden="true">{theme === 'light' ? '☀' : '☾'}</span>
-                </button>
-                <button
-                    type="button"
-                    className={`p2-sound${sound ? '' : ' is-off'}`}
-                    onClick={() => onSound(!sound)}
-                    aria-label={sound ? t.soundOn : t.soundOff}
-                    title={sound ? t.soundOn : t.soundOff}
-                    aria-pressed={sound}
-                >
-                    <span aria-hidden="true">{sound ? '♪' : '×'}</span>
+                    <span aria-hidden="true">⋮</span>
                 </button>
             </div>
+
+            {menu && (
+                <div className="p2-modal p2-menu-wrap" role="dialog" aria-modal="true" onClick={() => setMenu(false)}>
+                    <div className="p2-menu" dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={(ev) => ev.stopPropagation()}>
+                        <div className="p2-menu-top">
+                            <strong>{t.menuTitle}</strong>
+                            <button type="button" className="p2-icon-btn" onClick={() => setMenu(false)} aria-label={t.closeLabel}>
+                                ✕
+                            </button>
+                        </div>
+
+                        <AuthBar lang={lang} />
+
+                        <div className="p2-menu-row">
+                            <span>{t.langSwitch}</span>
+                            <button type="button" className="p2-menu-pill" onClick={() => onLang(lang === 'ar' ? 'en' : 'ar')}>
+                                {lang === 'ar' ? 'EN' : 'ع'}
+                            </button>
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{t.soundOn}</span>
+                            <button
+                                type="button"
+                                className={`p2-menu-pill${sound ? ' is-on' : ''}`}
+                                aria-pressed={sound}
+                                onClick={() => onSound(!sound)}
+                            >
+                                {sound ? '♪' : '×'}
+                            </button>
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{t.themeToggle}</span>
+                            <button
+                                type="button"
+                                className={`p2-menu-pill${theme === 'light' ? ' is-on' : ''}`}
+                                aria-pressed={theme === 'light'}
+                                onClick={onTheme}
+                            >
+                                {theme === 'light' ? '☀' : '☾'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
-
 
 /* ---------- splash ---------- */
 

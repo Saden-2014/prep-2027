@@ -181,6 +181,9 @@ type Dict = {
     markAdd: string;
     markRemove: string;
     themeToggle: string;
+    menuLabel: string;
+    menuTitle: string;
+    closeLabel: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -368,6 +371,9 @@ const ar: Dict = {
     markAdd: 'احفظ الدرس',
     markRemove: 'شيل من المحفوظ',
     themeToggle: 'الوضع الفاتح أو الغامق',
+    menuLabel: 'القائمة',
+    menuTitle: 'الحساب والإعدادات',
+    closeLabel: 'إغلاق',
 };
 
 const en: Dict = {
@@ -553,6 +559,9 @@ const en: Dict = {
     markAdd: 'Save lesson',
     markRemove: 'Remove from saved',
     themeToggle: 'Light or dark mode',
+    menuLabel: 'Menu',
+    menuTitle: 'Account and settings',
+    closeLabel: 'Close',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };
