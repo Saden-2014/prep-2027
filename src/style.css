@@ -2235,3 +2235,4 @@ a {
 .p2-auth-btn.is-danger.is-armed { background: rgba(248,113,113,0.18); font-weight: 700; }
 .p2-userlist li { grid-template-columns: 1fr auto; }
 .p2-userlist li .p2-auth-btn { font-size: 0.78rem; padding: 5px 10px; }
+.p2-subj-score { font-size: 0.78rem; opacity: 0.85; margin-inline-start: 8px; }

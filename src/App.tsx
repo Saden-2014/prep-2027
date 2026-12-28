@@ -141,14 +141,16 @@ function lessonStats(lesson: Lesson, data: Record<string, string>) {
 function subjectStats(s: Subject, data: Record<string, string>) {
     let done = 0;
     let total = 0;
+    let points = 0;
     s.units.forEach((u) =>
         u.lessons.forEach((l) => {
             const st = lessonStats(l, data);
             done += st.done;
             total += st.total;
+            points += st.right;
         }),
     );
-    return { done, total };
+    return { done, total, points: Math.round(points * 10) / 10 };
 }
 
 function Bar({ done, total }: { done: number; total: number }) {
@@ -592,6 +594,9 @@ function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: 
                                     <span className="p2-subj-prog">
                                         <Bar done={st.done} total={st.total} />
                                         <span className="p2-subj-prog-txt">{st.done} / {st.total}</span>
+                                        {st.done > 0 && (
+                                            <span className="p2-subj-score">{t.scoreLabel(st.points, st.total)}</span>
+                                        )}
                                     </span>
                                 )}
                             </span>
