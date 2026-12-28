@@ -198,6 +198,9 @@ type Dict = {
     soonNote: string;
     soonCta: string;
     soonGrade: (g: string) => string;
+    railOpen: string;
+    railRecent: string;
+    openSubject: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -402,6 +405,9 @@ const ar: Dict = {
     soonNote: 'بنضيف كل صف من كتب الوزارة درس درس. لحد ما يوصل محتوى الصف ده، تقدر تذاكر تانية إعدادي اللي جاهزة بالكامل.',
     soonCta: 'افتح تانية إعدادي',
     soonGrade: (g) => `الصف المختار: ${g}`,
+    railOpen: 'المواد',
+    railRecent: 'آخر اللي فتحته',
+    openSubject: 'افتح المادة',
 };
 
 const en: Dict = {
@@ -604,6 +610,9 @@ const en: Dict = {
     soonNote: 'We add each grade lesson by lesson from the ministry books. Until this grade is ready, you can study Prep 2, which is complete.',
     soonCta: 'Open Prep 2',
     soonGrade: (g) => `Selected grade: ${g}`,
+    railOpen: 'Subjects',
+    railRecent: 'Recently opened',
+    openSubject: 'Open subject',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };

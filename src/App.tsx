@@ -465,6 +465,7 @@ function TopBar({
     onSound,
     theme,
     onTheme,
+    onRail,
 }: {
     route: Route;
     lang: Lang;
@@ -475,6 +476,7 @@ function TopBar({
     onSound: (v: boolean) => void;
     theme: 'dark' | 'light';
     onTheme: () => void;
+    onRail: () => void;
 }) {
     const t = T[lang];
     const [menu, setMenu] = useState(false);
@@ -526,6 +528,13 @@ function TopBar({
                             <strong>{t.menuTitle}</strong>
                             <button type="button" className="p2-icon-btn" onClick={() => setMenu(false)} aria-label={t.closeLabel}>
                                 ✕
+                            </button>
+                        </div>
+
+                        <div className="p2-menu-row">
+                            <span>{t.allSubjects}</span>
+                            <button type="button" className="p2-menu-pill" onClick={() => { setMenu(false); onRail(); }}>
+                                ☰
                             </button>
                         </div>
 
@@ -601,6 +610,7 @@ function Home({
     onLesson,
     profile,
     onGrade,
+    onRail,
 }: {
     route: Route;
     lang: Lang;
@@ -609,6 +619,7 @@ function Home({
     onLesson: (subject: string, lesson: string) => void;
     profile: Profile;
     onGrade: () => void;
+    onRail: () => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -690,6 +701,9 @@ function Home({
                     </button>
                     <button type="button" className="p2-grade-chip" onClick={onGrade}>
                         <span aria-hidden="true">◈</span> {profileLabel(profile, lang)}
+                    </button>
+                    <button type="button" className="p2-grade-chip p2-rail-open-btn" onClick={onRail}>
+                        <span aria-hidden="true">☰</span> {t.railOpen}
                     </button>
                 </div>
             </header>
@@ -1484,6 +1498,269 @@ function ComingSoon({
                 </div>
             </section>
         </div>
+    );
+}
+
+/* ---------- subject sidebar ---------- */
+
+function SidebarTree({
+    lang,
+    data,
+    activeSubject,
+    activeLesson,
+    onSubject,
+    onLesson,
+}: {
+    lang: Lang;
+    data: Record<string, string>;
+    activeSubject: string | null;
+    activeLesson: string | null;
+    onSubject: (id: string) => void;
+    onLesson: (subject: string, lesson: string) => void;
+}) {
+    const t = T[lang];
+    const [q, setQ] = useState('');
+    const [openSub, setOpenSub] = useState<string | null>(activeSubject);
+    const [openUnit, setOpenUnit] = useState<number | null>(null);
+    const query = q.trim().toLowerCase();
+
+    const hits = query.length >= 2 ? searchRows(lang).filter((r) => r.hay.includes(query)).slice(0, 12) : [];
+
+    const recent = recentActivity()
+        .filter((a) => a.kind === 'lesson')
+        .slice(0, 3)
+        .map((a) => {
+            const [sid, lid] = a.id.split(':');
+            const s = subjects.find((x) => x.id === sid);
+            const l = s && s.units.flatMap((u) => u.lessons).find((x) => x.id === lid);
+            return s && l ? { s, l } : null;
+        })
+        .filter((v): v is { s: Subject; l: Lesson } => !!v);
+
+    const saved = loadMarks()
+        .slice(0, 3)
+        .map((mid) => {
+            const [sid, lid] = mid.split(':');
+            const s = subjects.find((x) => x.id === sid);
+            const l = s && s.units.flatMap((u) => u.lessons).find((x) => x.id === lid);
+            return s && l ? { s, l } : null;
+        })
+        .filter((v): v is { s: Subject; l: Lesson } => !!v);
+
+    return (
+        <div className="p2-rail-in" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <div className="p2-rail-head">
+                <strong>{t.allSubjects}</strong>
+                <span className="p2-rail-count">{subjects.length}</span>
+            </div>
+
+            <div className="p2-rail-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                    value={q}
+                    onChange={(ev) => setQ(ev.target.value)}
+                    placeholder={t.searchPlaceholder}
+                    aria-label={t.searchPlaceholder}
+                    type="search"
+                />
+            </div>
+
+            {query.length >= 2 ? (
+                hits.length === 0 ? (
+                    <p className="p2-empty">{t.searchEmpty}</p>
+                ) : (
+                    <ul className="p2-rail-list">
+                        {hits.map((h) => (
+                            <li key={h.key}>
+                                <button type="button" className="p2-rail-lesson" onClick={() => onLesson(h.subject, h.lesson)}>
+                                    <span className="p2-rail-dot is-idle" aria-hidden="true" />
+                                    <span className="p2-rail-lesson-main">
+                                        <span className="p2-rail-lesson-t">{h.title}</span>
+                                        <span className="p2-rail-lesson-s">{h.subjectName}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )
+            ) : (
+                <>
+                    {recent.length > 0 && (
+                        <section className="p2-rail-sec">
+                            <p className="p2-rail-label">{t.railRecent}</p>
+                            <ul className="p2-rail-list">
+                                {recent.map(({ s, l }) => (
+                                    <li key={`r-${s.id}-${l.id}`}>
+                                        <button type="button" className="p2-rail-lesson" onClick={() => onLesson(s.id, l.id)}>
+                                            <span className="p2-rail-dot is-idle" aria-hidden="true" />
+                                            <span className="p2-rail-lesson-main">
+                                                <span className="p2-rail-lesson-t">{lessonText(l, s, lang).t.title}</span>
+                                                <span className="p2-rail-lesson-s">{lang === 'ar' ? s.nameAr : s.name}</span>
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    {saved.length > 0 && (
+                        <section className="p2-rail-sec">
+                            <p className="p2-rail-label">{t.marksTitle}</p>
+                            <ul className="p2-rail-list">
+                                {saved.map(({ s, l }) => (
+                                    <li key={`m-${s.id}-${l.id}`}>
+                                        <button type="button" className="p2-rail-lesson" onClick={() => onLesson(s.id, l.id)}>
+                                            <span className="p2-rail-dot is-mark" aria-hidden="true">★</span>
+                                            <span className="p2-rail-lesson-main">
+                                                <span className="p2-rail-lesson-t">{lessonText(l, s, lang).t.title}</span>
+                                                <span className="p2-rail-lesson-s">{lang === 'ar' ? s.nameAr : s.name}</span>
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    <ul className="p2-rail-list">
+                        {subjects.map((s) => {
+                            const st = subjectStats(s, data);
+                            const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+                            const open = openSub === s.id;
+                            return (
+                                <li key={s.id} className="p2-rail-sub-wrap">
+                                    <button
+                                        type="button"
+                                        className={`p2-rail-sub${activeSubject === s.id ? ' is-active' : ''}`}
+                                        style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}
+                                        aria-expanded={open}
+                                        onClick={() => setOpenSub(open ? null : s.id)}
+                                    >
+                                        <span className="p2-rail-glyph" aria-hidden="true">{subjectGlyph(s, lang)}</span>
+                                        <span className="p2-rail-sub-main">
+                                            <span className="p2-rail-sub-name">{lang === 'ar' ? s.nameAr : s.name}</span>
+                                            <span className="p2-rail-sub-en">{lang === 'ar' ? s.name : s.nameAr}</span>
+                                        </span>
+                                        <span className="p2-rail-pct">{pct}%</span>
+                                        <span className={`p2-rail-chev${open ? ' is-open' : ''}`} aria-hidden="true">▾</span>
+                                    </button>
+
+                                    {open && (
+                                        <div className="p2-rail-units">
+                                            <button type="button" className="p2-rail-open" onClick={() => onSubject(s.id)}>
+                                                {t.openSubject}
+                                            </button>
+                                            {s.units.map((u) => {
+                                                const uOpen = openUnit === u.n;
+                                                const done = u.lessons.reduce((n, l) => n + (lessonStats(l, data).done > 0 ? 1 : 0), 0);
+                                                return (
+                                                    <div key={u.n} className="p2-rail-unit">
+                                                        <button
+                                                            type="button"
+                                                            className="p2-rail-unit-btn"
+                                                            aria-expanded={uOpen}
+                                                            onClick={() => setOpenUnit(uOpen ? null : u.n)}
+                                                        >
+                                                            <span className="p2-rail-unit-n">{u.n}</span>
+                                                            <span className="p2-rail-unit-t">{unitText(u, lang).title}</span>
+                                                            <span className="p2-rail-unit-c">{done}/{u.lessons.length}</span>
+                                                        </button>
+                                                        {uOpen && (
+                                                            <ul className="p2-rail-lessons">
+                                                                {u.lessons.map((l) => {
+                                                                    const ls = lessonStats(l, data);
+                                                                    const state = ls.done === 0 ? 'is-idle' : ls.done >= ls.total ? 'is-done' : 'is-part';
+                                                                    return (
+                                                                        <li key={l.id}>
+                                                                            <button
+                                                                                type="button"
+                                                                                className={`p2-rail-lesson${activeLesson === l.id ? ' is-active' : ''}`}
+                                                                                onClick={() => onLesson(s.id, l.id)}
+                                                                            >
+                                                                                <span className={`p2-rail-dot ${state}`} aria-hidden="true" />
+                                                                                <span className="p2-rail-lesson-t">{lessonText(l, s, lang).t.title}</span>
+                                                                            </button>
+                                                                        </li>
+                                                                    );
+                                                                })}
+                                                            </ul>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </>
+            )}
+        </div>
+    );
+}
+
+function SubjectRail({
+    lang,
+    data,
+    activeSubject,
+    activeLesson,
+    open,
+    onClose,
+    onSubject,
+    onLesson,
+}: {
+    lang: Lang;
+    data: Record<string, string>;
+    activeSubject: string | null;
+    activeLesson: string | null;
+    open: boolean;
+    onClose: () => void;
+    onSubject: (id: string) => void;
+    onLesson: (subject: string, lesson: string) => void;
+}) {
+    const t = T[lang];
+    return (
+        <>
+            <aside className="p2-rail">
+                <SidebarTree
+                    lang={lang}
+                    data={data}
+                    activeSubject={activeSubject}
+                    activeLesson={activeLesson}
+                    onSubject={onSubject}
+                    onLesson={onLesson}
+                />
+            </aside>
+
+            {open && (
+                <div className="p2-drawer" role="dialog" aria-modal="true" onClick={onClose}>
+                    <div className="p2-drawer-in" onClick={(ev) => ev.stopPropagation()}>
+                        <div className="p2-drawer-top">
+                            <strong>{t.allSubjects}</strong>
+                            <button type="button" className="p2-icon-btn" onClick={onClose} aria-label={t.closeLabel}>
+                                ✕
+                            </button>
+                        </div>
+                        <SidebarTree
+                            lang={lang}
+                            data={data}
+                            activeSubject={activeSubject}
+                            activeLesson={activeLesson}
+                            onSubject={(id) => {
+                                onSubject(id);
+                                onClose();
+                            }}
+                            onLesson={(sid, lid) => {
+                                onLesson(sid, lid);
+                                onClose();
+                            }}
+                        />
+                    </div>
+                </div>
+            )}
+        </>
     );
 }
 
@@ -2402,6 +2679,7 @@ export function App() {
     const profile = parseProfile(data[PROFILE_KEY]);
     const [gradeSheet, setGradeSheet] = useState(false);
     const [booted, setBooted] = useState(false);
+    const [rail, setRail] = useState(false);
 
     // The File viewer blocks browser storage, so answers and the last language are
     // kept in the viewer's device-local store instead.
@@ -2506,6 +2784,7 @@ export function App() {
                 onHome={() => go({ dash: false, subject: null, lesson: null, exam: null })}
                 theme={theme}
                 onTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                onRail={() => setRail(true)}
                 sound={sound}
                 onSound={(v) => {
                     setSound(v);
@@ -2514,6 +2793,18 @@ export function App() {
                     if (v) pop('tap');
                 }}
             />
+            {hasContent(profile.grade) && (
+                <SubjectRail
+                    lang={lang}
+                    data={data}
+                    activeSubject={route.subject}
+                    activeLesson={route.lesson}
+                    open={rail}
+                    onClose={() => setRail(false)}
+                    onSubject={(id) => go({ dash: false, subject: id, lesson: null, mode: route.mode })}
+                    onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid, mode: route.mode })}
+                />
+            )}
             <div
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
@@ -2564,6 +2855,7 @@ export function App() {
                         lang={lang}
                         profile={profile}
                         onGrade={() => setGradeSheet(true)}
+                        onRail={() => setRail(true)}
                         onOpen={(id) => go({ subject: id, lesson: null })}
                         onDash={() => go({ dash: true })}
                         onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid })}
