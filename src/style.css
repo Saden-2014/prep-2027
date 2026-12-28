@@ -2232,3 +2232,6 @@ a {
 .p2-answerlist li { display: flex; justify-content: space-between; gap: 10px; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; }
 .p2-answer-key { opacity: 0.65; direction: ltr; }
 .p2-answer-val { text-align: end; }
+.p2-auth-btn.is-danger.is-armed { background: rgba(248,113,113,0.18); font-weight: 700; }
+.p2-userlist li { grid-template-columns: 1fr auto; }
+.p2-userlist li .p2-auth-btn { font-size: 0.78rem; padding: 5px 10px; }

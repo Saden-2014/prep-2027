@@ -186,7 +186,12 @@ function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
     };
 
     const remove = async (u: AdminUser) => {
-        if (!window.confirm(`${t.adminDelete}: ${u.username}\n${t.adminConfirm}`)) return;
+        if (confirmId !== u.user_id) {
+            setConfirmId(u.user_id);
+            window.setTimeout(() => setConfirmId((c) => (c === u.user_id ? null : c)), 5000);
+            return;
+        }
+        setConfirmId(null);
         setBusy(true);
         try {
             await adminDeleteUser(u.user_id);
@@ -222,7 +227,14 @@ function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                                     <span className="p2-user-name">{u.username}</span>
                                     <span className="p2-user-stat">{u.answered} {t.adminAnswered} · {Number(u.points).toFixed(1)} {t.adminPoints}</span>
                                     <button type="button" className="p2-auth-btn" onClick={() => open(u)}>{t.adminView}</button>
-                                    <button type="button" className="p2-auth-btn is-danger" disabled={busy} onClick={() => remove(u)}>{t.adminDelete}</button>
+                                    <button
+                                        type="button"
+                                        className={`p2-auth-btn is-danger${confirmId === u.user_id ? ' is-armed' : ''}`}
+                                        disabled={busy}
+                                        onClick={() => remove(u)}
+                                    >
+                                        {confirmId === u.user_id ? t.adminConfirm : t.adminDelete}
+                                    </button>
                                 </li>
                             ))}
                         </ul>
