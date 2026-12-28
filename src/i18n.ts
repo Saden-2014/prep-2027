@@ -206,6 +206,12 @@ type Dict = {
     booksNote: string;
     bookOpen: string;
     booksBtn: string;
+    quickTitle: string;
+    quickSub: string;
+    quickStart: string;
+    quickCount: (n: number) => string;
+    quickNeed: string;
+    quickResult: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -418,6 +424,12 @@ const ar: Dict = {
     booksNote: 'دي روابط كتب الوزارة الرسمية زي ما هي. بتفتح في تاب جديد.',
     bookOpen: 'افتح الكتاب',
     booksBtn: 'الكتب',
+    quickTitle: 'امتحان سريع',
+    quickSub: 'اختار المادة وعدد الأسئلة، وهنجيب لك أسئلة عشوائية من دروسها.',
+    quickStart: 'ابدأ',
+    quickCount: (n) => `${n} سؤال`,
+    quickNeed: 'اختار مادة الأول',
+    quickResult: 'نتيجة الامتحان السريع',
 };
 
 const en: Dict = {
@@ -628,6 +640,12 @@ const en: Dict = {
     booksNote: 'These are the official ministry book links, unchanged. They open in a new tab.',
     bookOpen: 'Open the book',
     booksBtn: 'Books',
+    quickTitle: 'Quick quiz',
+    quickSub: 'Pick a subject and how many questions; we pull random questions from its lessons.',
+    quickStart: 'Start',
+    quickCount: (n) => `${n} questions`,
+    quickNeed: 'Pick a subject first',
+    quickResult: 'Quick quiz result',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };

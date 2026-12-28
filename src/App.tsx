@@ -14,7 +14,7 @@ import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -68,6 +68,7 @@ function parseRoute(): Route {
         return {
             dash: p.get('v') === 'dash',
             books: p.get('v') === 'books',
+            quick: p.get('v') === 'quick',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -75,7 +76,7 @@ function parseRoute(): Route {
             exam: ex && exams.some((x) => x.id === ex) ? ex : null,
         };
     } catch (e) {
-        return { dash: false, books: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, quick: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -84,6 +85,7 @@ function writeRoute(r: Route) {
         const p = new URLSearchParams();
         if (r.dash) p.set('v', 'dash');
         if (r.books) p.set('v', 'books');
+        if (r.quick) p.set('v', 'quick');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -1389,6 +1391,253 @@ function BooksView({ lang, onSubject }: { lang: Lang; onSubject: (id: string) =>
     );
 }
 
+/* ---------- quick quiz ---------- */
+
+type QuickQ = { q: string; o: string[]; a: number; e?: string; subject: string; lesson: string };
+
+function quickPool(subjectId: string, lang: Lang): QuickQ[] {
+    const s = subjects.find((x) => x.id === subjectId);
+    if (!s) return [];
+    const out: QuickQ[] = [];
+    s.units.forEach((u) =>
+        u.lessons.forEach((l) => {
+            const text = lessonText(l, s, lang).t;
+            text.qs.forEach((q) => {
+                if (q.k !== 'mcq') return;
+                out.push({ q: q.q, o: q.o, a: q.a, e: q.e, subject: s.id, lesson: l.id });
+            });
+        }),
+    );
+    return out;
+}
+
+function pickRandom<T>(list: T[], n: number): T[] {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = copy[i];
+        copy[i] = copy[j];
+        copy[j] = t;
+    }
+    return copy.slice(0, Math.min(n, copy.length));
+}
+
+function QuickQuiz({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+    const t = T[lang];
+    const [subject, setSubject] = useState<string>('sci');
+    const [count, setCount] = useState(10);
+    const [items, setItems] = useState<QuickQ[]>([]);
+    const [answers, setAnswers] = useState<Record<number, string>>({});
+    const [idx, setIdx] = useState(0);
+    const [phase, setPhase] = useState<'setup' | 'run' | 'result'>('setup');
+    const [secs, setSecs] = useState(0);
+    const [ask, setAsk] = useState(false);
+
+    const pool = quickPool(subject, lang);
+
+    const start = () => {
+        const picked = pickRandom(pool, count);
+        if (!picked.length) return;
+        setItems(picked);
+        setAnswers({});
+        setIdx(0);
+        setSecs(picked.length * 60);
+        setPhase('run');
+        setAsk(false);
+    };
+
+    const finish = () => {
+        let r = 0;
+        items.forEach((q, i) => {
+            if (answers[i] !== undefined && Number(answers[i]) === q.a) r += 1;
+        });
+        const payload = JSON.stringify({ r, t: items.length, at: Date.now(), m: Math.round((items.length * 60 - secs) / 60) });
+        setAnswer(`x:quick-${subject}`, payload);
+        queueWrite(`x:quick-${subject}`, { answer: payload });
+        setPhase('result');
+        setAsk(false);
+    };
+
+    useEffect(() => {
+        if (phase !== 'run') return;
+        const id = window.setInterval(() => setSecs((s) => (s > 0 ? s - 1 : 0)), 1000);
+        return () => window.clearInterval(id);
+    }, [phase]);
+
+    useEffect(() => {
+        if (phase === 'run' && secs === 0 && items.length) finish();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [phase, secs]);
+
+    const q = items[idx];
+    const answered = items.reduce((n, _q, i) => n + (answers[i] ? 1 : 0), 0);
+
+    if (phase === 'setup') {
+        return (
+            <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <button type="button" className="p2-back" onClick={onClose}>
+                    <Ico back /> {t.backToExams}
+                </button>
+                <section className="p2-card p2-xintro">
+                    <span className="p2-xintro-badge" aria-hidden="true">⚡</span>
+                    <h1 className="p2-h1">{t.quickTitle}</h1>
+                    <p className="p2-xintro-note">{t.quickSub}</p>
+
+                    <p className="p2-grade-step">{t.allSubjects}</p>
+                    <div className="p2-grade-chips">
+                        {subjects.map((s) => (
+                            <button
+                                key={s.id}
+                                type="button"
+                                className={`p2-grade-chip${subject === s.id ? ' is-on' : ''}`}
+                                onClick={() => setSubject(s.id)}
+                            >
+                                {lang === 'ar' ? s.nameAr : s.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <p className="p2-grade-step">{t.questions}</p>
+                    <div className="p2-grade-chips">
+                        {[10, 20, 30].map((n) => (
+                            <button
+                                key={n}
+                                type="button"
+                                className={`p2-grade-chip${count === n ? ' is-on' : ''}`}
+                                onClick={() => setCount(n)}
+                            >
+                                {t.quickCount(n)}
+                            </button>
+                        ))}
+                    </div>
+
+                    <p className="p2-xq-marks">{pool.length} {t.questions}</p>
+                    <button type="button" className="p2-btn p2-xintro-cta" onClick={start} disabled={!pool.length}>
+                        {pool.length ? t.quickStart : t.quickNeed} <Ico />
+                    </button>
+                </section>
+            </div>
+        );
+    }
+
+    if (phase === 'run' && q) {
+        return (
+            <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <div className="p2-xr-top">
+                    <button type="button" className="p2-xr-icon" onClick={onClose} aria-label={t.closeLabel}>
+                        ✕
+                    </button>
+                    <span className={`p2-xr-timer${secs <= 60 ? ' is-low' : ''}`}>{clockText(secs)}</span>
+                    <span className="p2-xr-icon" aria-hidden="true">⚡</span>
+                </div>
+                <Bar done={answered} total={items.length} />
+                <p className="p2-xr-count">{t.examProgress(answered, items.length)}</p>
+
+                <section className="p2-card p2-xq">
+                    <div className="p2-xq-head">
+                        <span className="p2-q-num">{idx + 1}</span>
+                        <p className="p2-q-text">{q.q}</p>
+                    </div>
+                    <div className="p2-opts">
+                        {q.o.map((opt, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                className={`p2-opt${answers[idx] === String(i) ? ' is-picked' : ''}`}
+                                aria-pressed={answers[idx] === String(i)}
+                                onClick={() => setAnswers({ ...answers, [idx]: String(i) })}
+                            >
+                                <span className="p2-opt-letter">{itemLetters(q.q)[i] || i + 1}</span>
+                                <span className="p2-opt-text">{opt}</span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+
+                <div className="p2-xr-foot">
+                    <button type="button" className="p2-btn-ghost" disabled={idx === 0} onClick={() => setIdx(Math.max(0, idx - 1))}>
+                        {t.examPrev}
+                    </button>
+                    {idx < items.length - 1 ? (
+                        <button type="button" className="p2-btn" onClick={() => setIdx(idx + 1)}>
+                            {t.examNext} <Ico />
+                        </button>
+                    ) : (
+                        <button type="button" className="p2-btn" onClick={() => setAsk(true)}>
+                            {t.examFinish} <Ico />
+                        </button>
+                    )}
+                </div>
+
+                {ask && (
+                    <div className="p2-modal" role="dialog" aria-modal="true">
+                        <div className="p2-modal-in">
+                            <h2 className="p2-h2">{t.examSubmitTitle}</h2>
+                            <p className="p2-modal-note">{t.examSubmitNote(answered, items.length)}</p>
+                            <div className="p2-modal-actions">
+                                <button type="button" className="p2-btn-ghost" onClick={() => setAsk(false)}>
+                                    {t.examCancel}
+                                </button>
+                                <button type="button" className="p2-btn" onClick={finish}>
+                                    {t.examSubmitYes}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    let right = 0;
+    items.forEach((item, i) => {
+        if (answers[i] !== undefined && Number(answers[i]) === item.a) right += 1;
+    });
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <section className="p2-card p2-xres">
+                <p className="p2-xres-kicker">{t.quickResult}</p>
+                <p className="p2-xres-score">{t.examResultScore(right, items.length)}</p>
+                <p className="p2-xres-pct">{t.examResultPercent(items.length ? Math.round((right / items.length) * 100) : 0)}</p>
+                <div className="p2-done-actions">
+                    <button type="button" className="p2-btn" onClick={() => setPhase('setup')}>
+                        {t.examRetake} <Ico />
+                    </button>
+                    <button type="button" className="p2-btn-ghost" onClick={onClose}>
+                        {t.backToExams}
+                    </button>
+                </div>
+            </section>
+
+            <h2 className="p2-h2">{t.examReviewTitle}</h2>
+            <ol className="p2-xrev">
+                {items.map((item, i) => {
+                    const mine = answers[i] || '';
+                    const ok = mine !== '' && Number(mine) === item.a;
+                    return (
+                        <li key={i} className={`p2-xrev-i ${ok ? 'is-right' : 'is-wrong'}`}>
+                            <div className="p2-q-head">
+                                <span className="p2-q-num">{i + 1}</span>
+                                <p className="p2-q-text">{item.q}</p>
+                            </div>
+                            <p className="p2-xrev-line">
+                                <span>{t.examYourAnswer}</span>
+                                {mine !== '' ? `${itemLetters(item.q)[Number(mine)]}. ${item.o[Number(mine)]}` : t.examSkipped}
+                            </p>
+                            <p className="p2-xrev-line is-good">
+                                <span>{t.examCorrectAnswer}</span>
+                                {`${itemLetters(item.q)[item.a]}. ${item.o[item.a]}`}
+                            </p>
+                            {item.e && <p className="p2-xrev-exp">{item.e}</p>}
+                        </li>
+                    );
+                })}
+            </ol>
+        </div>
+    );
+}
+
 /* ---------- grade picker and onboarding ---------- */
 
 function GradeSheet({
@@ -2198,11 +2447,13 @@ function ExamHome({
     lang,
     onStage,
     onOpen,
+    onQuick,
 }: {
     route: Route;
     lang: Lang;
     onStage: (s: ExamStage) => void;
     onOpen: (id: string) => void;
+    onQuick: () => void;
 }) {
     const t = T[lang];
     const stage: ExamStage = route.stage || 'oct';
@@ -2222,6 +2473,15 @@ function ExamHome({
                     <p className="p2-subj-meta2">{t.examSample}</p>
                 </div>
             </header>
+
+            <button type="button" className="p2-quick-card" onClick={onQuick}>
+                <span className="p2-quick-ico" aria-hidden="true">⚡</span>
+                <span className="p2-quick-main">
+                    <span className="p2-quick-t">{t.quickTitle}</span>
+                    <span className="p2-quick-s">{t.quickSub}</span>
+                </span>
+                <Ico />
+            </button>
 
             <div className="p2-stages" role="tablist" aria-label={t.exams}>
                 {STAGE_ORDER.map((s) => (
@@ -2859,7 +3119,9 @@ export function App() {
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
             >
-                {route.books ? (
+                {route.quick ? (
+                    <QuickQuiz lang={lang} onClose={() => go({ quick: false })} />
+                ) : route.books ? (
                     <BooksView
                         lang={lang}
                         onSubject={(id) => go({ books: false, dash: false, subject: id, lesson: null, mode: 'explain' })}
@@ -2884,6 +3146,7 @@ export function App() {
                         lang={lang}
                         onStage={(s) => go({ stage: s, exam: null })}
                         onOpen={(id) => go({ exam: id })}
+                        onQuick={() => go({ quick: true })}
                     />
                 ) : subject && found ? (
                     <LessonView
