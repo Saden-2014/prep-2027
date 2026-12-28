@@ -4240,3 +4240,23 @@ a {
 .p2-drawer .p2-rail-head {
     display: none;
 }
+
+/* keep the rail inside its column */
+.p2-rail {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.p2-rail-in,
+.p2-rail-units,
+.p2-rail-unit,
+.p2-rail-lessons,
+.p2-rail-list {
+    min-width: 0;
+}
+
+.p2-rail-sub,
+.p2-rail-unit-btn,
+.p2-rail-lesson {
+    min-width: 0;
+}
