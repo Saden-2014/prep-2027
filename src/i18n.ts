@@ -238,6 +238,7 @@ type Dict = {
     mistakesSub: string;
     mistakesEmpty: string;
     mistakesOpen: string;
+    loading: string;
     recTitle: string;
     recSub: string;
     recStart: string;
@@ -485,6 +486,7 @@ const ar: Dict = {
     mistakesSub: 'كل الأسئلة اللي جاوبتها غلط، مع الإجابة الصح والسبب، عشان تراجعها في دقيقة.',
     mistakesEmpty: 'مفيش أخطاء مسجلة. أي سؤال تجاوبه غلط هيظهر هنا لوحده.',
     mistakesOpen: 'افتح الدرس',
+    loading: 'بيحمّل…',
     recTitle: 'مرشح لك',
     recSub: 'الدروس اللي تبدأ بيها النهاردة — الأقل تقدمًا الأول.',
     recStart: 'ابدأ',
@@ -730,6 +732,7 @@ const en: Dict = {
     mistakesSub: 'Every question you answered wrong, with the right answer and why, so you can fix it in a minute.',
     mistakesEmpty: 'No mistakes recorded. Anything you get wrong shows up here on its own.',
     mistakesOpen: 'Open the lesson',
+    loading: 'Loading…',
     recTitle: 'Recommended for you',
     recSub: 'Lessons worth starting today — least progress first.',
     recStart: 'Start',

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
 import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
@@ -6,10 +6,12 @@ import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
 import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
 import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
-import { exams, GOVS, type Exam, type ExamStage } from './exams';
-import { EXAM_KEYS } from './exam-keys';
+import type { ExamStage } from './exams';
+
+const ExamScreen = React.lazy(() => import('./ExamSection'));
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 import { goalTarget, logActivity, recentActivity, saveGoal, streak, todayAnswers, touchDay } from './activity';
+import { Bar, Ico, LETTERS, itemLetters } from './ui';
 import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
@@ -25,162 +27,6 @@ const KIND: Record<QKind, { en: string; ar: string }> = {
 };
 const KIND_ORDER: QKind[] = ['mcq', 'tf', 'fill', 'why', 'calc'];
 const SEG_ORDER: Mode[] = ['explain', 'solve', 'exam'];
-const LETTERS = ['A', 'B', 'C', 'D'];
-const AR_LETTERS = ['أ', 'ب', 'ج', 'د'];
-
-function itemLetters(text: string) {
-    return /[\u0600-\u06FF]/.test(text) ? AR_LETTERS : LETTERS;
-}
-
-function Ico({ back = false, play = false }: { back?: boolean; play?: boolean }) {
-    if (play) {
-        return (
-            <svg className="p2-ico p2-ico-play" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8.5 5.5 19 12 8.5 18.5z" />
-            </svg>
-        );
-    }
-    return (
-        <svg className="p2-ico" viewBox="0 0 24 24" aria-hidden="true">
-            {back ? <path d="M19.5 12H5M10.5 6l-6 6 6 6" /> : <path d="M4.5 12h14.5M13.5 6l6 6-6 6" />}
-        </svg>
-    );
-}
-
-function useAnswers() {
-    const [snap, setSnap] = useState(() => ({ ...snapshot() }));
-    useEffect(() => {
-        init();
-        setSnap({ ...snapshot() });
-        return subscribe(() => setSnap({ ...snapshot() }));
-    }, []);
-    return snap;
-}
-
-function parseRoute(): Route {
-    try {
-        const p = new URLSearchParams(window.location.search);
-        const s = p.get('s');
-        const l = p.get('l');
-        const m = p.get('m');
-        const st = p.get('st');
-        const ex = p.get('e');
-        return {
-            dash: p.get('v') === 'dash',
-            books: p.get('v') === 'books',
-            quick: p.get('v') === 'quick',
-            games: p.get('v') === 'games',
-            mistakes: p.get('v') === 'mistakes',
-            mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
-            subject: s && subjects.some((x) => x.id === s) ? s : null,
-            lesson: l || null,
-            stage: st === 'nov' || st === 'final' ? st : st === 'oct' ? 'oct' : null,
-            exam: ex && exams.some((x) => x.id === ex) ? ex : null,
-        };
-    } catch (e) {
-        return { dash: false, books: false, quick: false, games: false, mistakes: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
-    }
-}
-
-function writeRoute(r: Route) {
-    try {
-        const p = new URLSearchParams();
-        if (r.dash) p.set('v', 'dash');
-        if (r.books) p.set('v', 'books');
-        if (r.quick) p.set('v', 'quick');
-        if (r.games) p.set('v', 'games');
-        if (r.mistakes) p.set('v', 'mistakes');
-        if (r.mode === 'solve') p.set('m', 'solve');
-        if (r.mode === 'exam') p.set('m', 'exam');
-        if (r.subject) p.set('s', r.subject);
-        if (r.lesson) p.set('l', r.lesson);
-        if (r.mode === 'exam' && r.stage) p.set('st', r.stage);
-        if (r.mode === 'exam' && r.exam) p.set('e', r.exam);
-        const qs = p.toString();
-        window.history.pushState({}, '', qs ? '?' + qs : window.location.pathname);
-    } catch (e) {
-        /* history is unavailable in some viewers */
-    }
-}
-
-function findSubject(id: string | null): Subject | null {
-    return id ? subjects.find((s) => s.id === id) || null : null;
-}
-
-function findLesson(subject: Subject | null, id: string | null): { unit: Unit; lesson: Lesson } | null {
-    if (!subject || !id) return null;
-    for (const u of subject.units) {
-        const l = u.lessons.find((x) => x.id === id);
-        if (l) return { unit: u, lesson: l };
-    }
-    return null;
-}
-
-function key(lessonId: string, i: number) {
-    return `${lessonId}:${i}`;
-}
-
-/** Pick the lesson text in the site language, falling back to the language it was written in. */
-function lessonText(lesson: Lesson, subject: Subject, lang: Lang) {
-    const variant = lang === 'ar' ? lesson.ar : lesson.en;
-    if (variant) return { t: variant, rtl: lang === 'ar', translated: true as const };
-    return {
-        t: { title: lesson.title, terms: lesson.terms, secs: lesson.secs, qs: lesson.qs },
-        rtl: subject.lang === 'ar',
-        translated: subject.lang === lang,
-    };
-}
-
-/** Unit title and blurb in the site language, falling back to the language they were written in. */
-function unitText(u: Unit, lang: Lang) {
-    if (lang === 'ar' && u.ar) return u.ar;
-    if (lang === 'en' && u.en) return u.en;
-    return { title: u.title, blurb: u.blurb };
-}
-
-function lessonStats(lesson: Lesson, data: Record<string, string>) {
-    const total = lesson.qs.length;
-    const grades = loadGrades();
-    let done = 0;
-    let right = 0;
-    lesson.qs.forEach((q, i) => {
-        const v = data[key(lesson.id, i)];
-        if (v) done += 1;
-        if (v && (q.k === 'mcq' || q.k === 'tf')) {
-            const correct = q.k === 'mcq' ? q.a : q.a ? 0 : 1;
-            if (Number(v) === correct) right += 1;
-        } else if (v) {
-            const g = grades[key(lesson.id, i)];
-            if (typeof g === 'number') right += g;
-        }
-    });
-    return { done, total, right: Math.round(right * 10) / 10 };
-}
-
-function subjectStats(s: Subject, data: Record<string, string>) {
-    let done = 0;
-    let total = 0;
-    let points = 0;
-    s.units.forEach((u) =>
-        u.lessons.forEach((l) => {
-            const st = lessonStats(l, data);
-            done += st.done;
-            total += st.total;
-            points += st.right;
-        }),
-    );
-    return { done, total, points: Math.round(points * 10) / 10 };
-}
-
-function Bar({ done, total }: { done: number; total: number }) {
-    const pct = total ? Math.round((done / total) * 100) : 0;
-    return (
-        <span className="p2-bar" aria-hidden="true">
-            <span className="p2-bar-fill" style={{ width: `${pct}%` }} />
-        </span>
-    );
-}
-
 /* ---------- top bar ---------- */
 
 function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
@@ -659,15 +505,19 @@ function Home({
         0,
     );
 
-    let done = 0;
-    let total = 0;
-    let points = 0;
-    subjects.forEach((s) => {
-        const st = subjectStats(s, data);
-        done += st.done;
-        total += st.total;
-        points += st.points;
-    });
+    const totals = useMemo(() => {
+        let done = 0;
+        let total = 0;
+        let points = 0;
+        subjects.forEach((s) => {
+            const st = subjectStats(s, data);
+            done += st.done;
+            total += st.total;
+            points += st.points;
+        });
+        return { done, total, points };
+    }, [data]);
+    const { done, total, points } = totals;
     const answeredLessons = subjects.reduce(
         (n, s) => n + s.units.reduce((m, u) => m + u.lessons.filter((l) => lessonStats(l, data).done > 0).length, 0),
         0,
@@ -2730,14 +2580,7 @@ function SubjectRail({
 
 /* ---------- dashboard ---------- */
 
-function examLabel(id: string, lang: Lang) {
-    const e = exams.find((x) => x.id === id);
-    if (!e) return id;
-    const s = subjectOf(e.subject);
-    return `${s ? (lang === 'ar' ? s.nameAr : s.name) : e.subject} · ${stageLabel(e.stage, T[lang])}`;
-}
-
-type Attempt = { id: string; r: number; t: number; at: number; m: number };
+type Attempt = { id: string; r: number; t: number; at: number; m: number; l?: string };
 
 function Dashboard({
     lang,
@@ -2758,7 +2601,7 @@ function Dashboard({
 }) {
     const { data } = useAnswers();
     const t = T[lang];
-    const rows = subjects.map((s) => ({ s, st: subjectStats(s, data) }));
+    const rows = useMemo(() => subjects.map((s) => ({ s, st: subjectStats(s, data) })), [data]);
     const done = rows.reduce((n, r) => n + r.st.done, 0);
     const total = rows.reduce((n, r) => n + r.st.total, 0);
     const points = rows.reduce((n, r) => n + r.st.points, 0);
@@ -2774,7 +2617,7 @@ function Dashboard({
         .map((k) => {
             try {
                 const v = JSON.parse(data[k]);
-                return { id: k.slice(2), r: Number(v.r) || 0, t: Number(v.t) || 0, at: Number(v.at) || 0, m: Number(v.m) || 0 };
+                return { id: k.slice(2), r: Number(v.r) || 0, t: Number(v.t) || 0, at: Number(v.at) || 0, m: Number(v.m) || 0, l: typeof v.l === 'string' ? v.l : undefined };
             } catch (e) {
                 return null;
             }
@@ -2821,7 +2664,7 @@ function Dashboard({
     const marks = loadMarks();
     const feed = [
         ...recentActivity(),
-        ...attempts.map((a) => ({ kind: 'exam' as const, id: a.id, label: examLabel(a.id, lang), at: a.at })),
+        ...attempts.map((a) => ({ kind: 'exam' as const, id: a.id, label: a.l || a.id, at: a.at })),
     ]
         .sort((x, y) => y.at - x.at)
         .slice(0, 6);
@@ -3236,568 +3079,6 @@ function SearchBox({ lang, onLesson }: { lang: Lang; onLesson: (subject: string,
     );
 }
 
-/* ---------- exams ---------- */
-
-const STAGE_ORDER: ExamStage[] = ['oct', 'nov', 'final'];
-
-function stageLabel(stage: ExamStage, t: (typeof T)['ar']) {
-    return stage === 'oct' ? t.stageOct : stage === 'nov' ? t.stageNov : t.stageFinal;
-}
-
-function subjectOf(id: string) {
-    return subjects.find((s) => s.id === id) || null;
-}
-
-/** The paper's own time limit, in minutes. */
-function examMinutes(d: string) {
-    if (d.includes('نصف')) return 90;
-    if (d.includes('ساعتان') || d.includes('ساعتين')) return 120;
-    return 60;
-}
-
-function clockText(sec: number) {
-    const s = Math.max(0, sec);
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function examItems(exam: Exam) {
-    return exam.sections.flatMap((sec) => sec.items.map((item) => ({ item, sec: sec.h })));
-}
-
-function ExamHome({
-    route,
-    lang,
-    onStage,
-    onOpen,
-    onQuick,
-}: {
-    route: Route;
-    lang: Lang;
-    onStage: (s: ExamStage) => void;
-    onOpen: (id: string) => void;
-    onQuick: () => void;
-}) {
-    const t = T[lang];
-    const stage: ExamStage = route.stage || 'oct';
-    const [pick, setPick] = useState<string>('all');
-    const papers = exams.filter((e) => e.stage === stage);
-    const subjIds = subjects.filter((s) => papers.some((e) => e.subject === s.id)).map((s) => s.id);
-    const shown = pick === 'all' ? papers : papers.filter((e) => e.subject === pick);
-    const govs = GOVS.filter((g) => shown.some((e) => e.gov === g.id));
-
-    return (
-        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-            <header className="p2-subj-head">
-                <span className="p2-subj-glyph p2-subj-glyph-lg" aria-hidden="true">؟</span>
-                <div>
-                    <h1 className="p2-h1">{t.exams}</h1>
-                    <p className="p2-subj-blurb">{t.examsSub}</p>
-                    <p className="p2-subj-meta2">{t.examSample}</p>
-                </div>
-            </header>
-
-            <button type="button" className="p2-quick-card" onClick={onQuick}>
-                <span className="p2-quick-ico" aria-hidden="true">⚡</span>
-                <span className="p2-quick-main">
-                    <span className="p2-quick-t">{t.quickTitle}</span>
-                    <span className="p2-quick-s">{t.quickSub}</span>
-                </span>
-                <Ico />
-            </button>
-
-            <div className="p2-stages" role="tablist" aria-label={t.exams}>
-                {STAGE_ORDER.map((s) => (
-                    <button
-                        key={s}
-                        type="button"
-                        role="tab"
-                        aria-selected={s === stage}
-                        className={`p2-stage${s === stage ? ' is-on' : ''}`}
-                        onClick={() => onStage(s)}
-                    >
-                        {stageLabel(s, t)}
-                    </button>
-                ))}
-            </div>
-
-            <div className="p2-chips" role="tablist" aria-label={t.allSubjects}>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={pick === 'all'}
-                    className={`p2-chip${pick === 'all' ? ' is-on' : ''}`}
-                    onClick={() => setPick('all')}
-                >
-                    {t.allSubjects}
-                </button>
-                {subjIds.map((id) => {
-                    const s = subjectOf(id);
-                    if (!s) return null;
-                    return (
-                        <button
-                            key={id}
-                            type="button"
-                            role="tab"
-                            aria-selected={pick === id}
-                            className={`p2-chip${pick === id ? ' is-on' : ''}`}
-                            style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}
-                            onClick={() => setPick(id)}
-                        >
-                            {lang === 'ar' ? s.nameAr : s.name}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {govs.length === 0 && <p className="p2-empty">{t.answersEmpty}</p>}
-
-            {govs.map((g) => (
-                <section className="p2-gov" key={g.id}>
-                    <div className="p2-gov-head">
-                        <span className="p2-gov-pin" aria-hidden="true">◈</span>
-                        <h2 className="p2-h2">{lang === 'ar' ? `محافظة ${g.ar}` : g.en}</h2>
-                    </div>
-                    <ul className="p2-xcards">
-                        {shown
-                            .filter((e) => e.gov === g.id)
-                            .map((e) => {
-                                const subj = subjectOf(e.subject);
-                                const name = subj ? (lang === 'ar' ? subj.nameAr : subj.name) : e.subject;
-                                const qn = e.sections.reduce((n, sec) => n + sec.items.length, 0);
-                                return (
-                                    <li key={e.id}>
-                                        <button
-                                            type="button"
-                                            className="p2-xcard"
-                                            onClick={() => onOpen(e.id)}
-                                            style={
-                                                {
-                                                    '--ac': subj?.accent || '#2fd6c4',
-                                                    '--ac2': subj?.accent2 || '#3b9cff',
-                                                } as React.CSSProperties
-                                            }
-                                        >
-                                            <span className="p2-xcard-glyph" aria-hidden="true">
-                                                {subj ? subjectGlyph(subj, lang) : '؟'}
-                                            </span>
-                                            <span className="p2-xcard-main">
-                                                <span className="p2-xcard-name">{name}</span>
-                                                <span className="p2-xcard-meta">
-                                                    <span>{t.examQuestions(qn)}</span>
-                                                    <span>{t.examMarks(e.total)}</span>
-                                                    <span>{e.duration}</span>
-                                                </span>
-                                            </span>
-                                            <span className="p2-xcard-go" aria-hidden="true"><Ico /></span>
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                    </ul>
-                </section>
-            ))}
-        </div>
-    );
-}
-
-function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () => void }) {
-    const t = T[lang];
-    const subj = subjectOf(exam.subject);
-    const gov = GOVS.find((g) => g.id === exam.gov);
-    const govName = gov ? (lang === 'ar' ? gov.ar : gov.en) : exam.gov;
-    const subjName = subj ? (lang === 'ar' ? subj.nameAr : subj.name) : exam.subject;
-    const stage = stageLabel(exam.stage, t);
-    const limit = examMinutes(exam.duration) * 60;
-    const key = EXAM_KEYS[exam.id];
-    const items = examItems(exam);
-    const mcqTotal = key ? key.a.filter((v) => v !== null && v !== undefined).length : 0;
-
-    const [tab, setTab] = useState<'run' | 'paper'>('run');
-    const [zoom, setZoom] = useState<string | null>(null);
-    const [phase, setPhase] = useState<'intro' | 'run' | 'result'>('intro');
-    const [answers, setAnswers] = useState<Record<number, string>>({});
-    const [idx, setIdx] = useState(0);
-    const [secs, setSecs] = useState(limit);
-    const [used, setUsed] = useState(0);
-    const [ask, setAsk] = useState<'none' | 'submit' | 'leave'>('none');
-    const [navOpen, setNavOpen] = useState(false);
-    const [right, setRight] = useState(0);
-    const [saved, setSaved] = useState(false);
-
-    const answered = items.reduce((n, _x, i) => n + (answers[i] ? 1 : 0), 0);
-
-    const finish = () => {
-        let r = 0;
-        items.forEach((_x, i) => {
-            const a = key?.a[i];
-            if (a !== null && a !== undefined && answers[i] && Number(answers[i]) === a) r += 1;
-        });
-        setRight(r);
-        setPhase('result');
-        setAsk('none');
-        setNavOpen(false);
-        const payload = JSON.stringify({ r, t: mcqTotal, at: Date.now(), m: Math.round(used / 60) });
-        setAnswer(`x:${exam.id}`, payload);
-        queueWrite(`x:${exam.id}`, { answer: payload });
-        logActivity('exam', exam.id, `${subjName} · ${stage}`);
-        setSaved(!!activeStudent());
-    };
-
-    const start = () => {
-        setAnswers({});
-        setIdx(0);
-        setRight(0);
-        setSaved(false);
-        setSecs(limit);
-        setUsed(0);
-        setAsk('none');
-        setPhase('run');
-    };
-
-    useEffect(() => {
-        if (phase !== 'run') return;
-        const id = window.setInterval(() => {
-            setUsed((u) => u + 1);
-            setSecs((s) => (s > 0 ? s - 1 : 0));
-        }, 1000);
-        return () => window.clearInterval(id);
-    }, [phase]);
-
-    useEffect(() => {
-        if (phase === 'run' && secs === 0) finish();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [phase, secs]);
-
-    const q = items[idx];
-
-    return (
-        <div
-            className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`}
-            dir={lang === 'ar' ? 'rtl' : 'ltr'}
-            style={{ '--ac': subj?.accent || '#2fd6c4', '--ac2': subj?.accent2 || '#3b9cff' } as React.CSSProperties}
-        >
-            {phase !== 'run' && (
-                <>
-                    <button type="button" className="p2-back" onClick={onBack}>
-                        <Ico back /> {t.backToExams}
-                    </button>
-
-                    <header className="p2-exam-head">
-                        <p className="p2-exam-kicker">
-                            {lang === 'ar' ? `محافظة ${govName}` : govName} · {stage}
-                        </p>
-                        <h1 className="p2-h1">{subjName}</h1>
-                        <p className="p2-subj-meta2">
-                            {t.examDuration}: {exam.duration} · {t.examTotal}: {t.examMarks(exam.total)}
-                        </p>
-                    </header>
-
-                    <div className="p2-xseg" role="tablist" aria-label={t.exams}>
-                        <button
-                            type="button"
-                            role="tab"
-                            aria-selected={tab === 'run'}
-                            className={`p2-xseg-b${tab === 'run' ? ' is-on' : ''}`}
-                            onClick={() => setTab('run')}
-                        >
-                            {t.examTabRun}
-                        </button>
-                        <button
-                            type="button"
-                            role="tab"
-                            aria-selected={tab === 'paper'}
-                            className={`p2-xseg-b${tab === 'paper' ? ' is-on' : ''}`}
-                            onClick={() => setTab('paper')}
-                        >
-                            {t.examTabPaper}
-                        </button>
-                    </div>
-                </>
-            )}
-
-            {tab === 'paper' ? (
-                <>
-                    <section className="p2-card p2-answer">
-                        <div className="p2-exam-sec-head">
-                            <h2 className="p2-h2">{t.examPaper}</h2>
-                        </div>
-                        <p className="p2-answer-note">{t.answerNote}</p>
-                        {exam.paper.map((src, i) => (
-                            <img
-                                key={i}
-                                className="p2-answer-img"
-                                src={src}
-                                alt={t.paperSheetLabel(govName, stage)}
-                                loading="lazy"
-                                onClick={() => setZoom(src)}
-                            />
-                        ))}
-                    </section>
-
-                    <section className="p2-card p2-answer">
-                        <div className="p2-exam-sec-head">
-                            <h2 className="p2-h2">{t.answerModel}</h2>
-                        </div>
-                        <p className="p2-answer-note">{t.answerNote}</p>
-                        {exam.answers.map((src, i) => (
-                            <img
-                                key={i}
-                                className="p2-answer-img"
-                                src={src}
-                                alt={t.answerSheetLabel(govName, stage)}
-                                loading="lazy"
-                                onClick={() => setZoom(src)}
-                            />
-                        ))}
-                    </section>
-
-                    {zoom && (
-                        <div className="p2-zoom" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
-                            <img src={zoom} alt={t.answerModel} />
-                        </div>
-                    )}
-                </>
-            ) : phase === 'intro' ? (
-                <section className="p2-card p2-xintro">
-                    <span className="p2-xintro-badge" aria-hidden="true">⏱</span>
-                    <h2 className="p2-h2">{t.examStart}</h2>
-                    <p className="p2-xintro-note">{t.examStartNote}</p>
-                    <ul className="p2-xintro-facts">
-                        <li><strong>{exam.duration}</strong></li>
-                        <li><strong>{items.length}</strong> {t.questions}</li>
-                        <li><strong>{mcqTotal}</strong> {t.examAutoMarked}</li>
-                    </ul>
-                    <button type="button" className="p2-btn p2-xintro-cta" onClick={start}>
-                        {t.examStartCta} <Ico />
-                    </button>
-                </section>
-            ) : phase === 'run' ? (
-                <>
-                    <div className="p2-xr-top">
-                        <button
-                            type="button"
-                            className="p2-xr-icon"
-                            onClick={() => setAsk('leave')}
-                            aria-label={t.examLeaveTitle}
-                        >
-                            ✕
-                        </button>
-                        <span className={`p2-xr-timer${secs <= 60 ? ' is-low' : ''}`}>{clockText(secs)}</span>
-                        <button
-                            type="button"
-                            className="p2-xr-icon"
-                            onClick={() => setNavOpen(true)}
-                            aria-label={t.examNavTitle}
-                        >
-                            ▦
-                        </button>
-                    </div>
-
-                    <Bar done={answered} total={items.length} />
-                    <p className="p2-xr-count">{t.examProgress(answered, items.length)}</p>
-
-                    <section className="p2-card p2-xq">
-                        <p className="p2-xq-sec">{q.sec}</p>
-                        <div className="p2-xq-head">
-                            <span className="p2-q-num">{idx + 1}</span>
-                            <p className="p2-q-text">{q.item.q}</p>
-                        </div>
-
-                        {q.item.o ? (
-                            <div className="p2-opts">
-                                {q.item.o.map((opt, i) => (
-                                    <button
-                                        key={i}
-                                        type="button"
-                                        className={`p2-opt${answers[idx] === String(i) ? ' is-picked' : ''}`}
-                                        aria-pressed={answers[idx] === String(i)}
-                                        onClick={() => setAnswers({ ...answers, [idx]: String(i) })}
-                                    >
-                                        <span className="p2-opt-letter">{itemLetters(q.item.q)[i] || i + 1}</span>
-                                        <span className="p2-opt-text">{opt}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : (
-                            <textarea
-                                className="p2-input"
-                                rows={4}
-                                value={answers[idx] || ''}
-                                placeholder={t.examWrittenPlaceholder}
-                                aria-label={t.examWrittenPlaceholder}
-                                onChange={(ev) => setAnswers({ ...answers, [idx]: ev.target.value })}
-                            />
-                        )}
-
-                        <p className="p2-xq-marks">{t.examMarks(q.item.marks)}</p>
-                    </section>
-
-                    <div className="p2-xr-foot">
-                        <button
-                            type="button"
-                            className="p2-btn-ghost"
-                            disabled={idx === 0}
-                            onClick={() => setIdx(Math.max(0, idx - 1))}
-                        >
-                            {t.examPrev}
-                        </button>
-                        {idx < items.length - 1 ? (
-                            <button type="button" className="p2-btn" onClick={() => setIdx(idx + 1)}>
-                                {t.examNext} <Ico />
-                            </button>
-                        ) : (
-                            <button type="button" className="p2-btn" onClick={() => setAsk('submit')}>
-                                {t.examFinish} <Ico />
-                            </button>
-                        )}
-                    </div>
-
-                    {idx < items.length - 1 && (
-                        <button type="button" className="p2-xr-submit" onClick={() => setAsk('submit')}>
-                            {t.examFinish}
-                        </button>
-                    )}
-                </>
-            ) : (
-                <>
-                    <section className="p2-card p2-xres">
-                        <p className="p2-xres-kicker">{t.examResultTitle}</p>
-                        <p className="p2-xres-score">{t.examResultScore(right, mcqTotal)}</p>
-                        <p className="p2-xres-pct">
-                            {t.examResultPercent(mcqTotal ? Math.round((right / mcqTotal) * 100) : 0)}
-                        </p>
-                        <p className="p2-xres-meta">
-                            {t.examUsed(Math.max(1, Math.round(used / 60)))}
-                            {saved ? ` · ${t.examSaved}` : ''}
-                        </p>
-                        <p className="p2-xres-note">{t.examResultNote}</p>
-                        <div className="p2-done-actions">
-                            <button type="button" className="p2-btn" onClick={start}>
-                                {t.examRetake} <Ico />
-                            </button>
-                            <button type="button" className="p2-btn-ghost" onClick={() => setTab('paper')}>
-                                {t.examOpenPaper}
-                            </button>
-                        </div>
-                    </section>
-
-                    <h2 className="p2-h2">{t.examReviewTitle}</h2>
-                    <ol className="p2-xrev">
-                        {items.map((x, i) => {
-                            const a = key?.a[i];
-                            const mine = answers[i] || '';
-                            const isMcq = !!x.item.o;
-                            const ok = isMcq && a !== null && a !== undefined && mine !== '' && Number(mine) === a;
-                            return (
-                                <li key={i} className={`p2-xrev-i${isMcq ? (ok ? ' is-right' : ' is-wrong') : ''}`}>
-                                    <div className="p2-q-head">
-                                        <span className="p2-q-num">{i + 1}</span>
-                                        <p className="p2-q-text">{x.item.q}</p>
-                                    </div>
-                                    <p className="p2-xrev-line">
-                                        <span>{t.examYourAnswer}</span>
-                                        {isMcq
-                                            ? mine !== ''
-                                                ? `${itemLetters(x.item.q)[Number(mine)]}. ${x.item.o![Number(mine)]}`
-                                                : t.examSkipped
-                                            : mine || t.examSkipped}
-                                    </p>
-                                    <p className="p2-xrev-line is-good">
-                                        <span>{isMcq ? t.examCorrectAnswer : t.examModelAnswer}</span>
-                                        {isMcq && a !== null && a !== undefined
-                                            ? `${itemLetters(x.item.q)[a]}. ${x.item.o![a]}`
-                                            : key?.e[i] || ''}
-                                    </p>
-                                    {isMcq && key?.e[i] && <p className="p2-xrev-exp">{key.e[i]}</p>}
-                                </li>
-                            );
-                        })}
-                    </ol>
-                </>
-            )}
-
-            {navOpen && (
-                <div className="p2-modal" role="dialog" aria-modal="true">
-                    <div className="p2-modal-in">
-                        <div className="p2-modal-top">
-                            <strong>{t.examNavTitle}</strong>
-                            <button
-                                type="button"
-                                className="p2-xr-icon"
-                                onClick={() => setNavOpen(false)}
-                                aria-label={t.examCancel}
-                            >
-                                ✕
-                            </button>
-                        </div>
-                        <div className="p2-xnav">
-                            {items.map((_x, i) => (
-                                <button
-                                    key={i}
-                                    type="button"
-                                    className={`p2-xnav-b${i === idx ? ' is-cur' : ''}${answers[i] ? ' is-done' : ''}`}
-                                    onClick={() => {
-                                        setIdx(i);
-                                        setNavOpen(false);
-                                    }}
-                                >
-                                    {i + 1}
-                                </button>
-                            ))}
-                        </div>
-                        <button
-                            type="button"
-                            className="p2-btn"
-                            onClick={() => {
-                                setNavOpen(false);
-                                setAsk('submit');
-                            }}
-                        >
-                            {t.examFinish}
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {ask !== 'none' && (
-                <div className="p2-modal" role="dialog" aria-modal="true">
-                    <div className="p2-modal-in">
-                        <h2 className="p2-h2">{ask === 'submit' ? t.examSubmitTitle : t.examLeaveTitle}</h2>
-                        <p className="p2-modal-note">
-                            {ask === 'submit' ? t.examSubmitNote(answered, items.length) : t.examLeaveNote}
-                        </p>
-                        <div className="p2-modal-actions">
-                            <button type="button" className="p2-btn-ghost" onClick={() => setAsk('none')}>
-                                {ask === 'submit' ? t.examCancel : t.examStay}
-                            </button>
-                            {ask === 'submit' ? (
-                                <button type="button" className="p2-btn" onClick={finish}>
-                                    {t.examSubmitYes}
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    className="p2-btn p2-btn-warn"
-                                    onClick={() => {
-                                        setAsk('none');
-                                        setPhase('intro');
-                                        setAnswers({});
-                                        setIdx(0);
-                                        setSecs(limit);
-                                        setUsed(0);
-                                    }}
-                                >
-                                    {t.examLeaveYes}
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-}
-
 /* ---------- app ---------- */
 
 export function App() {
@@ -3967,20 +3248,18 @@ export function App() {
                         onGames={() => go({ games: true })}
                         onMistakes={() => go({ mistakes: true })}
                     />
-                ) : route.mode === 'exam' && route.exam ? (
-                    <ExamView
-                        exam={exams.find((e) => e.id === route.exam)!}
-                        lang={lang}
-                        onBack={() => go({ exam: null })}
-                    />
                 ) : route.mode === 'exam' ? (
-                    <ExamHome
-                        route={route}
-                        lang={lang}
-                        onStage={(s) => go({ stage: s, exam: null })}
-                        onOpen={(id) => go({ exam: id })}
-                        onQuick={() => go({ quick: true })}
-                    />
+                    <React.Suspense fallback={<p className="p2-empty">{T[lang].loading}</p>}>
+                        <ExamScreen
+                            examId={route.exam}
+                            stage={route.stage}
+                            lang={lang}
+                            onStage={(s) => go({ stage: s, exam: null })}
+                            onOpen={(id) => go({ exam: id })}
+                            onBack={() => go({ exam: null })}
+                            onQuick={() => go({ quick: true })}
+                        />
+                    </React.Suspense>
                 ) : subject && found ? (
                     <LessonView
                         subject={subject}

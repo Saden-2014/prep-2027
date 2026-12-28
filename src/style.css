@@ -4771,3 +4771,21 @@ a {
 :root[data-theme='light'] .p2-rec-card {
     background: #ffffff;
 }
+
+/* ---------- paint cost on long lists ---------- */
+
+.p2-xrev-i,
+.p2-mist,
+.p2-term,
+.p2-q,
+.p2-answer-img {
+    content-visibility: auto;
+    contain-intrinsic-size: 120px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .p2-view,
+    .p2-wrap {
+        animation: none !important;
+    }
+}
