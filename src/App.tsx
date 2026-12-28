@@ -739,6 +739,8 @@ function Home({
 
             <DailyGoal lang={lang} />
 
+            <Recommended lang={lang} data={data} onLesson={onLesson} />
+
             <SearchBox lang={lang} onLesson={onLesson} />
 
             {last && (
@@ -3022,6 +3024,58 @@ function Dashboard({
                 </ul>
             )}
         </div>
+    );
+}
+
+/* ---------- recommended lessons ---------- */
+
+function Recommended({ lang, data, onLesson }: { lang: Lang; data: Record<string, string>; onLesson: (s: string, l: string) => void }) {
+    const t = T[lang];
+    const picks: { s: Subject; l: Lesson; done: number; total: number }[] = [];
+    const scored = subjects
+        .map((s) => ({ s, st: subjectStats(s, data) }))
+        .sort((a, b) => {
+            const pa = a.st.total ? a.st.done / a.st.total : 0;
+            const pb = b.st.total ? b.st.done / b.st.total : 0;
+            return pa - pb;
+        });
+    scored.forEach(({ s }) => {
+        s.units.forEach((u) => {
+            u.lessons.forEach((l) => {
+                const st = lessonStats(l, data);
+                if (picks.length < 3 && st.done < st.total) picks.push({ s, l, done: st.done, total: st.total });
+            });
+        });
+    });
+    if (!picks.length) return null;
+    return (
+        <section className="p2-rec">
+            <div className="p2-rec-head">
+                <h2 className="p2-h2">{t.recTitle}</h2>
+                <p className="p2-rec-sub">{t.recSub}</p>
+            </div>
+            <ul className="p2-recs">
+                {picks.map(({ s, l, done, total }) => (
+                    <li key={`${s.id}-${l.id}`}>
+                        <button
+                            type="button"
+                            className="p2-rec-card"
+                            style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}
+                            onClick={() => onLesson(s.id, l.id)}
+                        >
+                            <span className="p2-rec-glyph" aria-hidden="true">{subjectGlyph(s, lang)}</span>
+                            <span className="p2-rec-main">
+                                <span className="p2-rec-t">{lessonText(l, s, lang).t.title}</span>
+                                <span className="p2-rec-s">
+                                    {lang === 'ar' ? s.nameAr : s.name} · {done}/{total}
+                                </span>
+                            </span>
+                            <span className="p2-rec-go">{t.recStart}</span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
 
