@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
 import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
@@ -16,7 +16,7 @@ import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean; daily: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -59,6 +59,7 @@ function parseRoute(): Route {
             games: p.get('v') === 'games',
             mistakes: p.get('v') === 'mistakes',
             report: p.get('v') === 'report',
+            daily: p.get('v') === 'daily',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -66,7 +67,7 @@ function parseRoute(): Route {
             exam: ex,
         };
     } catch (e) {
-        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, daily: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -79,6 +80,7 @@ function writeRoute(r: Route) {
         if (r.games) p.set('v', 'games');
         if (r.mistakes) p.set('v', 'mistakes');
         if (r.report) p.set('v', 'report');
+        if (r.daily) p.set('v', 'daily');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -624,6 +626,7 @@ function Home({
     onGrade,
     onRail,
     onBooks,
+    onDaily,
 }: {
     route: Route;
     lang: Lang;
@@ -634,6 +637,7 @@ function Home({
     onGrade: () => void;
     onRail: () => void;
     onBooks: () => void;
+    onDaily: () => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -647,15 +651,19 @@ function Home({
         0,
     );
 
-    let done = 0;
-    let total = 0;
-    let points = 0;
-    subjects.forEach((s) => {
-        const st = subjectStats(s, data);
-        done += st.done;
-        total += st.total;
-        points += st.points;
-    });
+    const totals = useMemo(() => {
+        let done = 0;
+        let total = 0;
+        let points = 0;
+        subjects.forEach((s) => {
+            const st = subjectStats(s, data);
+            done += st.done;
+            total += st.total;
+            points += st.points;
+        });
+        return { done, total, points };
+    }, [data]);
+    const { done, total, points } = totals;
     const answeredLessons = subjects.reduce(
         (n, s) => n + s.units.reduce((m, u) => m + u.lessons.filter((l) => lessonStats(l, data).done > 0).length, 0),
         0,
@@ -726,6 +734,8 @@ function Home({
             </header>
 
             <DailyGoal lang={lang} />
+
+            <DailyChallengeCard lang={lang} onStart={onDaily} />
 
             <Recommended lang={lang} data={data} onLesson={onLesson} />
 
@@ -2432,6 +2442,180 @@ function ReportView({ lang }: { lang: Lang }) {
     );
 }
 
+/* ---------- daily challenge ---------- */
+
+const DAILY_KEY = 'p2-daily:v1';
+
+type DailyQ = { q: string; o: string[]; a: number; e?: string; subject: string; lesson: string };
+
+function dayKey(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function seededPick<T>(list: T[], n: number, seed: number): T[] {
+    let state = seed % 2147483647;
+    if (state <= 0) state += 2147483646;
+    const rand = () => {
+        state = (state * 16807) % 2147483647;
+        return state / 2147483647;
+    };
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(rand() * (i + 1));
+        const t = copy[i];
+        copy[i] = copy[j];
+        copy[j] = t;
+    }
+    return copy.slice(0, Math.min(n, copy.length));
+}
+
+function dailyQuestions(lang: Lang): DailyQ[] {
+    const pool: DailyQ[] = [];
+    subjects.forEach((s) => {
+        s.units.forEach((u) => {
+            u.lessons.forEach((l) => {
+                lessonText(l, s, lang).t.qs.forEach((q) => {
+                    if (q.k === 'mcq') pool.push({ q: q.q, o: q.o, a: q.a, e: q.e, subject: s.id, lesson: l.id });
+                });
+            });
+        });
+    });
+    const seed = Number(dayKey().replace(/-/g, ''));
+    return seededPick(pool, 5, seed);
+}
+
+function readDaily(): { day: string; r: number; t: number } | null {
+    try {
+        const raw = localStorage.getItem(DAILY_KEY);
+        if (!raw) return null;
+        const v = JSON.parse(raw);
+        return v && typeof v.day === 'string' ? v : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function DailyChallengeCard({ lang, onStart }: { lang: Lang; onStart: () => void }) {
+    const t = T[lang];
+    const [done, setDone] = useState(() => {
+        const d = readDaily();
+        return d && d.day === dayKey() ? d : null;
+    });
+    useEffect(() => {
+        const d = readDaily();
+        setDone(d && d.day === dayKey() ? d : null);
+    }, []);
+    return (
+        <section className={`p2-goal${done ? ' is-hit' : ''}`}>
+            <div className="p2-goal-top">
+                <span className="p2-goal-t">{t.dailyChallenge}</span>
+                <span className="p2-goal-n">
+                    {done ? t.dailyChallengeDone(done.r, done.t) : t.dailyChallengeSub}
+                </span>
+            </div>
+            {done ? (
+                <p className="p2-xq-marks">{t.dailyChallengeAgain}</p>
+            ) : (
+                <button type="button" className="p2-btn p2-xintro-cta" onClick={onStart}>
+                    {t.dailyChallengeGo} <Ico />
+                </button>
+            )}
+        </section>
+    );
+}
+
+function DailyChallenge({ lang, onDone }: { lang: Lang; onDone: () => void }) {
+    const t = T[lang];
+    const items = useMemo(() => dailyQuestions(lang), [lang]);
+    const [idx, setIdx] = useState(0);
+    const [answers, setAnswers] = useState<Record<number, string>>({});
+    const [phase, setPhase] = useState<'play' | 'done'>('play');
+    const q = items[idx];
+
+    const finish = () => {
+        let r = 0;
+        items.forEach((item, i) => {
+            if (answers[i] !== undefined && Number(answers[i]) === item.a) r += 1;
+        });
+        try {
+            localStorage.setItem(DAILY_KEY, JSON.stringify({ day: dayKey(), r, t: items.length }));
+        } catch (e) {
+            /* storage may be blocked */
+        }
+        const payload = JSON.stringify({ r, t: items.length, at: Date.now(), m: 0, l: t.dailyChallenge });
+        setAnswer(`x:daily-${dayKey()}`, payload);
+        queueWrite(`x:daily-${dayKey()}`, { answer: payload });
+        setPhase('done');
+    };
+
+    const right = items.reduce((n, item, i) => n + (answers[i] !== undefined && Number(answers[i]) === item.a ? 1 : 0), 0);
+
+    if (phase === 'done') {
+        return (
+            <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <section className="p2-card p2-xres">
+                    <p className="p2-xres-kicker">{t.dailyChallenge}</p>
+                    <p className="p2-xres-score">{t.examResultScore(right, items.length)}</p>
+                    <p className="p2-xres-pct">{t.examResultPercent(items.length ? Math.round((right / items.length) * 100) : 0)}</p>
+                    <p className="p2-xres-note">{t.dailyChallengeAgain}</p>
+                    <div className="p2-done-actions">
+                        <button type="button" className="p2-btn" onClick={onDone}>
+                            {t.backLabel} <Ico />
+                        </button>
+                    </div>
+                </section>
+            </div>
+        );
+    }
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onDone}>
+                <Ico back /> {t.backLabel}
+            </button>
+            <Bar done={idx} total={items.length} />
+            <p className="p2-xr-count">{t.examProgress(idx + 1, items.length)}</p>
+            <section className="p2-card p2-xq">
+                <p className="p2-xq-sec">{t.dailyChallenge}</p>
+                <div className="p2-xq-head">
+                    <span className="p2-q-num">{idx + 1}</span>
+                    <p className="p2-q-text">{q.q}</p>
+                </div>
+                <div className="p2-opts">
+                    {q.o.map((opt, i) => {
+                        const picked = answers[idx] !== undefined;
+                        const state = !picked ? '' : i === q.a ? ' is-right' : Number(answers[idx]) === i ? ' is-wrong' : '';
+                        return (
+                            <button
+                                key={i}
+                                type="button"
+                                className={`p2-opt${state}`}
+                                disabled={picked}
+                                onClick={() => setAnswers({ ...answers, [idx]: String(i) })}
+                            >
+                                <span className="p2-opt-letter">{itemLetters(q.q)[i] || i + 1}</span>
+                                <span className="p2-opt-text">{opt}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+                {q.e && answers[idx] !== undefined && <p className="p2-xrev-exp">{q.e}</p>}
+            </section>
+            <div className="p2-xr-foot">
+                {idx < items.length - 1 ? (
+                    <button type="button" className="p2-btn" onClick={() => setIdx(idx + 1)}>
+                        {t.examNext} <Ico />
+                    </button>
+                ) : (
+                    <button type="button" className="p2-btn" onClick={finish}>
+                        {t.examFinish} <Ico />
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
 /* ---------- grade picker and onboarding ---------- */
 
 function GradeSheet({
@@ -2887,7 +3071,7 @@ function Dashboard({
 }) {
     const { data } = useAnswers();
     const t = T[lang];
-    const rows = subjects.map((s) => ({ s, st: subjectStats(s, data) }));
+    const rows = useMemo(() => subjects.map((s) => ({ s, st: subjectStats(s, data) })), [data]);
     const done = rows.reduce((n, r) => n + r.st.done, 0);
     const total = rows.reduce((n, r) => n + r.st.total, 0);
     const points = rows.reduce((n, r) => n + r.st.points, 0);
@@ -3524,7 +3708,9 @@ export function App() {
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
             >
-                {route.report ? (
+                {route.daily ? (
+                    <DailyChallenge lang={lang} onDone={() => go({ daily: false })} />
+                ) : route.report ? (
                     <ReportView lang={lang} />
                 ) : route.mistakes ? (
                     <MistakesView
@@ -3590,6 +3776,7 @@ export function App() {
                         onGrade={() => setGradeSheet(true)}
                         onRail={() => setRail(true)}
                         onBooks={() => go({ books: true })}
+                        onDaily={() => go({ daily: true })}
                         onOpen={(id) => go({ subject: id, lesson: null })}
                         onDash={() => go({ dash: true })}
                         onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid })}

@@ -251,6 +251,11 @@ type Dict = {
     reportEmpty: string;
     reportMin: (n: number) => string;
     reportList: string;
+    dailyChallenge: string;
+    dailyChallengeSub: string;
+    dailyChallengeGo: string;
+    dailyChallengeDone: (r: number, total: number) => string;
+    dailyChallengeAgain: string;
     recTitle: string;
     recSub: string;
     recStart: string;
@@ -511,6 +516,11 @@ const ar: Dict = {
     reportEmpty: 'لسه مفيش امتحانات مسجلة. اعمل امتحان سريع أو ورقة امتحان وهتلاقي تقريرك هنا.',
     reportMin: (n) => `${n} دقيقة`,
     reportList: 'كل المحاولات',
+    dailyChallenge: 'تحدي اليوم',
+    dailyChallengeSub: '٥ أسئلة كل يوم من موادك. نتيجتك بتتحفظ وتشوفها بكرة.',
+    dailyChallengeGo: 'ابدأ التحدي',
+    dailyChallengeDone: (r, total) => `عملت ${r} من ${total} النهاردة`,
+    dailyChallengeAgain: 'تعالى بكرة لتحدي جديد',
     recTitle: 'مرشح لك',
     recSub: 'الدروس اللي تبدأ بيها النهاردة — الأقل تقدمًا الأول.',
     recStart: 'ابدأ',
@@ -769,6 +779,11 @@ const en: Dict = {
     reportEmpty: 'No exams recorded yet. Try a quick quiz or a paper and your report shows up here.',
     reportMin: (n) => `${n} min`,
     reportList: 'All attempts',
+    dailyChallenge: "Today's challenge",
+    dailyChallengeSub: 'Five questions a day from your subjects. Your score is kept for the day.',
+    dailyChallengeGo: 'Start the challenge',
+    dailyChallengeDone: (r, total) => `You scored ${r} of ${total} today`,
+    dailyChallengeAgain: 'Come back tomorrow for a new one',
     recTitle: 'Recommended for you',
     recSub: 'Lessons worth starting today — least progress first.',
     recStart: 'Start',
