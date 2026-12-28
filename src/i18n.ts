@@ -201,6 +201,11 @@ type Dict = {
     railOpen: string;
     railRecent: string;
     openSubject: string;
+    booksTitle: string;
+    booksSub: string;
+    booksNote: string;
+    bookOpen: string;
+    booksBtn: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -408,6 +413,11 @@ const ar: Dict = {
     railOpen: 'المواد',
     railRecent: 'آخر اللي فتحته',
     openSubject: 'افتح المادة',
+    booksTitle: 'الكتب الرسمية',
+    booksSub: 'كتب الوزارة للصف الثاني الإعدادي — الترم الأول',
+    booksNote: 'دي روابط كتب الوزارة الرسمية زي ما هي. بتفتح في تاب جديد.',
+    bookOpen: 'افتح الكتاب',
+    booksBtn: 'الكتب',
 };
 
 const en: Dict = {
@@ -613,6 +623,11 @@ const en: Dict = {
     railOpen: 'Subjects',
     railRecent: 'Recently opened',
     openSubject: 'Open subject',
+    booksTitle: 'Official books',
+    booksSub: 'Ministry books for Prep 2, Term 1',
+    booksNote: 'These are the official ministry book links, unchanged. They open in a new tab.',
+    bookOpen: 'Open the book',
+    booksBtn: 'Books',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };

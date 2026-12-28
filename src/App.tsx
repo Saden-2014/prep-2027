@@ -14,7 +14,7 @@ import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -67,6 +67,7 @@ function parseRoute(): Route {
         const ex = p.get('e');
         return {
             dash: p.get('v') === 'dash',
+            books: p.get('v') === 'books',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -74,7 +75,7 @@ function parseRoute(): Route {
             exam: ex && exams.some((x) => x.id === ex) ? ex : null,
         };
     } catch (e) {
-        return { dash: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -82,6 +83,7 @@ function writeRoute(r: Route) {
     try {
         const p = new URLSearchParams();
         if (r.dash) p.set('v', 'dash');
+        if (r.books) p.set('v', 'books');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -611,6 +613,7 @@ function Home({
     profile,
     onGrade,
     onRail,
+    onBooks,
 }: {
     route: Route;
     lang: Lang;
@@ -620,6 +623,7 @@ function Home({
     profile: Profile;
     onGrade: () => void;
     onRail: () => void;
+    onBooks: () => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -701,6 +705,9 @@ function Home({
                     </button>
                     <button type="button" className="p2-grade-chip" onClick={onGrade}>
                         <span aria-hidden="true">◈</span> {profileLabel(profile, lang)}
+                    </button>
+                    <button type="button" className="p2-grade-chip" onClick={onBooks}>
+                        <span aria-hidden="true">▤</span> {t.booksBtn}
                     </button>
                     <button type="button" className="p2-grade-chip p2-rail-open-btn" onClick={onRail}>
                         <span aria-hidden="true">☰</span> {t.railOpen}
@@ -1337,6 +1344,48 @@ function AnswersCard({ lang }: { lang: Lang }) {
             </div>
             {show && <textarea className="p2-input p2-input-read" readOnly value={text} aria-label={t.myAnswers} />}
         </section>
+    );
+}
+
+/* ---------- official books ---------- */
+
+function BooksView({ lang, onSubject }: { lang: Lang; onSubject: (id: string) => void }) {
+    const t = T[lang];
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <header className="p2-subj-head">
+                <span className="p2-subj-glyph p2-subj-glyph-lg" aria-hidden="true">▤</span>
+                <div>
+                    <h1 className="p2-h1">{t.booksTitle}</h1>
+                    <p className="p2-subj-blurb">{t.booksSub}</p>
+                    <p className="p2-subj-meta2">{t.booksNote}</p>
+                </div>
+            </header>
+
+            <ul className="p2-books">
+                {subjects.map((s) => (
+                    <li key={s.id}>
+                        <div className="p2-book" style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}>
+                            <span className="p2-book-glyph" aria-hidden="true">{subjectGlyph(s, lang)}</span>
+                            <div className="p2-book-main">
+                                <p className="p2-book-sub">{lang === 'ar' ? s.nameAr : s.name}</p>
+                                <p className="p2-book-title">{s.book}</p>
+                                <div className="p2-book-actions">
+                                    {s.bookUrl && (
+                                        <a className="p2-btn p2-book-open" href={s.bookUrl} target="_blank" rel="noreferrer">
+                                            {t.bookOpen}
+                                        </a>
+                                    )}
+                                    <button type="button" className="p2-btn-ghost" onClick={() => onSubject(s.id)}>
+                                        {t.openSubject}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }
 
@@ -2810,7 +2859,12 @@ export function App() {
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
             >
-                {route.dash ? (
+                {route.books ? (
+                    <BooksView
+                        lang={lang}
+                        onSubject={(id) => go({ books: false, dash: false, subject: id, lesson: null, mode: 'explain' })}
+                    />
+                ) : route.dash ? (
                     <Dashboard
                         lang={lang}
                         onSubject={(id) => go({ dash: false, subject: id, lesson: null, mode: 'explain' })}
@@ -2857,6 +2911,7 @@ export function App() {
                         profile={profile}
                         onGrade={() => setGradeSheet(true)}
                         onRail={() => setRail(true)}
+                        onBooks={() => go({ books: true })}
                         onOpen={(id) => go({ subject: id, lesson: null })}
                         onDash={() => go({ dash: true })}
                         onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid })}
