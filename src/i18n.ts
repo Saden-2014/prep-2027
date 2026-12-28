@@ -115,6 +115,39 @@ type Dict = {
     examPaper: string;
     splashLine: string;
     paperSheetLabel: (gov: string, stage: string) => string;
+    examTabRun: string;
+    examTabPaper: string;
+    examStart: string;
+    examStartNote: string;
+    examStartCta: string;
+    examProgress: (done: number, total: number) => string;
+    examNavTitle: string;
+    examPrev: string;
+    examNext: string;
+    examFinish: string;
+    examSubmitTitle: string;
+    examSubmitNote: (done: number, total: number) => string;
+    examSubmitYes: string;
+    examCancel: string;
+    examLeaveTitle: string;
+    examLeaveNote: string;
+    examLeaveYes: string;
+    examStay: string;
+    examResultTitle: string;
+    examResultScore: (right: number, total: number) => string;
+    examResultPercent: (p: number) => string;
+    examUsed: (m: number) => string;
+    examReviewTitle: string;
+    examYourAnswer: string;
+    examCorrectAnswer: string;
+    examSkipped: string;
+    examModelAnswer: string;
+    examRetake: string;
+    examOpenPaper: string;
+    examSaved: string;
+    examResultNote: string;
+    examWrittenPlaceholder: string;
+    examAutoMarked: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -236,6 +269,39 @@ const ar: Dict = {
     examPaper: 'ورقة الأسئلة',
     splashLine: 'كل مواد تانية إعدادي — شرح وحل وامتحانات محافظات.',
     paperSheetLabel: (gov, stage) => `ورقة أسئلة ${gov} — ${stage}`,
+    examTabRun: 'حل الامتحان',
+    examTabPaper: 'ورقة الأسئلة',
+    examStart: 'امتحن نفسك',
+    examStartNote: 'امتحن نفسك بنفس زمن الورقة. أسئلة الاختيار بتتصحح فورًا وبتشوف الإجابة الصح وليه، والأسئلة المقالية بتظهر لك إجابة نموذجية تراجع بيها.',
+    examStartCta: 'ابدأ الامتحان',
+    examProgress: (done, total) => `${done} من ${total}`,
+    examNavTitle: 'شبكة الأسئلة',
+    examPrev: 'السابق',
+    examNext: 'التالي',
+    examFinish: 'سلّم الامتحان',
+    examSubmitTitle: 'تسليم الامتحان؟',
+    examSubmitNote: (done, total) => `جاوبت ${done} من ${total}. اللي مش متجاوب مش هيتحسب في الدرجة.`,
+    examSubmitYes: 'أيوه، سلّم',
+    examCancel: 'راجع تاني',
+    examLeaveTitle: 'تخرج من الامتحان؟',
+    examLeaveNote: 'إجابات المحاولة دي هتضيع وترجع للبداية.',
+    examLeaveYes: 'اخرج',
+    examStay: 'أكمل',
+    examResultTitle: 'نتيجتك',
+    examResultScore: (right, total) => `${right} من ${total}`,
+    examResultPercent: (p) => `${p}%`,
+    examUsed: (m) => `استغرقت ${m} دقيقة`,
+    examReviewTitle: 'مراجعة الإجابات',
+    examYourAnswer: 'إجابتك',
+    examCorrectAnswer: 'الإجابة الصحيحة',
+    examSkipped: 'ماجاوبتش',
+    examModelAnswer: 'الإجابة النموذجية',
+    examRetake: 'أعد المحاولة',
+    examOpenPaper: 'الورقة الرسمية',
+    examSaved: 'النتيجة اتحفظت في حسابك',
+    examResultNote: 'الدرجة محسوبة على أسئلة الاختيار من متعدد. راجع المقالي مع الإجابة النموذجية اللي تحت.',
+    examWrittenPlaceholder: 'اكتب إجابتك هنا',
+    examAutoMarked: 'بتتصحح فورًا',
 };
 
 const en: Dict = {
@@ -355,6 +421,39 @@ const en: Dict = {
     examPaper: 'Question paper',
     splashLine: 'All subjects — explanations, practice and governorate exams.',
     paperSheetLabel: (gov, stage) => `Question paper — ${gov}, ${stage}`,
+    examTabRun: 'Take the exam',
+    examTabPaper: 'Question paper',
+    examStart: 'Test yourself',
+    examStartNote: 'Sit the paper with its real time limit. Multiple-choice questions are marked instantly with the correct answer and why; written questions show the model answer to check against.',
+    examStartCta: 'Start the exam',
+    examProgress: (done, total) => `${done} of ${total}`,
+    examNavTitle: 'Question grid',
+    examPrev: 'Previous',
+    examNext: 'Next',
+    examFinish: 'Submit',
+    examSubmitTitle: 'Submit the exam?',
+    examSubmitNote: (done, total) => `You answered ${done} of ${total}. Anything left blank is not counted.`,
+    examSubmitYes: 'Yes, submit',
+    examCancel: 'Keep going',
+    examLeaveTitle: 'Leave the exam?',
+    examLeaveNote: 'This attempt will be lost and you go back to the start.',
+    examLeaveYes: 'Leave',
+    examStay: 'Stay',
+    examResultTitle: 'Your result',
+    examResultScore: (right, total) => `${right} of ${total}`,
+    examResultPercent: (p) => `${p}%`,
+    examUsed: (m) => `Took ${m} min`,
+    examReviewTitle: 'Answer review',
+    examYourAnswer: 'Your answer',
+    examCorrectAnswer: 'Correct answer',
+    examSkipped: 'Not answered',
+    examModelAnswer: 'Model answer',
+    examRetake: 'Try again',
+    examOpenPaper: 'The paper',
+    examSaved: 'Saved to your account',
+    examResultNote: 'The score covers the multiple-choice questions. Check the written ones against the model answers below.',
+    examWrittenPlaceholder: 'Write your answer here',
+    examAutoMarked: 'marked instantly',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };
