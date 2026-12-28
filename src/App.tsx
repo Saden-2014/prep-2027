@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
 import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
@@ -11,7 +11,7 @@ import type { ExamStage } from './exams';
 const ExamScreen = React.lazy(() => import('./ExamSection'));
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 import { goalTarget, logActivity, recentActivity, saveGoal, streak, todayAnswers, touchDay } from './activity';
-import { Bar, Ico, LETTERS, itemLetters } from './ui';
+import { Bar, Ico, clockText } from './ui';
 import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
@@ -27,6 +27,138 @@ const KIND: Record<QKind, { en: string; ar: string }> = {
 };
 const KIND_ORDER: QKind[] = ['mcq', 'tf', 'fill', 'why', 'calc'];
 const SEG_ORDER: Mode[] = ['explain', 'solve', 'exam'];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const AR_LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+function itemLetters(text: string) {
+    return /[\u0600-\u06FF]/.test(text) ? AR_LETTERS : LETTERS;
+}
+
+function useAnswers() {
+    const [snap, setSnap] = useState(() => ({ ...snapshot() }));
+    useEffect(() => {
+        init();
+        setSnap({ ...snapshot() });
+        return subscribe(() => setSnap({ ...snapshot() }));
+    }, []);
+    return snap;
+}
+
+function parseRoute(): Route {
+    try {
+        const p = new URLSearchParams(window.location.search);
+        const s = p.get('s');
+        const l = p.get('l');
+        const m = p.get('m');
+        const st = p.get('st');
+        const ex = p.get('e');
+        return {
+            dash: p.get('v') === 'dash',
+            books: p.get('v') === 'books',
+            quick: p.get('v') === 'quick',
+            games: p.get('v') === 'games',
+            mistakes: p.get('v') === 'mistakes',
+            mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
+            subject: s && subjects.some((x) => x.id === s) ? s : null,
+            lesson: l || null,
+            stage: st === 'nov' || st === 'final' ? st : st === 'oct' ? 'oct' : null,
+            exam: ex,
+        };
+    } catch (e) {
+        return { dash: false, books: false, quick: false, games: false, mistakes: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+    }
+}
+
+function writeRoute(r: Route) {
+    try {
+        const p = new URLSearchParams();
+        if (r.dash) p.set('v', 'dash');
+        if (r.books) p.set('v', 'books');
+        if (r.quick) p.set('v', 'quick');
+        if (r.games) p.set('v', 'games');
+        if (r.mistakes) p.set('v', 'mistakes');
+        if (r.mode === 'solve') p.set('m', 'solve');
+        if (r.mode === 'exam') p.set('m', 'exam');
+        if (r.subject) p.set('s', r.subject);
+        if (r.lesson) p.set('l', r.lesson);
+        if (r.mode === 'exam' && r.stage) p.set('st', r.stage);
+        if (r.mode === 'exam' && r.exam) p.set('e', r.exam);
+        const qs = p.toString();
+        window.history.pushState({}, '', qs ? '?' + qs : window.location.pathname);
+    } catch (e) {
+        /* history is unavailable in some viewers */
+    }
+}
+
+function findSubject(id: string | null): Subject | null {
+    return id ? subjects.find((s) => s.id === id) || null : null;
+}
+
+function findLesson(subject: Subject | null, id: string | null): { unit: Unit; lesson: Lesson } | null {
+    if (!subject || !id) return null;
+    for (const u of subject.units) {
+        const l = u.lessons.find((x) => x.id === id);
+        if (l) return { unit: u, lesson: l };
+    }
+    return null;
+}
+
+function key(lessonId: string, i: number) {
+    return `${lessonId}:${i}`;
+}
+
+/** Pick the lesson text in the site language, falling back to the language it was written in. */
+function lessonText(lesson: Lesson, subject: Subject, lang: Lang) {
+    const variant = lang === 'ar' ? lesson.ar : lesson.en;
+    if (variant) return { t: variant, rtl: lang === 'ar', translated: true as const };
+    return {
+        t: { title: lesson.title, terms: lesson.terms, secs: lesson.secs, qs: lesson.qs },
+        rtl: subject.lang === 'ar',
+        translated: subject.lang === lang,
+    };
+}
+
+/** Unit title and blurb in the site language, falling back to the language they were written in. */
+function unitText(u: Unit, lang: Lang) {
+    if (lang === 'ar' && u.ar) return u.ar;
+    if (lang === 'en' && u.en) return u.en;
+    return { title: u.title, blurb: u.blurb };
+}
+
+function lessonStats(lesson: Lesson, data: Record<string, string>) {
+    const total = lesson.qs.length;
+    const grades = loadGrades();
+    let done = 0;
+    let right = 0;
+    lesson.qs.forEach((q, i) => {
+        const v = data[key(lesson.id, i)];
+        if (v) done += 1;
+        if (v && (q.k === 'mcq' || q.k === 'tf')) {
+            const correct = q.k === 'mcq' ? q.a : q.a ? 0 : 1;
+            if (Number(v) === correct) right += 1;
+        } else if (v) {
+            const g = grades[key(lesson.id, i)];
+            if (typeof g === 'number') right += g;
+        }
+    });
+    return { done, total, right: Math.round(right * 10) / 10 };
+}
+
+function subjectStats(s: Subject, data: Record<string, string>) {
+    let done = 0;
+    let total = 0;
+    let points = 0;
+    s.units.forEach((u) =>
+        u.lessons.forEach((l) => {
+            const st = lessonStats(l, data);
+            done += st.done;
+            total += st.total;
+            points += st.right;
+        }),
+    );
+    return { done, total, points: Math.round(points * 10) / 10 };
+}
+
 /* ---------- top bar ---------- */
 
 function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
@@ -505,19 +637,15 @@ function Home({
         0,
     );
 
-    const totals = useMemo(() => {
-        let done = 0;
-        let total = 0;
-        let points = 0;
-        subjects.forEach((s) => {
-            const st = subjectStats(s, data);
-            done += st.done;
-            total += st.total;
-            points += st.points;
-        });
-        return { done, total, points };
-    }, [data]);
-    const { done, total, points } = totals;
+    let done = 0;
+    let total = 0;
+    let points = 0;
+    subjects.forEach((s) => {
+        const st = subjectStats(s, data);
+        done += st.done;
+        total += st.total;
+        points += st.points;
+    });
     const answeredLessons = subjects.reduce(
         (n, s) => n + s.units.reduce((m, u) => m + u.lessons.filter((l) => lessonStats(l, data).done > 0).length, 0),
         0,
@@ -2338,7 +2466,13 @@ function SidebarTree({
     const [openUnit, setOpenUnit] = useState<number | null>(null);
     const query = q.trim().toLowerCase();
 
-    const hits = query.length >= 2 ? searchRows(lang).filter((r) => r.hay.includes(query)).slice(0, 12) : [];
+    const hits =
+        query.length >= 2
+            ? searchRows(lang)
+                  .filter((r) => r.hay.includes(query))
+                  .slice(0, 12)
+                  .map((r) => r.hit)
+            : [];
 
     const recent = recentActivity()
         .filter((a) => a.kind === 'lesson')
@@ -2601,7 +2735,7 @@ function Dashboard({
 }) {
     const { data } = useAnswers();
     const t = T[lang];
-    const rows = useMemo(() => subjects.map((s) => ({ s, st: subjectStats(s, data) })), [data]);
+    const rows = subjects.map((s) => ({ s, st: subjectStats(s, data) }));
     const done = rows.reduce((n, r) => n + r.st.done, 0);
     const total = rows.reduce((n, r) => n + r.st.total, 0);
     const points = rows.reduce((n, r) => n + r.st.points, 0);
@@ -2614,7 +2748,7 @@ function Dashboard({
 
     const attempts: Attempt[] = Object.keys(data)
         .filter((k) => k.startsWith('x:'))
-        .map((k) => {
+        .map((k): Attempt | null => {
             try {
                 const v = JSON.parse(data[k]);
                 return { id: k.slice(2), r: Number(v.r) || 0, t: Number(v.t) || 0, at: Number(v.at) || 0, m: Number(v.m) || 0, l: typeof v.l === 'string' ? v.l : undefined };

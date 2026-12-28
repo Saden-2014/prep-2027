@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { T, type Lang } from './i18n';
 import { subjects, subjectGlyph } from './subjects';
 import { setAnswer } from './store';
-import { queueWrite } from './auth';
+import { activeStudent, queueWrite } from './auth';
 import { logActivity } from './activity';
 import { exams, GOVS, type Exam, type ExamStage } from './exams';
 import { EXAM_KEYS } from './exam-keys';
@@ -45,7 +45,7 @@ function ExamHome({
     onOpen,
     onQuick,
 }: {
-    route: Route;
+    route: ExamRoute;
     lang: Lang;
     onStage: (s: ExamStage) => void;
     onOpen: (id: string) => void;

@@ -31,3 +31,9 @@ export function Bar({ done, total }: { done: number; total: number }) {
         </span>
     );
 }
+
+/** mm:ss for countdowns. */
+export function clockText(sec: number) {
+    const s = Math.max(0, sec);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
