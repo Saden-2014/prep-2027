@@ -11,6 +11,7 @@ import { EXAM_KEYS } from './exam-keys';
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 import { logActivity, recentActivity, streak, touchDay } from './activity';
 import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
+import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
 type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean };
@@ -598,12 +599,16 @@ function Home({
     onOpen,
     onDash,
     onLesson,
+    profile,
+    onGrade,
 }: {
     route: Route;
     lang: Lang;
     onOpen: (id: string) => void;
     onDash: () => void;
     onLesson: (subject: string, lesson: string) => void;
+    profile: Profile;
+    onGrade: () => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -679,9 +684,14 @@ function Home({
 
                 {solve && <Bar done={done} total={total} />}
 
-                <button type="button" className="p2-hero-dash" onClick={onDash}>
-                    <span aria-hidden="true">◧</span> {t.dashOpen}
-                </button>
+                <div className="p2-hero-actions">
+                    <button type="button" className="p2-hero-dash" onClick={onDash}>
+                        <span aria-hidden="true">◧</span> {t.dashOpen}
+                    </button>
+                    <button type="button" className="p2-grade-chip" onClick={onGrade}>
+                        <span aria-hidden="true">◈</span> {profileLabel(profile, lang)}
+                    </button>
+                </div>
             </header>
 
             <SearchBox lang={lang} onLesson={onLesson} />
@@ -1313,6 +1323,167 @@ function AnswersCard({ lang }: { lang: Lang }) {
             </div>
             {show && <textarea className="p2-input p2-input-read" readOnly value={text} aria-label={t.myAnswers} />}
         </section>
+    );
+}
+
+/* ---------- grade picker and onboarding ---------- */
+
+function GradeSheet({
+    lang,
+    profile,
+    firstRun,
+    onSave,
+    onClose,
+    onLang,
+}: {
+    lang: Lang;
+    profile: Profile;
+    firstRun: boolean;
+    onSave: (p: Profile) => void;
+    onClose: () => void;
+    onLang: (l: Lang) => void;
+}) {
+    const t = T[lang];
+    const [step, setStep] = useState(0);
+    const [country, setCountry] = useState(profile.country);
+    const [curriculum, setCurriculum] = useState(profile.curriculum);
+    const [grade, setGrade] = useState(profile.grade);
+    const [track, setTrack] = useState<string | null>(profile.track);
+
+    const save = () => onSave({ country, curriculum, grade, track: needsTrack(grade) ? track : null });
+
+    return (
+        <div className="p2-modal p2-menu-wrap" role="dialog" aria-modal="true" onClick={firstRun ? undefined : onClose}>
+            <div className="p2-menu p2-grade-sheet" dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={(ev) => ev.stopPropagation()}>
+                <div className="p2-menu-top">
+                    <strong>{firstRun ? t.onboardTitle : t.gradeLabel}</strong>
+                    {!firstRun && (
+                        <button type="button" className="p2-icon-btn" onClick={onClose} aria-label={t.closeLabel}>
+                            ✕
+                        </button>
+                    )}
+                </div>
+                <p className="p2-grade-note">{t.onboardNote}</p>
+
+                {step === 0 ? (
+                    <>
+                        <p className="p2-grade-step">{t.stepCountry}</p>
+                        <div className="p2-grade-chips">
+                            {COUNTRIES.map((c) => (
+                                <button
+                                    key={c.id}
+                                    type="button"
+                                    className={`p2-grade-chip${country === c.id ? ' is-on' : ''}`}
+                                    onClick={() => setCountry(c.id)}
+                                >
+                                    {lang === 'ar' ? c.ar : c.en}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="p2-grade-chips">
+                            {CURRICULA.filter((c) => c.country === country).map((c) => (
+                                <button
+                                    key={c.id}
+                                    type="button"
+                                    className={`p2-grade-chip${curriculum === c.id ? ' is-on' : ''}`}
+                                    onClick={() => setCurriculum(c.id)}
+                                >
+                                    {lang === 'ar' ? c.ar : c.en}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{t.langSwitch}</span>
+                            <button type="button" className="p2-menu-pill" onClick={() => onLang(lang === 'ar' ? 'en' : 'ar')}>
+                                {lang === 'ar' ? 'EN' : 'ع'}
+                            </button>
+                        </div>
+                        <button type="button" className="p2-btn" onClick={() => setStep(1)}>
+                            {t.nextLabel}
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <p className="p2-grade-step">{t.stepGrade}</p>
+                        {STAGES.map((st) => (
+                            <div key={st.id} className="p2-grade-group">
+                                <span className="p2-grade-stage">{lang === 'ar' ? st.ar : st.en}</span>
+                                <div className="p2-grade-chips">
+                                    {GRADES.filter((g) => g.stage === st.id).map((g) => (
+                                        <button
+                                            key={g.id}
+                                            type="button"
+                                            className={`p2-grade-chip${grade === g.id ? ' is-on' : ''}`}
+                                            onClick={() => setGrade(g.id)}
+                                        >
+                                            {lang === 'ar' ? g.ar : g.en}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                        {needsTrack(grade) && (
+                            <>
+                                <p className="p2-grade-step">{t.trackLabel}</p>
+                                <div className="p2-grade-chips">
+                                    {TRACKS.map((tr) => (
+                                        <button
+                                            key={tr.id}
+                                            type="button"
+                                            className={`p2-grade-chip${track === tr.id ? ' is-on' : ''}`}
+                                            onClick={() => setTrack(tr.id)}
+                                        >
+                                            {lang === 'ar' ? tr.ar : tr.en}
+                                        </button>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                        <div className="p2-grade-actions">
+                            <button type="button" className="p2-btn-ghost" onClick={() => setStep(0)}>
+                                {t.backLabel}
+                            </button>
+                            <button type="button" className="p2-btn" onClick={save}>
+                                {t.saveLabel}
+                            </button>
+                        </div>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function ComingSoon({
+    lang,
+    profile,
+    onOpenPrep2,
+    onChange,
+}: {
+    lang: Lang;
+    profile: Profile;
+    onOpenPrep2: () => void;
+    onChange: () => void;
+}) {
+    const t = T[lang];
+    const g = gradeById(profile.grade);
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <section className="p2-card p2-soon">
+                <span className="p2-soon-badge" aria-hidden="true">✦</span>
+                <h1 className="p2-h1">{t.soonTitle}</h1>
+                <p className="p2-soon-grade">{t.soonGrade(lang === 'ar' ? g.ar : g.en)}</p>
+                <p className="p2-soon-note">{t.soonNote}</p>
+                <div className="p2-done-actions">
+                    <button type="button" className="p2-btn" onClick={onOpenPrep2}>
+                        {t.soonCta} <Ico />
+                    </button>
+                    <button type="button" className="p2-btn-ghost" onClick={onChange}>
+                        {t.changeLabel}
+                    </button>
+                </div>
+            </section>
+        </div>
     );
 }
 
@@ -2225,9 +2396,12 @@ export function App() {
     const [route, setRoute] = useState<Route>(() => parseRoute());
     const [lang, setLang] = useState<Lang>(() => readLang());
     const [splash, setSplash] = useState(true);
-    const { backend } = useAnswers();
+    const { data, backend } = useAnswers();
     const [sound, setSound] = useState<boolean>(() => readSound());
     const [theme, setTheme] = useState<'dark' | 'light'>(() => readTheme());
+    const profile = parseProfile(data[PROFILE_KEY]);
+    const [gradeSheet, setGradeSheet] = useState(false);
+    const [booted, setBooted] = useState(false);
 
     // The File viewer blocks browser storage, so answers and the last language are
     // kept in the viewer's device-local store instead.
@@ -2237,7 +2411,13 @@ export function App() {
     useEffect(() => {
         init();
         touchDay();
+        setBooted(true);
     }, []);
+
+    // First visit: ask for the country, curriculum and grade once.
+    useEffect(() => {
+        if (booted && !data[PROFILE_KEY]) setGradeSheet(true);
+    }, [booted, data]);
 
     useEffect(() => {
         try {
@@ -2378,16 +2558,43 @@ export function App() {
                         onOpen={(id) => go({ lesson: id })}
                         onBack={() => go({ subject: null, lesson: null })}
                     />
-                ) : (
+                ) : hasContent(profile.grade) ? (
                     <Home
                         route={route}
                         lang={lang}
+                        profile={profile}
+                        onGrade={() => setGradeSheet(true)}
                         onOpen={(id) => go({ subject: id, lesson: null })}
                         onDash={() => go({ dash: true })}
                         onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid })}
                     />
+                ) : (
+                    <ComingSoon
+                        lang={lang}
+                        profile={profile}
+                        onOpenPrep2={() => {
+                            setAnswer(PROFILE_KEY, JSON.stringify({ ...profile, grade: 'prep2' }));
+                            go({ dash: false, subject: null, lesson: null, mode: 'explain' });
+                        }}
+                        onChange={() => setGradeSheet(true)}
+                    />
                 )}
             </div>
+
+            {gradeSheet && (
+                <GradeSheet
+                    lang={lang}
+                    profile={profile}
+                    firstRun={!data[PROFILE_KEY]}
+                    onSave={(p) => {
+                        setAnswer(PROFILE_KEY, JSON.stringify(p));
+                        setGradeSheet(false);
+                        go({ dash: false, subject: null, lesson: null, mode: 'explain' });
+                    }}
+                    onClose={() => setGradeSheet(false)}
+                    onLang={changeLang}
+                />
+            )}
         </div>
     );
 }

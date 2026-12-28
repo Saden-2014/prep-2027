@@ -184,6 +184,20 @@ type Dict = {
     menuLabel: string;
     menuTitle: string;
     closeLabel: string;
+    gradeLabel: string;
+    onboardTitle: string;
+    onboardNote: string;
+    stepCountry: string;
+    stepGrade: string;
+    trackLabel: string;
+    nextLabel: string;
+    backLabel: string;
+    saveLabel: string;
+    changeLabel: string;
+    soonTitle: string;
+    soonNote: string;
+    soonCta: string;
+    soonGrade: (g: string) => string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -374,6 +388,20 @@ const ar: Dict = {
     menuLabel: 'القائمة',
     menuTitle: 'الحساب والإعدادات',
     closeLabel: 'إغلاق',
+    gradeLabel: 'الصف والمنهج',
+    onboardTitle: 'خلّينا نجهّز مساحتك',
+    onboardNote: 'اختار البلد والمنهج والصف. تقدر تغيّرهم في أي وقت من القائمة.',
+    stepCountry: 'البلد والمنهج',
+    stepGrade: 'المرحلة والصف',
+    trackLabel: 'الشعبة',
+    nextLabel: 'التالي',
+    backLabel: 'رجوع',
+    saveLabel: 'احفظ',
+    changeLabel: 'تغيير',
+    soonTitle: 'المحتوى بيتجهز',
+    soonNote: 'بنضيف كل صف من كتب الوزارة درس درس. لحد ما يوصل محتوى الصف ده، تقدر تذاكر تانية إعدادي اللي جاهزة بالكامل.',
+    soonCta: 'افتح تانية إعدادي',
+    soonGrade: (g) => `الصف المختار: ${g}`,
 };
 
 const en: Dict = {
@@ -562,6 +590,20 @@ const en: Dict = {
     menuLabel: 'Menu',
     menuTitle: 'Account and settings',
     closeLabel: 'Close',
+    gradeLabel: 'Grade and curriculum',
+    onboardTitle: 'Let us set up your space',
+    onboardNote: 'Pick your country, curriculum and grade. You can change them any time from the menu.',
+    stepCountry: 'Country and curriculum',
+    stepGrade: 'Stage and grade',
+    trackLabel: 'Track',
+    nextLabel: 'Next',
+    backLabel: 'Back',
+    saveLabel: 'Save',
+    changeLabel: 'Change',
+    soonTitle: 'Content is being prepared',
+    soonNote: 'We add each grade lesson by lesson from the ministry books. Until this grade is ready, you can study Prep 2, which is complete.',
+    soonCta: 'Open Prep 2',
+    soonGrade: (g) => `Selected grade: ${g}`,
 };
 
 export const T: Record<Lang, Dict> = { ar, en };
