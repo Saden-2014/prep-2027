@@ -273,6 +273,8 @@ function AuthBar({ lang }: { lang: Lang }) {
     const [pass, setPass] = useState('');
     const [err, setErr] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [admin, setAdmin] = useState(false);
+    const [sheet, setSheet] = useState(false);
 
     useEffect(() => {
         currentStudent()
