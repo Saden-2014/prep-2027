@@ -28,6 +28,8 @@ type Dict = {
     correctChip: string;
     wrongChip: string;
     lockedNote: string;
+    submitAnswer: string;
+    gradeChip: (score: number) => string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -104,6 +106,8 @@ const ar: Dict = {
     correctChip: 'إجابة صحيحة',
     wrongChip: 'إجابة غلط',
     lockedNote: 'الإجابة اتقفلت ومش هتقدر تغيّرها',
+    submitAnswer: 'سلّم الإجابة',
+    gradeChip: (score) => `درجتك ${score} من 1`,
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -180,6 +184,8 @@ const en: Dict = {
     correctChip: 'Correct',
     wrongChip: 'Wrong',
     lockedNote: 'Locked — you cannot change this answer',
+    submitAnswer: 'Submit answer',
+    gradeChip: (score) => `Your score ${score} of 1`,
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',

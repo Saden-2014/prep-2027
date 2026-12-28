@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -119,6 +120,7 @@ function unitText(u: Unit, lang: Lang) {
 
 function lessonStats(lesson: Lesson, data: Record<string, string>) {
     const total = lesson.qs.length;
+    const grades = loadGrades();
     let done = 0;
     let right = 0;
     lesson.qs.forEach((q, i) => {
@@ -127,9 +129,12 @@ function lessonStats(lesson: Lesson, data: Record<string, string>) {
         if (v && (q.k === 'mcq' || q.k === 'tf')) {
             const correct = q.k === 'mcq' ? q.a : q.a ? 0 : 1;
             if (Number(v) === correct) right += 1;
+        } else if (v) {
+            const g = grades[key(lesson.id, i)];
+            if (typeof g === 'number') right += g;
         }
     });
-    return { done, total, right };
+    return { done, total, right: Math.round(right * 10) / 10 };
 }
 
 function subjectStats(s: Subject, data: Record<string, string>) {
@@ -452,6 +457,11 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
     const raw = data[k] || '';
     const [open, setOpen] = useState(false);
     const [showHint, setShowHint] = useState(false);
+    const [graded, setGraded] = useState<number | null>(() => {
+        const g = loadGrades()[k];
+        return typeof g === 'number' ? g : null;
+    });
+    const [locked, setLocked] = useState<boolean>(() => !!loadLocked()[k]);
 
     const isChoice = q.k === 'mcq' || q.k === 'tf';
     const picked = isChoice && raw !== '' ? Number(raw) : null;
@@ -521,8 +531,32 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                     value={raw}
                     placeholder={t.placeholder}
                     aria-label={t.placeholder}
-                    onChange={(ev) => setAnswer(k, ev.target.value)}
+                    disabled={locked}
+                    onChange={(ev) => !locked && setAnswer(k, ev.target.value)}
                 />
+            )}
+
+            {!isChoice && !locked && raw.trim().length > 0 && (
+                <button
+                    type="button"
+                    className="p2-btn p2-submit"
+                    onClick={() => {
+                        const sc = gradeWritten(raw, q.a);
+                        saveGrade(k, sc);
+                        lockAnswer(k);
+                        setGraded(sc);
+                        setLocked(true);
+                    }}
+                >
+                    {t.submitAnswer}
+                </button>
+            )}
+
+            {!isChoice && graded !== null && (
+                <p className={`p2-q-res ${graded >= 0.6 ? 'is-right' : 'is-wrong'}`}>
+                    {t.gradeChip(Math.round(graded * 10) / 10)}
+                    <span className="p2-q-res-note">{t.lockedNote}</span>
+                </p>
             )}
 
             {q.h && (
