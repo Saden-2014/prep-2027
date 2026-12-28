@@ -9,9 +9,10 @@ import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
 import { exams, GOVS, type Exam, type ExamStage } from './exams';
 import { EXAM_KEYS } from './exam-keys';
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
+import { logActivity, recentActivity, streak, touchDay } from './activity';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -63,6 +64,7 @@ function parseRoute(): Route {
         const st = p.get('st');
         const ex = p.get('e');
         return {
+            dash: p.get('v') === 'dash',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -70,13 +72,14 @@ function parseRoute(): Route {
             exam: ex && exams.some((x) => x.id === ex) ? ex : null,
         };
     } catch (e) {
-        return { mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
 function writeRoute(r: Route) {
     try {
         const p = new URLSearchParams();
+        if (r.dash) p.set('v', 'dash');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -550,7 +553,17 @@ function Splash({ lang, onDone }: { lang: Lang; onDone: () => void }) {
 
 /* ---------- home ---------- */
 
-function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: string) => void }) {
+function Home({
+    route,
+    lang,
+    onOpen,
+    onDash,
+}: {
+    route: Route;
+    lang: Lang;
+    onOpen: (id: string) => void;
+    onDash: () => void;
+}) {
     const { data } = useAnswers();
     const t = T[lang];
     const solve = route.mode === 'solve';
@@ -624,6 +637,10 @@ function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: 
                 </div>
 
                 {solve && <Bar done={done} total={total} />}
+
+                <button type="button" className="p2-hero-dash" onClick={onDash}>
+                    <span aria-hidden="true">◧</span> {t.dashOpen}
+                </button>
             </header>
 
             {last && (
@@ -1033,6 +1050,7 @@ function rememberLast(subject: Subject, lesson: Lesson) {
     } catch (e) {
         /* storage may be blocked */
     }
+    logActivity('lesson', `${subject.id}:${lesson.id}`, lesson.title);
 }
 
 function LessonView({
@@ -1240,6 +1258,212 @@ function AnswersCard({ lang }: { lang: Lang }) {
     );
 }
 
+/* ---------- dashboard ---------- */
+
+function examLabel(id: string, lang: Lang) {
+    const e = exams.find((x) => x.id === id);
+    if (!e) return id;
+    const s = subjectOf(e.subject);
+    return `${s ? (lang === 'ar' ? s.nameAr : s.name) : e.subject} · ${stageLabel(e.stage, T[lang])}`;
+}
+
+type Attempt = { id: string; r: number; t: number; at: number; m: number };
+
+function Dashboard({
+    lang,
+    onSubject,
+    onLesson,
+    onExam,
+    onBack,
+}: {
+    lang: Lang;
+    onSubject: (id: string) => void;
+    onLesson: (subject: string, lesson: string) => void;
+    onExam: (id: string) => void;
+    onBack: () => void;
+}) {
+    const { data } = useAnswers();
+    const t = T[lang];
+    const rows = subjects.map((s) => ({ s, st: subjectStats(s, data) }));
+    const done = rows.reduce((n, r) => n + r.st.done, 0);
+    const total = rows.reduce((n, r) => n + r.st.total, 0);
+    const points = rows.reduce((n, r) => n + r.st.points, 0);
+    const pct = total ? Math.round((points / total) * 100) : 0;
+    const correctPct = done ? Math.round((points / done) * 100) : 0;
+    const lessonsStarted = subjects.reduce(
+        (n, s) => n + s.units.reduce((m, u) => m + u.lessons.filter((l) => lessonStats(l, data).done > 0).length, 0),
+        0,
+    );
+
+    const attempts: Attempt[] = Object.keys(data)
+        .filter((k) => k.startsWith('x:'))
+        .map((k) => {
+            try {
+                const v = JSON.parse(data[k]);
+                return { id: k.slice(2), r: Number(v.r) || 0, t: Number(v.t) || 0, at: Number(v.at) || 0, m: Number(v.m) || 0 };
+            } catch (e) {
+                return null;
+            }
+        })
+        .filter((v): v is Attempt => !!v);
+
+    const streakN = streak();
+    const perfect = subjects.some((s) =>
+        s.units.some((u) =>
+            u.lessons.some((l) => {
+                const st = lessonStats(l, data);
+                return st.total > 0 && st.done === st.total && st.right === st.total;
+            }),
+        ),
+    );
+    const fullSubject = rows.some((r) => r.st.total > 0 && r.st.done === r.st.total);
+
+    const badges: { label: string; on: boolean; ico: string }[] = [
+        { label: t.badgeFirstLesson, on: done > 0, ico: '◐' },
+        { label: t.badgeTen, on: done >= 10, ico: '✎' },
+        { label: t.badgeFifty, on: done >= 50, ico: '✦' },
+        { label: t.badgeFullLesson, on: perfect, ico: '✓' },
+        { label: t.badgeFirstExam, on: attempts.length > 0, ico: '؟' },
+        { label: t.badgeFiveExams, on: attempts.length >= 5, ico: '≡' },
+        { label: t.badgeStreak, on: streakN >= 3, ico: '☀' },
+        { label: t.badgeSubject, on: fullSubject, ico: '★' },
+    ];
+
+    const feed = [
+        ...recentActivity(),
+        ...attempts.map((a) => ({ kind: 'exam' as const, id: a.id, label: examLabel(a.id, lang), at: a.at })),
+    ]
+        .sort((x, y) => y.at - x.at)
+        .slice(0, 6);
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {t.allSubjects}
+            </button>
+
+            <header className="p2-dash-head">
+                <div>
+                    <p className="p2-kicker">{t.dashKicker}</p>
+                    <h1 className="p2-h1">{t.dashTitle}</h1>
+                </div>
+                <span className={`p2-streak${streakN > 0 ? ' is-on' : ''}`}>
+                    <span aria-hidden="true">☀</span>
+                    {streakN > 0 ? t.dashStreak(streakN) : t.dashNoStreak}
+                </span>
+            </header>
+
+            <section className="p2-card p2-dash-hero">
+                <div className="p2-ring p2-ring-lg" aria-hidden="true">
+                    <svg viewBox="0 0 44 44">
+                        <circle cx="22" cy="22" r="18" className="p2-ring-bg" />
+                        <circle
+                            cx="22"
+                            cy="22"
+                            r="18"
+                            className="p2-ring-fg"
+                            style={{ strokeDasharray: `${(pct / 100) * 113} 113` }}
+                        />
+                    </svg>
+                    <span>{pct}%</span>
+                </div>
+                <div className="p2-dash-hero-txt">
+                    <p className="p2-dash-achieve">{t.dashAchieve}</p>
+                    <p className="p2-dash-achieve-note">
+                        {t.dashCorrect}: {correctPct}%
+                    </p>
+                </div>
+            </section>
+
+            <div className="p2-dash-tiles">
+                <div className="p2-tile">
+                    <strong>{lessonsStarted}</strong>
+                    <span>{t.dashLessonsDone}</span>
+                </div>
+                <div className="p2-tile">
+                    <strong>{done}</strong>
+                    <span>{t.dashAnswered}</span>
+                </div>
+                <div className="p2-tile">
+                    <strong>{Math.round(points * 10) / 10}</strong>
+                    <span>{t.dashCorrect}</span>
+                </div>
+                <div className="p2-tile">
+                    <strong>{attempts.length}</strong>
+                    <span>{t.dashExams}</span>
+                </div>
+            </div>
+
+            <h2 className="p2-h2">{t.dashSubjects}</h2>
+            <ul className="p2-dash-subs">
+                {rows.map(({ s, st }) => {
+                    const p = st.total ? Math.round((st.done / st.total) * 100) : 0;
+                    return (
+                        <li key={s.id}>
+                            <button
+                                type="button"
+                                className="p2-dash-sub"
+                                style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}
+                                onClick={() => onSubject(s.id)}
+                            >
+                                <span className="p2-dash-sub-glyph" aria-hidden="true">{subjectGlyph(s, lang)}</span>
+                                <span className="p2-dash-sub-main">
+                                    <span className="p2-dash-sub-top">
+                                        <span className="p2-dash-sub-name">{lang === 'ar' ? s.nameAr : s.name}</span>
+                                        <span className="p2-dash-sub-pct">{p}%</span>
+                                    </span>
+                                    <Bar done={st.done} total={st.total} />
+                                </span>
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
+
+            <h2 className="p2-h2">{t.dashBadges}</h2>
+            <ul className="p2-badges">
+                {badges.map((b) => (
+                    <li key={b.label} className={`p2-badge${b.on ? ' is-on' : ''}`}>
+                        <span className="p2-badge-ico" aria-hidden="true">{b.ico}</span>
+                        <span className="p2-badge-label">{b.label}</span>
+                        {!b.on && <span className="p2-badge-lock">{t.dashLocked}</span>}
+                    </li>
+                ))}
+            </ul>
+
+            <h2 className="p2-h2">{t.dashRecent}</h2>
+            {feed.length === 0 ? (
+                <p className="p2-empty">{t.dashEmpty}</p>
+            ) : (
+                <ul className="p2-acts">
+                    {feed.map((a, i) => (
+                        <li key={`${a.kind}-${a.id}-${i}`}>
+                            <button
+                                type="button"
+                                className="p2-act"
+                                onClick={() => {
+                                    if (a.kind === 'exam') {
+                                        onExam(a.id);
+                                        return;
+                                    }
+                                    const [sid, lid] = a.id.split(':');
+                                    onLesson(sid, lid);
+                                }}
+                            >
+                                <span className="p2-act-ico" aria-hidden="true">{a.kind === 'exam' ? '؟' : '▸'}</span>
+                                <span className="p2-act-main">
+                                    <span className="p2-act-label">{a.label}</span>
+                                    <span className="p2-act-kind">{a.kind === 'exam' ? t.dashExamKind : t.dashLessonKind}</span>
+                                </span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
 /* ---------- exams ---------- */
 
 const STAGE_ORDER: ExamStage[] = ['oct', 'nov', 'final'];
@@ -1432,6 +1656,7 @@ function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () =
         const payload = JSON.stringify({ r, t: mcqTotal, at: Date.now(), m: Math.round(used / 60) });
         setAnswer(`x:${exam.id}`, payload);
         queueWrite(`x:${exam.id}`, { answer: payload });
+        logActivity('exam', exam.id, `${subjName} · ${stage}`);
         setSaved(!!activeStudent());
     };
 
@@ -1806,6 +2031,7 @@ export function App() {
 
     useEffect(() => {
         init();
+        touchDay();
     }, []);
 
     useEffect(() => {
@@ -1881,9 +2107,9 @@ export function App() {
             <TopBar
                 route={route}
                 lang={lang}
-                onMode={(m) => go({ mode: m })}
+                onMode={(m) => go({ dash: false, mode: m })}
                 onLang={changeLang}
-                onHome={() => go({ subject: null, lesson: null, exam: null })}
+                onHome={() => go({ dash: false, subject: null, lesson: null, exam: null })}
                 sound={sound}
                 onSound={(v) => {
                     setSound(v);
@@ -1896,7 +2122,15 @@ export function App() {
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
             >
-                {route.mode === 'exam' && route.exam ? (
+                {route.dash ? (
+                    <Dashboard
+                        lang={lang}
+                        onSubject={(id) => go({ dash: false, subject: id, lesson: null, mode: 'explain' })}
+                        onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid, mode: 'explain' })}
+                        onExam={(id) => go({ dash: false, mode: 'exam', exam: id })}
+                        onBack={() => go({ dash: false, subject: null, lesson: null })}
+                    />
+                ) : route.mode === 'exam' && route.exam ? (
                     <ExamView
                         exam={exams.find((e) => e.id === route.exam)!}
                         lang={lang}
@@ -1929,7 +2163,12 @@ export function App() {
                         onBack={() => go({ subject: null, lesson: null })}
                     />
                 ) : (
-                    <Home route={route} lang={lang} onOpen={(id) => go({ subject: id, lesson: null })} />
+                    <Home
+                        route={route}
+                        lang={lang}
+                        onOpen={(id) => go({ subject: id, lesson: null })}
+                        onDash={() => go({ dash: true })}
+                    />
                 )}
             </div>
         </div>

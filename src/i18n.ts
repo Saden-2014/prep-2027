@@ -148,6 +148,32 @@ type Dict = {
     examResultNote: string;
     examWrittenPlaceholder: string;
     examAutoMarked: string;
+    dashTitle: string;
+    dashKicker: string;
+    dashStreak: (n: number) => string;
+    dashNoStreak: string;
+    dashAchieve: string;
+    dashLessonsDone: string;
+    dashAnswered: string;
+    dashCorrect: string;
+    dashExams: string;
+    dashSubjects: string;
+    dashRecent: string;
+    dashBadges: string;
+    dashEmpty: string;
+    dashExamLine: (r: number, total: number) => string;
+    dashLessonKind: string;
+    dashExamKind: string;
+    dashLocked: string;
+    badgeFirstLesson: string;
+    badgeTen: string;
+    badgeFifty: string;
+    badgeFullLesson: string;
+    badgeFirstExam: string;
+    badgeFiveExams: string;
+    badgeStreak: string;
+    badgeSubject: string;
+    dashOpen: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -302,6 +328,32 @@ const ar: Dict = {
     examResultNote: 'الدرجة محسوبة على أسئلة الاختيار من متعدد. راجع المقالي مع الإجابة النموذجية اللي تحت.',
     examWrittenPlaceholder: 'اكتب إجابتك هنا',
     examAutoMarked: 'بتتصحح فورًا',
+    dashTitle: 'تقدمي',
+    dashKicker: 'لوحة الطالب',
+    dashStreak: (n) => `${n} يوم ورا بعض`,
+    dashNoStreak: 'ابدأ سلسلتك النهاردة',
+    dashAchieve: 'نسبة الإنجاز',
+    dashLessonsDone: 'درس فيه إجابات',
+    dashAnswered: 'سؤال متجاوب',
+    dashCorrect: 'إجابات صح',
+    dashExams: 'امتحانات خلصتها',
+    dashSubjects: 'تقدمك في المواد',
+    dashRecent: 'آخر نشاط',
+    dashBadges: 'الإنجازات',
+    dashEmpty: 'لسه مافيش نشاط. افتح أي درس وابدأ.',
+    dashExamLine: (r, total) => `${r} من ${total}`,
+    dashLessonKind: 'درس',
+    dashExamKind: 'امتحان',
+    dashLocked: 'لسه مقفول',
+    badgeFirstLesson: 'أول درس',
+    badgeTen: '١٠ إجابات',
+    badgeFifty: '٥٠ إجابة',
+    badgeFullLesson: 'درس كامل صح',
+    badgeFirstExam: 'أول امتحان',
+    badgeFiveExams: '٥ امتحانات',
+    badgeStreak: '٣ أيام ورا بعض',
+    badgeSubject: 'مادة كاملة',
+    dashOpen: 'افتح لوحة تقدمي',
 };
 
 const en: Dict = {
@@ -454,6 +506,32 @@ const en: Dict = {
     examResultNote: 'The score covers the multiple-choice questions. Check the written ones against the model answers below.',
     examWrittenPlaceholder: 'Write your answer here',
     examAutoMarked: 'marked instantly',
+    dashTitle: 'My progress',
+    dashKicker: 'Student dashboard',
+    dashStreak: (n) => `${n}-day streak`,
+    dashNoStreak: 'Start your streak today',
+    dashAchieve: 'Achievement',
+    dashLessonsDone: 'lessons started',
+    dashAnswered: 'questions answered',
+    dashCorrect: 'correct answers',
+    dashExams: 'exams finished',
+    dashSubjects: 'Progress by subject',
+    dashRecent: 'Recent activity',
+    dashBadges: 'Badges',
+    dashEmpty: 'Nothing yet. Open a lesson to get going.',
+    dashExamLine: (r, total) => `${r} of ${total}`,
+    dashLessonKind: 'Lesson',
+    dashExamKind: 'Exam',
+    dashLocked: 'Locked',
+    badgeFirstLesson: 'First lesson',
+    badgeTen: '10 answers',
+    badgeFifty: '50 answers',
+    badgeFullLesson: 'A perfect lesson',
+    badgeFirstExam: 'First exam',
+    badgeFiveExams: '5 exams',
+    badgeStreak: '3-day streak',
+    badgeSubject: 'A full subject',
+    dashOpen: 'Open my progress',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };

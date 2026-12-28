@@ -2922,3 +2922,281 @@ a {
     box-shadow: 0 0 0 1px var(--ac) inset;
     color: var(--p2-ink);
 }
+
+/* ---------- student dashboard ---------- */
+
+.p2-hero-dash {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--p2-ac) 38%, transparent);
+    background: color-mix(in srgb, var(--p2-ac) 12%, transparent);
+    color: var(--p2-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.p2-hero-dash:hover {
+    background: color-mix(in srgb, var(--p2-ac) 20%, transparent);
+}
+
+.p2-dash-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.p2-dash-head .p2-h1 {
+    margin: 2px 0 0;
+}
+
+.p2-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--p2-ink3);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.p2-streak.is-on {
+    color: #ffd9a3;
+    border-color: rgba(255, 176, 84, 0.42);
+    background: rgba(255, 176, 84, 0.12);
+}
+
+.p2-dash-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+}
+
+.p2-ring-lg {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+    font-size: 15px;
+}
+
+.p2-dash-hero-txt {
+    display: grid;
+    gap: 2px;
+}
+
+.p2-dash-achieve {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--p2-ink);
+}
+
+.p2-dash-achieve-note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--p2-ink3);
+}
+
+.p2-dash-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin: 12px 0 18px;
+}
+
+.p2-tile {
+    border: 1px solid var(--p2-line);
+    border-radius: 15px;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.018));
+    padding: 12px 13px;
+    display: grid;
+    gap: 2px;
+}
+
+.p2-tile strong {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.p2-tile span {
+    font-size: 11.5px;
+    color: var(--p2-ink3);
+}
+
+.p2-dash-subs,
+.p2-acts,
+.p2-badges {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+.p2-dash-subs,
+.p2-acts {
+    display: grid;
+    gap: 8px;
+}
+
+.p2-dash-sub {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.028);
+    color: var(--p2-ink);
+    cursor: pointer;
+    text-align: start;
+}
+
+.p2-dash-sub:hover {
+    border-color: color-mix(in srgb, var(--ac) 40%, transparent);
+}
+
+.p2-dash-sub-glyph {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ac);
+    background: color-mix(in srgb, var(--ac) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ac) 26%, transparent);
+}
+
+.p2-dash-sub-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.p2-dash-sub-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.p2-dash-sub-name {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.p2-dash-sub-pct {
+    font-size: 11.5px;
+    color: var(--p2-ink3);
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-badges {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+}
+
+.p2-badge {
+    border: 1px dashed var(--p2-line2);
+    border-radius: 14px;
+    padding: 11px 12px;
+    display: grid;
+    gap: 3px;
+    justify-items: start;
+    opacity: 0.55;
+}
+
+.p2-badge.is-on {
+    opacity: 1;
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--p2-ac) 40%, transparent);
+    background: color-mix(in srgb, var(--p2-ac) 9%, transparent);
+}
+
+.p2-badge-ico {
+    font-size: 16px;
+    color: var(--p2-ac);
+}
+
+.p2-badge-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--p2-ink);
+}
+
+.p2-badge-lock {
+    font-size: 10.5px;
+    color: var(--p2-ink3);
+}
+
+.p2-act {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--p2-ink);
+    cursor: pointer;
+    text-align: start;
+}
+
+.p2-act-ico {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--p2-ink2);
+    font-size: 12px;
+}
+
+.p2-act-main {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.p2-act-label {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.p2-act-kind {
+    font-size: 11px;
+    color: var(--p2-ink3);
+}
+
+@media (min-width: 560px) {
+    .p2-dash-tiles {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .p2-badges {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
