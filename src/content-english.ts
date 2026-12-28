@@ -10,6 +10,7 @@ export const englishUnits: Unit[] = [
                 id: 'u1l1',
                 n: 'Unit 1',
                 title: 'Gen Alpha — Living Online',
+                video: { id: '127LL7rlC5gxKVuyJNJcAEqqiBaJdjMs8', title: 'Gen Alpha — Living Online', meta: 'شرح عربي · 3:08' },
                 terms: [
                     { t: 'generation', d: 'all the people born around the same time, such as Gen Alpha' },
                     { t: 'digital native', d: 'someone who grew up with phones and the internet from birth' },
@@ -121,6 +122,7 @@ export const englishUnits: Unit[] = [
                 id: 'u2l1',
                 n: 'Unit 2',
                 title: 'My Digital Footprint — Staying Safe Online',
+                video: { id: '1VDriVBNjuBdSNM9f56kL6vJ_OXl0Vt-c', title: 'My Digital Footprint — Staying Safe Online', meta: 'شرح عربي · 2:53' },
                 terms: [
                     { t: 'digital footprint', d: 'the trail of information you leave behind when you use the internet' },
                     { t: 'privacy', d: 'your right to keep your personal information to yourself' },
@@ -231,6 +233,7 @@ export const englishUnits: Unit[] = [
                 id: 'u3l1',
                 n: 'Unit 3',
                 title: 'Facing Challenges — Effort and Patience',
+                video: { id: '10_lYxzYYysiB8eMlO3Smli3XMNKSgzrF', title: 'Facing Challenges — Effort and Patience', meta: 'شرح عربي · 2:55' },
                 terms: [
                     { t: 'challenge', d: 'a difficult task that tests your ability' },
                     { t: 'overcome', d: 'to succeed in dealing with a problem' },
@@ -341,6 +344,7 @@ export const englishUnits: Unit[] = [
                 id: 'u4l1',
                 n: 'Unit 4',
                 title: 'Art and Expression — Talking About Creativity',
+                video: { id: '1-3ionxbchS8A4J_-gM-cg0L9j7_IVFhc', title: 'Art and Expression — Talking About Creativity', meta: 'شرح عربي · 2:49' },
                 terms: [
                     { t: 'express', d: 'to show a feeling or idea, in words, paint or music' },
                     { t: 'imagination', d: 'the ability to form new pictures and ideas in your mind' },
@@ -449,6 +453,7 @@ export const englishUnits: Unit[] = [
                 id: 'u5l1',
                 n: 'Unit 5',
                 title: 'Around the World — Comparing Countries',
+                video: { id: '1Cbtvs9Vxz6rby432amvMOrwsP01mZ3vA', title: 'Around the World — Comparing Countries', meta: 'شرح عربي · 2:49' },
                 terms: [
                     { t: 'continent', d: 'one of the large land areas of the world, such as Asia' },
                     { t: 'capital', d: 'the main city of a country, where its government sits' },
@@ -557,6 +562,7 @@ export const englishUnits: Unit[] = [
                 id: 'u6l1',
                 n: 'Unit 6',
                 title: 'Young Innovators — Ideas That Change Things',
+                video: { id: '1esPvfV2xEHCw68I0oRCJqeiOh3BRfY7n', title: 'Young Innovators — Ideas That Change Things', meta: 'شرح عربي · 2:34' },
                 terms: [
                     { t: 'innovator', d: 'a person who creates new ideas, products or ways of doing things' },
                     { t: 'invention', d: 'something new that someone has made' },
