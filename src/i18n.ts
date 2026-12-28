@@ -141,7 +141,7 @@ const ar: Dict = {
 };
 
 const en: Dict = {
-    brandSub: 'Prep 2027 · Term 1',
+    brandSub: 'Second Preparatory · Term 1',
     explain: 'Explain',
     solve: 'Solve',
     homeKicker: 'Ministry books · 2026 / 2027',
@@ -235,7 +235,7 @@ export function readLang(): Lang {
     } catch (e) {
         /* storage blocked */
     }
-    return 'ar';
+    return 'en';
 }
 
 export function saveLang(l: Lang) {
