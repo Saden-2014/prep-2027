@@ -2672,6 +2672,7 @@ function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () =
 export function App() {
     const [route, setRoute] = useState<Route>(() => parseRoute());
     const [lang, setLang] = useState<Lang>(() => readLang());
+    const t = T[lang];
     const [splash, setSplash] = useState(true);
     const { data, backend } = useAnswers();
     const [sound, setSound] = useState<boolean>(() => readSound());
@@ -2872,6 +2873,18 @@ export function App() {
                     />
                 )}
             </div>
+
+            {hasContent(profile.grade) && (
+                <button
+                    type="button"
+                    className="p2-rail-fab"
+                    onClick={() => setRail(true)}
+                    aria-label={t.railOpen}
+                    title={t.railOpen}
+                >
+                    <span aria-hidden="true">☰</span>
+                </button>
+            )}
 
             {gradeSheet && (
                 <GradeSheet

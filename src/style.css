@@ -4260,3 +4260,29 @@ a {
 .p2-rail-lesson {
     min-width: 0;
 }
+
+/* mobile: one always-reachable way into the subject drawer */
+.p2-rail-fab {
+    position: fixed;
+    inset-inline-end: 16px;
+    bottom: 22px;
+    z-index: 150;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--p2-ac) 45%, transparent);
+    background: linear-gradient(150deg, rgba(47, 214, 196, 0.95), rgba(59, 156, 255, 0.9));
+    color: #04121a;
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(6, 20, 30, 0.35);
+}
+
+@media (min-width: 980px) {
+    .p2-rail-fab {
+        display: none;
+    }
+}
