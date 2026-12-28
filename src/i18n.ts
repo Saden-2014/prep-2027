@@ -68,6 +68,9 @@ type Dict = {
     statLessonsDone: string;
     statAnswered: string;
     continueLearning: string;
+    lessonDoneTitle: string;
+    lessonDoneNote: string;
+    nextLesson: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -184,6 +187,9 @@ const ar: Dict = {
     statLessonsDone: 'درس بدأته',
     statAnswered: 'سؤال متجاوب',
     continueLearning: 'كمّل من حيث وقفت',
+    lessonDoneTitle: 'خلصت الدرس',
+    lessonDoneNote: 'إجاباتك اتقفلت واتحفظت على حسابك. راجع الشرح لو حبيت تثبّت الحاجة قبل الدرس اللي بعده.',
+    nextLesson: 'الدرس اللي بعده',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -300,6 +306,9 @@ const en: Dict = {
     statLessonsDone: 'lessons started',
     statAnswered: 'questions answered',
     continueLearning: 'Continue where you left off',
+    lessonDoneTitle: 'Lesson complete',
+    lessonDoneNote: 'Your answers are locked and saved to your account. Revisit the explanation before moving on.',
+    nextLesson: 'Next lesson',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',

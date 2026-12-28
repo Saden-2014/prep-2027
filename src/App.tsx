@@ -1136,6 +1136,26 @@ function LessonView({
             {solve && (
                 <>
                     <QuestionList lesson={lesson} qs={text.qs} lang={lang} />
+                    {st.total > 0 && st.done >= st.total && (
+                        <section className="p2-done-card">
+                            <span className="p2-done-badge" aria-hidden="true">✓</span>
+                            <h2 className="p2-done-title">{t.lessonDoneTitle}</h2>
+                            <p className="p2-done-score">
+                                {t.scoreLabel(st.right, st.total)} · {Math.round((st.right / st.total) * 100)}%
+                            </p>
+                            <p className="p2-done-note">{t.lessonDoneNote}</p>
+                            <div className="p2-done-actions">
+                                <button type="button" className="p2-btn-ghost" onClick={() => onMode('explain')}>
+                                    <Ico back /> {t.backToExplain}
+                                </button>
+                                {next && (
+                                    <button type="button" className="p2-btn" onClick={() => onGo(next.id)}>
+                                        {t.nextLesson} <Ico />
+                                    </button>
+                                )}
+                            </div>
+                        </section>
+                    )}
                     <div className="p2-lesson-nav">
                         <button type="button" className="p2-btn-ghost" onClick={() => onMode('explain')}>
                             <Ico back /> {t.backToExplain}
