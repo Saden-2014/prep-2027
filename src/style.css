@@ -2301,3 +2301,12 @@ a {
     .p2-hero-stats { gap: 6px 12px; font-size: 0.78rem; }
     .p2-continue { padding: 12px 14px; }
 }
+
+@media (max-width: 480px) {
+    .p2-hero-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 12px;
+    }
+    .p2-hero-stats span { white-space: nowrap; }
+}
