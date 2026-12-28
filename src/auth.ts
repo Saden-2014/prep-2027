@@ -31,6 +31,29 @@ export function validUsername(u: string): string | null {
     return null;
 }
 
+export function makeRecoveryCode(): string {
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const buf = new Uint32Array(8);
+    crypto.getRandomValues(buf);
+    return Array.from(buf).map((n) => abc[n % abc.length]).join('');
+}
+
+export async function saveRecoveryCode(code: string) {
+    const { error } = await sb.rpc('set_recovery', { code });
+    if (error) throw new Error(error.message);
+}
+
+/** Returns the server's verdict: ok | no_account | bad_code | locked | weak | no_code */
+export async function resetPassword(username: string, code: string, next: string): Promise<string> {
+    const { data, error } = await sb.rpc('reset_password', {
+        p_username: username.trim().toLowerCase(),
+        p_code: code.trim(),
+        p_new: next,
+    });
+    if (error) throw new Error(error.message);
+    return String(data);
+}
+
 export async function usernameExists(u: string): Promise<boolean> {
     const { data, error } = await sb.rpc('username_exists', { p: u.trim().toLowerCase() });
     if (error) return false;

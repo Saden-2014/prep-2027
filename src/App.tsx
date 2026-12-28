@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
-import { currentStudent, pullProgress, queueWrite, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type Student } from './auth';
+import { currentStudent, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -166,7 +166,10 @@ function AuthBar({ lang }: { lang: Lang }) {
     const t = T[lang];
     const [me, setMe] = useState<Student | null>(null);
     const [open, setOpen] = useState(false);
-    const [mode, setMode] = useState<'in' | 'up'>('in');
+    const [mode, setMode] = useState<'in' | 'up' | 'reset'>('in');
+    const [code, setCode] = useState('');
+    const [fresh, setFresh] = useState<string | null>(null);
+    const [ok, setOk] = useState<string | null>(null);
     const [name, setName] = useState('');
     const [pass, setPass] = useState('');
     const [err, setErr] = useState<string | null>(null);
@@ -205,12 +208,30 @@ function AuthBar({ lang }: { lang: Lang }) {
                 setBusy(false);
                 return;
             }
+            if (mode === 'reset') {
+                const verdict = await resetPassword(name, code, pass);
+                if (verdict === 'ok') {
+                    setOk(t.recoverOk);
+                    setMode('in');
+                    setPass('');
+                } else if (verdict === 'no_account') setErr(t.recoverNoAccount);
+                else if (verdict === 'locked') setErr(t.recoverLocked);
+                else if (verdict === 'weak') setErr(t.authShortPass);
+                else setErr(t.recoverBad);
+                setBusy(false);
+                return;
+            }
             const s = mode === 'in' ? await signIn(name, pass) : await signUp(name, pass);
             setStudent(s);
             setMe(s);
             await pullProgress(s).catch(() => undefined);
             setOpen(false);
             setPass('');
+            if (mode === 'up') {
+                const rc = makeRecoveryCode();
+                saveRecoveryCode(rc).catch(() => undefined);
+                setFresh(rc);
+            }
         } catch (e) {
             const msg = String((e as Error)?.message || '');
             if (/already registered|already exists|duplicate/i.test(msg)) setErr(t.authTaken);
@@ -227,6 +248,20 @@ function AuthBar({ lang }: { lang: Lang }) {
             } else setErr(t.authBad);
         }
         setBusy(false);
+    }
+
+    if (fresh) {
+        return (
+            <span className="p2-auth is-in">
+                <span className="p2-auth-name">{me?.username}</span>
+                <div className="p2-auth-panel is-code" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                    <strong className="p2-code-title">{t.codeSavedTitle}</strong>
+                    <code className="p2-code">{fresh}</code>
+                    <p className="p2-auth-note">{t.codeSavedNote}</p>
+                    <button type="button" className="p2-btn p2-auth-go" onClick={() => setFresh(null)}>OK</button>
+                </div>
+            </span>
+        );
     }
 
     if (me) {
@@ -256,22 +291,39 @@ function AuthBar({ lang }: { lang: Lang }) {
             {open && (
                 <div className="p2-auth-panel" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
                     <div className="p2-auth-tabs">
-                        <button type="button" className={mode === 'in' ? 'is-on' : ''} onClick={() => setMode('in')}>{t.login}</button>
-                        <button type="button" className={mode === 'up' ? 'is-on' : ''} onClick={() => setMode('up')}>{t.signup}</button>
+                        <button type="button" className={mode !== 'up' ? 'is-on' : ''} onClick={() => { setMode('in'); setErr(null); setOk(null); }}>{t.login}</button>
+                        <button type="button" className={mode === 'up' ? 'is-on' : ''} onClick={() => { setMode('up'); setErr(null); setOk(null); }}>{t.signup}</button>
                     </div>
                     <label className="p2-auth-field">
                         <span>{t.usernameLabel}</span>
                         <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" />
                     </label>
+                    {mode === 'reset' && (
+                        <label className="p2-auth-field">
+                            <span>{t.codeLabel}</span>
+                            <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" />
+                        </label>
+                    )}
                     <label className="p2-auth-field">
-                        <span>{t.passwordLabel}</span>
-                        <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" />
+                        <span>{mode === 'reset' ? t.newPassLabel : t.passwordLabel}</span>
+                        <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === 'reset' ? 'new-password' : 'current-password'} />
                     </label>
                     <p className="p2-auth-note">{t.authNote}</p>
                     {err && <p className="p2-auth-err">{err}</p>}
+                    {ok && <p className="p2-auth-ok">{ok}</p>}
                     <button type="button" className="p2-btn p2-auth-go" disabled={busy} onClick={go}>
-                        {busy ? '...' : mode === 'in' ? t.login : t.signup}
+                        {busy ? '...' : mode === 'in' ? t.login : mode === 'up' ? t.signup : t.recover}
                     </button>
+                    {mode === 'in' && (
+                        <button type="button" className="p2-auth-link" onClick={() => { setMode('reset'); setErr(null); }}>
+                            {t.forgot}
+                        </button>
+                    )}
+                    {mode === 'reset' && (
+                        <button type="button" className="p2-auth-link" onClick={() => { setMode('in'); setErr(null); }}>
+                            {t.login}
+                        </button>
+                    )}
                 </div>
             )}
         </span>

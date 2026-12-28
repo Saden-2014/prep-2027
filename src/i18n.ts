@@ -44,6 +44,16 @@ type Dict = {
     authNoAccount: string;
     authShortUser: string;
     authChars: string;
+    forgot: string;
+    recover: string;
+    codeLabel: string;
+    newPassLabel: string;
+    codeSavedTitle: string;
+    codeSavedNote: string;
+    recoverOk: string;
+    recoverBad: string;
+    recoverNoAccount: string;
+    recoverLocked: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -136,6 +146,16 @@ const ar: Dict = {
     authNoAccount: 'مفيش حساب بالاسم ده — اعمل حساب جديد',
     authShortUser: 'اسم المستخدم لازم ٣ حروف على الأقل',
     authChars: 'اسم المستخدم بحروف وأرقام إنجليزي بس (من غير مسافات)',
+    forgot: 'نسيت كلمة السر؟',
+    recover: 'استرجاع الحساب',
+    codeLabel: 'كود الاسترجاع',
+    newPassLabel: 'كلمة سر جديدة',
+    codeSavedTitle: 'احفظ الكود ده',
+    codeSavedNote: 'ده كود الاسترجاع بتاعك. لو نسيت كلمة السر هتحتاجه مع اسم المستخدم عشان ترجع حسابك. مش هيظهر تاني.',
+    recoverOk: 'تم — كلمة السر اتغيرت، تقدر تدخل بيها دلوقتي',
+    recoverBad: 'الكود غلط',
+    recoverNoAccount: 'مفيش حساب بالاسم ده',
+    recoverLocked: 'محاولات كتير غلط — حاول تاني بعد شوية',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -228,6 +248,16 @@ const en: Dict = {
     authNoAccount: 'No account with that username — create one',
     authShortUser: 'Username needs at least 3 characters',
     authChars: 'Use English letters, numbers, dot or dash only',
+    forgot: 'Forgot password?',
+    recover: 'Recover account',
+    codeLabel: 'Recovery code',
+    newPassLabel: 'New password',
+    codeSavedTitle: 'Save this code',
+    codeSavedNote: 'This is your recovery code. If you forget your password you need it with your username to get back in. It will not be shown again.',
+    recoverOk: 'Done — your password changed, you can log in now',
+    recoverBad: 'Wrong code',
+    recoverNoAccount: 'No account with that username',
+    recoverLocked: 'Too many tries — wait a bit and try again',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',
