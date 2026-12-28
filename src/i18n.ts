@@ -250,6 +250,7 @@ type Dict = {
     reportBySubject: string;
     reportEmpty: string;
     reportMin: (n: number) => string;
+    reportList: string;
     recTitle: string;
     recSub: string;
     recStart: string;
@@ -509,6 +510,7 @@ const ar: Dict = {
     reportBySubject: 'بالمادة',
     reportEmpty: 'لسه مفيش امتحانات مسجلة. اعمل امتحان سريع أو ورقة امتحان وهتلاقي تقريرك هنا.',
     reportMin: (n) => `${n} دقيقة`,
+    reportList: 'كل المحاولات',
     recTitle: 'مرشح لك',
     recSub: 'الدروس اللي تبدأ بيها النهاردة — الأقل تقدمًا الأول.',
     recStart: 'ابدأ',
@@ -766,6 +768,7 @@ const en: Dict = {
     reportBySubject: 'By subject',
     reportEmpty: 'No exams recorded yet. Try a quick quiz or a paper and your report shows up here.',
     reportMin: (n) => `${n} min`,
+    reportList: 'All attempts',
     recTitle: 'Recommended for you',
     recSub: 'Lessons worth starting today — least progress first.',
     recStart: 'Start',

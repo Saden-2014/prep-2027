@@ -2407,7 +2407,7 @@ function ReportView({ lang }: { lang: Lang }) {
                         </>
                     )}
 
-                    <h2 className="p2-h2">{t.reportAttempts}</h2>
+                    <h2 className="p2-h2">{t.reportList}</h2>
                     <ul className="p2-acts">
                         {rows.map((r) => (
                             <li key={r.key}>
