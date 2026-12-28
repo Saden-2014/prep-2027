@@ -27,14 +27,7 @@ export const scienceUnits: Unit[] = [
         n: 2,
         title: 'Matter and Chemical Reactions',
         blurb: 'Reactions, equations, nutritional chemistry',
-        lessons: convert(unit2).map((l) => ({
-            ...l,
-            video: {
-                id: '1kFbw5dWrM4RRYsJpii28GU8q0Ru6pmMc',
-                title: 'فيديو الوحدة ٢ — التفاعلات الكيميائية والمعادلات وكيمياء التغذية',
-                meta: '11:20 · يغطي الدروس الثلاثة للوحدة',
-            },
-        })),
+        lessons: convert(unit2),
     },
     {
         n: 3,

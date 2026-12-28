@@ -6,6 +6,7 @@ export const unit1: Lesson[] = [
     unit: 1,
     n: 'Lesson 1',
     title: 'States of Matter',
+    video: { id: '1IWmaduD1clXWt0LByKPDuEQIapsG3IbU', title: 'States of Matter', meta: 'شرح عربي · 3:05' },
     titleAr: '',
     terms: [
       { en: 'Matter', ar: 'anything that has mass and occupies space' },
@@ -80,6 +81,7 @@ export const unit1: Lesson[] = [
     unit: 1,
     n: 'Lesson 2',
     title: 'Changes in the States of Matter',
+    video: { id: '1uwKMEUOV2D9EUjTXUTYlg1OTGbnNmwaH', title: 'Changes in the States of Matter', meta: 'شرح عربي · 2:51' },
     titleAr: '',
     terms: [
       { en: 'Melting', ar: 'solid to liquid' },
@@ -147,6 +149,7 @@ export const unit1: Lesson[] = [
     unit: 1,
     n: 'Lesson 3',
     title: 'Internal Energy and Temperature',
+    video: { id: '173McLrXEUakGh7JKi2lP-3LW0_EAzLx5', title: 'Internal Energy and Temperature', meta: 'شرح عربي · 2:46' },
     titleAr: '',
     terms: [
       { en: 'System', ar: 'any part of the universe under study' },
@@ -208,6 +211,7 @@ export const unit1: Lesson[] = [
     unit: 1,
     n: 'Lesson 4',
     title: 'Methods of Heat Transfer',
+    video: { id: '1sWsbKEg_CuaO8VzEZlxee1uhVi5uxfSu', title: 'Methods of Heat Transfer', meta: 'شرح عربي · 2:21' },
     titleAr: '',
     terms: [
       { en: 'Heat', ar: 'energy transferred because of a temperature difference' },
