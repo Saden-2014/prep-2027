@@ -1550,13 +1550,16 @@ function searchRows(lang: Lang) {
             const unitTitle = unitText(u, lang).title;
             u.lessons.forEach((l) => {
                 const text = lessonText(l, s, lang).t;
+                // Index both languages so a term typed in Arabic finds the English lesson too.
+                const other = lessonText(l, s, lang === 'ar' ? 'en' : 'ar').t;
                 const parts = [
                     text.title,
+                    other.title,
                     unitTitle,
                     subjectName,
-                    ...text.terms.map((t) => `${t.t} ${t.d || ''}`),
-                    ...text.secs.map((x) => `${x.h} ${x.p.join(' ')}`),
-                    ...text.qs.map((q) => q.q),
+                    ...[...text.terms, ...other.terms].map((t) => `${t.t} ${t.d || ''}`),
+                    ...[...text.secs, ...other.secs].map((x) => `${x.h} ${x.p.join(' ')}`),
+                    ...[...text.qs, ...other.qs].map((q) => q.q),
                 ];
                 rows.push({
                     hay: parts.join(' \n ').toLowerCase(),

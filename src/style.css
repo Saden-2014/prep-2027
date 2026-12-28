@@ -3423,3 +3423,61 @@ a {
 :root[data-theme='light'] .p2-modal {
     background: rgba(15, 23, 42, 0.35);
 }
+
+/* ---------- light theme: header + tighter top bar ---------- */
+
+.p2-auth-btn {
+    white-space: nowrap;
+}
+
+:root[data-theme='light'] .p2-sound,
+:root[data-theme='light'] .p2-lang,
+:root[data-theme='light'] .p2-auth-btn {
+    color: var(--p2-ink2);
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme='light'] .p2-sound.is-off {
+    color: var(--p2-ink3);
+}
+
+:root[data-theme='light'] .p2-seg {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme='light'] .p2-seg-btn {
+    color: var(--p2-ink2);
+}
+
+:root[data-theme='light'] .p2-seg-btn.is-on {
+    color: #04121a;
+}
+
+:root[data-theme='light'] .p2-subj-card small,
+:root[data-theme='light'] .p2-subj-blurb,
+:root[data-theme='light'] .p2-subj-meta2 {
+    color: var(--p2-ink2);
+}
+
+@media (max-width: 430px) {
+    .p2-top-in {
+        gap: 5px;
+        padding: 8px 10px;
+    }
+
+    .p2-seg-btn {
+        padding: 6px 4px;
+    }
+
+    .p2-seg-btn .p2-seg-ar {
+        font-size: 11px;
+    }
+
+    .p2-auth-btn,
+    .p2-lang,
+    .p2-sound {
+        padding: 5px 8px;
+    }
+}
