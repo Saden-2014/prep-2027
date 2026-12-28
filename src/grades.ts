@@ -124,3 +124,9 @@ export function profileLabel(p: Profile, lang: 'ar' | 'en'): string {
     const c = curriculumById(p.curriculum);
     return `${lang === 'ar' ? g.ar : g.en} · ${lang === 'ar' ? c.ar : c.en}`;
 }
+
+/** 0 = kindergarten, 1 = primary, 2 = prep, 3 = secondary — used to pick difficulty. */
+export function stageRank(gradeId: string): number {
+    const st = gradeById(gradeId).stage;
+    return st === 'kg' ? 0 : st === 'primary' ? 1 : st === 'prep' ? 2 : 3;
+}

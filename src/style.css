@@ -4605,3 +4605,13 @@ a {
 :root[data-theme='light'] .p2-mcard {
     background: #ffffff;
 }
+
+/* ---------- math challenge ---------- */
+
+.p2-math-q {
+    margin: 6px 0 14px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+}

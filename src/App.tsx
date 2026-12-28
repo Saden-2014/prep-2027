@@ -11,7 +11,7 @@ import { EXAM_KEYS } from './exam-keys';
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 import { goalTarget, logActivity, recentActivity, saveGoal, streak, todayAnswers, touchDay } from './activity';
 import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
-import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, type Profile } from './grades';
+import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
 type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean };
@@ -1666,6 +1666,165 @@ function QuickQuiz({ lang, onClose }: { lang: Lang; onClose: () => void }) {
 
 /* ---------- games ---------- */
 
+function mathQuestion(level: number): { text: string; answer: number } {
+    const rnd = (n: number) => Math.floor(Math.random() * n);
+    const ops = level <= 0 ? ['+', '-'] : level === 1 ? ['+', '-', '×'] : ['+', '-', '×', '÷'];
+    const op = ops[rnd(ops.length)];
+    const top = level <= 0 ? 10 : level === 1 ? 20 : level === 2 ? 40 : 100;
+    if (op === '×') {
+        const a = 2 + rnd(level <= 1 ? 5 : 9);
+        const b = 2 + rnd(level <= 1 ? 5 : 9);
+        return { text: `${a} × ${b}`, answer: a * b };
+    }
+    if (op === '÷') {
+        const b = 2 + rnd(8);
+        const q = 2 + rnd(9);
+        return { text: `${b * q} ÷ ${b}`, answer: q };
+    }
+    const a = 1 + rnd(top);
+    const b = 1 + rnd(top);
+    if (op === '-') {
+        const hi = Math.max(a, b);
+        const lo = Math.min(a, b);
+        return { text: `${hi} − ${lo}`, answer: hi - lo };
+    }
+    return { text: `${a} + ${b}`, answer: a + b };
+}
+
+function MathGame({ lang, level, onBack }: { lang: Lang; level: number; onBack: () => void }) {
+    const t = T[lang];
+    const TOTAL = 10;
+    const [round, setRound] = useState(0);
+    const [q, setQ] = useState(() => mathQuestion(level));
+    const [options, setOptions] = useState<number[]>([]);
+    const [idx, setIdx] = useState(0);
+    const [score, setScore] = useState(0);
+    const [picked, setPicked] = useState<number | null>(null);
+    const [left, setLeft] = useState(60);
+    const [phase, setPhase] = useState<'play' | 'done'>('play');
+
+    const deal = () => {
+        const next = mathQuestion(level);
+        const opts = new Set<number>([next.answer]);
+        while (opts.size < 4) {
+            const delta = 1 + Math.floor(Math.random() * Math.max(3, Math.round(next.answer * 0.3)));
+            const cand = next.answer + (Math.random() < 0.5 ? -delta : delta);
+            if (cand >= 0 && cand !== next.answer) opts.add(cand);
+        }
+        setQ(next);
+        setOptions(shuffle([...opts]));
+        setPicked(null);
+    };
+
+    const start = () => {
+        setIdx(0);
+        setScore(0);
+        setLeft(60);
+        setPhase('play');
+        setRound((r) => r + 1);
+        deal();
+    };
+
+    useEffect(() => {
+        deal();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [level, lang]);
+
+    useEffect(() => {
+        if (phase !== 'play') return;
+        const id = window.setInterval(() => setLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
+        return () => window.clearInterval(id);
+    }, [phase, round]);
+
+    useEffect(() => {
+        if (phase === 'play' && left === 0) setPhase('done');
+    }, [phase, left]);
+
+    const pct = Math.round((score / TOTAL) * 100);
+
+    useEffect(() => {
+        if (phase !== 'done') return;
+        const stars = starsFor(pct);
+        const all = loadGameStars();
+        if ((all.math || 0) < stars) {
+            all.math = stars;
+            saveGameStars(all);
+        }
+    }, [phase, pct]);
+
+    const choose = (v: number) => {
+        if (picked !== null || phase !== 'play') return;
+        setPicked(v);
+        if (v === q.answer) setScore((s) => s + 1);
+        window.setTimeout(() => {
+            if (idx + 1 < TOTAL) {
+                setIdx(idx + 1);
+                deal();
+            } else {
+                setPhase('done');
+            }
+        }, 550);
+    };
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {t.gamesTitle}
+            </button>
+            <header className="p2-dash-head">
+                <div>
+                    <p className="p2-kicker">{t.gameMath}</p>
+                    <h1 className="p2-h1">{t.gameMathSub}</h1>
+                </div>
+                <span className={`p2-streak${left <= 15 ? '' : ' is-on'}`}>{t.gameTimeLeft(left)}</span>
+            </header>
+
+            {phase === 'done' ? (
+                <section className="p2-card p2-xres">
+                    <p className="p2-xres-kicker">{t.gameWon}</p>
+                    <p className="p2-xres-score">{t.examResultScore(score, TOTAL)}</p>
+                    <p className="p2-xres-pct">{t.examResultPercent(pct)}</p>
+                    <StarRow n={starsFor(pct)} />
+                    <div className="p2-done-actions">
+                        <button type="button" className="p2-btn" onClick={start}>
+                            {t.gameAgain} <Ico />
+                        </button>
+                        <button type="button" className="p2-btn-ghost" onClick={onBack}>
+                            {t.gamesTitle}
+                        </button>
+                    </div>
+                </section>
+            ) : (
+                <div key={round}>
+                    <Bar done={idx} total={TOTAL} />
+                    <section className="p2-card p2-xq">
+                        <p className="p2-xq-sec">{t.gameMathAsk}</p>
+                        <p className="p2-math-q">{q.text} = ?</p>
+                        <div className="p2-opts p2-opts-tf">
+                            {options.map((v) => {
+                                const state = picked === null ? '' : v === q.answer ? ' is-right' : v === picked ? ' is-wrong' : '';
+                                return (
+                                    <button
+                                        key={v}
+                                        type="button"
+                                        className={`p2-opt${state}`}
+                                        disabled={picked !== null}
+                                        onClick={() => choose(v)}
+                                    >
+                                        <span className="p2-opt-text">{v}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </section>
+                </div>
+            )}
+        </div>
+    );
+}
+
+
+
 type TermPair = { t: string; d: string };
 
 function termsOf(subjectId: string, lang: Lang): TermPair[] {
@@ -1729,12 +1888,13 @@ function StarRow({ n }: { n: number }) {
     );
 }
 
-function GamesHub({ lang, onPlay }: { lang: Lang; onPlay: (id: 'memory' | 'vocab') => void }) {
+function GamesHub({ lang, onPlay }: { lang: Lang; onPlay: (id: 'memory' | 'vocab' | 'math') => void }) {
     const t = T[lang];
     const stars = loadGameStars();
-    const games: { id: 'memory' | 'vocab'; title: string; sub: string; ico: string }[] = [
+    const games: { id: 'memory' | 'vocab' | 'math'; title: string; sub: string; ico: string }[] = [
         { id: 'memory', title: t.gameMemory, sub: t.gameMemorySub, ico: '◈' },
         { id: 'vocab', title: t.gameVocab, sub: t.gameVocabSub, ico: '✎' },
+        { id: 'math', title: t.gameMath, sub: t.gameMathSub, ico: '±' },
     ];
     return (
         <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -2023,10 +2183,11 @@ function VocabGame({ lang, onBack }: { lang: Lang; onBack: () => void }) {
     );
 }
 
-function GamesView({ lang, onBack }: { lang: Lang; onBack: () => void }) {
-    const [game, setGame] = useState<'hub' | 'memory' | 'vocab'>('hub');
+function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack: () => void }) {
+    const [game, setGame] = useState<'hub' | 'memory' | 'vocab' | 'math'>('hub');
     if (game === 'memory') return <MemoryGame lang={lang} onBack={() => setGame('hub')} />;
     if (game === 'vocab') return <VocabGame lang={lang} onBack={() => setGame('hub')} />;
+    if (game === 'math') return <MathGame lang={lang} level={level} onBack={() => setGame('hub')} />;
     return <GamesHub lang={lang} onPlay={(id) => setGame(id)} />;
 }
 
@@ -3602,7 +3763,7 @@ export function App() {
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
             >
                 {route.games ? (
-                    <GamesView lang={lang} onBack={() => go({ games: false })} />
+                    <GamesView lang={lang} level={stageRank(profile.grade)} onBack={() => go({ games: false })} />
                 ) : route.quick ? (
                     <QuickQuiz lang={lang} onClose={() => go({ quick: false })} />
                 ) : route.books ? (

@@ -230,6 +230,10 @@ type Dict = {
     gameAgain: string;
     gameNoTerms: string;
     gameWhichTerm: string;
+    gameMath: string;
+    gameMathSub: string;
+    gameMathAsk: string;
+    gameTimeLeft: (s: number) => string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -466,6 +470,10 @@ const ar: Dict = {
     gameAgain: 'العب تاني',
     gameNoTerms: 'المادة دي مفيهاش مصطلحات كفاية للعبة. جرّب مادة تانية.',
     gameWhichTerm: 'اختار المصطلح اللي يطابق التعريف',
+    gameMath: 'تحدي الرياضيات',
+    gameMathSub: '١٠ مسائل في دقيقة — اختار الإجابة الصح',
+    gameMathAsk: 'كام الناتج؟',
+    gameTimeLeft: (s) => `فاضل ${s} ثانية`,
 };
 
 const en: Dict = {
@@ -700,6 +708,10 @@ const en: Dict = {
     gameAgain: 'Play again',
     gameNoTerms: 'This subject has too few terms for the game. Try another subject.',
     gameWhichTerm: 'Pick the term that matches the meaning',
+    gameMath: 'Math challenge',
+    gameMathSub: '10 sums in one minute — pick the right answer',
+    gameMathAsk: 'What is the result?',
+    gameTimeLeft: (s) => `${s}s left`,
 };
 
 export const T: Record<Lang, Dict> = { ar, en };
