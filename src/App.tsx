@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
-import { adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
+import { adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -283,6 +283,7 @@ function AuthBar({ lang }: { lang: Lang }) {
                 if (!s) return;
                 setMe(s);
                 setStudent(s);
+                rememberUsername(s.username);
                 amAdmin().then(setAdmin).catch(() => undefined);
                 pullProgress(s).catch(() => undefined);
             })
@@ -327,6 +328,7 @@ function AuthBar({ lang }: { lang: Lang }) {
             const s = mode === 'in' ? await signIn(name, pass) : await signUp(name, pass);
             setStudent(s);
             setMe(s);
+            rememberUsername(s.username);
             amAdmin().then(setAdmin).catch(() => undefined);
             await pullProgress(s).catch(() => undefined);
             setOpen(false);
@@ -385,6 +387,7 @@ function AuthBar({ lang }: { lang: Lang }) {
                         setStudent(null);
                         setMe(null);
                         setAdmin(false);
+                        rememberUsername(null);
                         signOut().catch(() => undefined);
                     }}
                 >
@@ -545,26 +548,93 @@ function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: 
     const { data } = useAnswers();
     const t = T[lang];
     const solve = route.mode === 'solve';
+    const [me] = useState<string | null>(() => rememberedUsername());
+    const [last, setLast] = useState<{ subject: Subject; lesson: Lesson } | null>(null);
+
     const lessonCount = subjects.reduce((n, s) => n + s.units.reduce((m, u) => m + u.lessons.length, 0), 0);
     const qCount = subjects.reduce(
         (n, s) => n + s.units.reduce((m, u) => m + u.lessons.reduce((k, l) => k + l.qs.length, 0), 0),
         0,
     );
 
+    let done = 0;
+    let total = 0;
+    let points = 0;
+    subjects.forEach((s) => {
+        const st = subjectStats(s, data);
+        done += st.done;
+        total += st.total;
+        points += st.points;
+    });
+    const answeredLessons = subjects.reduce(
+        (n, s) => n + s.units.reduce((m, u) => m + u.lessons.filter((l) => lessonStats(l, data).done > 0).length, 0),
+        0,
+    );
+    const pct = total ? Math.round((points / total) * 100) : 0;
+
+    useEffect(() => {
+        try {
+            const raw = localStorage.getItem('p2-last:v1');
+            if (!raw) return;
+            const [sid, lid] = raw.split(':');
+            const sub = subjects.find((x) => x.id === sid);
+            const les = sub && sub.units.flatMap((u) => u.lessons).find((l) => l.id === lid);
+            if (sub && les) setLast({ subject: sub, lesson: les });
+        } catch (e) {
+            /* ignore */
+        }
+    }, []);
+
     return (
         <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-            <header className="p2-cover">
-                <div className="p2-cover-glow" aria-hidden="true" />
-                <p className="p2-cover-kicker">{t.homeKicker}</p>
-                <h1 className="p2-cover-name">{t.brandName}</h1>
-                <p className="p2-cover-sub">{t.brandSub}</p>
-                <p className="p2-cover-line">{solve ? t.homeSolveSub : t.homeExplainSub}</p>
-                <div className="p2-cover-stats">
-                    <span><strong>{subjects.length}</strong> {t.statSubjects}</span>
+            <header className="p2-hero">
+                <div className="p2-hero-glow" aria-hidden="true" />
+                <div className="p2-hero-top">
+                    <div>
+                        <p className="p2-hero-kicker">{me ? t.welcomeBack : t.homeKicker}</p>
+                        <h1 className="p2-hero-name">{me ? me : t.brandName}</h1>
+                        <p className="p2-hero-sub">{t.brandSub}</p>
+                    </div>
+                    <div className="p2-ring" aria-hidden="true">
+                        <svg viewBox="0 0 44 44">
+                            <circle cx="22" cy="22" r="18" className="p2-ring-bg" />
+                            <circle
+                                cx="22"
+                                cy="22"
+                                r="18"
+                                className="p2-ring-fg"
+                                style={{ strokeDasharray: `${(pct / 100) * 113} 113` }}
+                            />
+                        </svg>
+                        <span>{pct}%</span>
+                    </div>
+                </div>
+
+                <div className="p2-hero-stats">
+                    <span><strong>{answeredLessons}</strong> {t.statLessonsDone}</span>
+                    <span><strong>{done}</strong> {t.statAnswered}</span>
                     <span><strong>{lessonCount}</strong> {t.statLessons}</span>
                     <span><strong>{qCount}</strong> {t.statQuestions}</span>
                 </div>
+
+                {solve && <Bar done={done} total={total} />}
             </header>
+
+            {last && (
+                <button
+                    type="button"
+                    className="p2-continue"
+                    style={{ '--ac': last.subject.accent, '--ac2': last.subject.accent2 } as React.CSSProperties}
+                    onClick={() => onOpen(last.subject.id)}
+                >
+                    <span className="p2-continue-label">{t.continueLearning}</span>
+                    <span className="p2-continue-title">{lessonText(last.lesson, last.subject, lang).t.title}</span>
+                    <span className="p2-continue-sub">
+                        {lang === 'ar' ? last.subject.nameAr : last.subject.name} · {lessonNo(last.lesson.n, lang)}
+                    </span>
+                    <Ico />
+                </button>
+            )}
 
             <h2 className="p2-section-title">{solve ? t.homeSolveTitle : t.homeExplainTitle}</h2>
 
@@ -574,6 +644,7 @@ function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: 
                     const st = subjectStats(s, data);
                     const primary = lang === 'ar' ? s.nameAr : s.name;
                     const secondary = lang === 'ar' ? s.name : s.nameAr;
+                    const spct = st.total ? Math.round((st.points / st.total) * 100) : 0;
                     return (
                         <button
                             key={s.id}
@@ -595,7 +666,7 @@ function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: 
                                         <Bar done={st.done} total={st.total} />
                                         <span className="p2-subj-prog-txt">{st.done} / {st.total}</span>
                                         {st.done > 0 && (
-                                            <span className="p2-subj-score">{t.scoreLabel(st.points, st.total)}</span>
+                                            <span className="p2-subj-score">{spct}%</span>
                                         )}
                                     </span>
                                 )}
@@ -918,6 +989,14 @@ function QuestionList({ lesson, qs, lang }: { lesson: Lesson; qs: Q[]; lang: Lan
 
 /* ---------- lesson ---------- */
 
+function rememberLast(subject: Subject, lesson: Lesson) {
+    try {
+        localStorage.setItem('p2-last:v1', `${subject.id}:${lesson.id}`);
+    } catch (e) {
+        /* storage may be blocked */
+    }
+}
+
 function LessonView({
     subject,
     unit,
@@ -946,6 +1025,9 @@ function LessonView({
     const at = flat.findIndex((l) => l.id === lesson.id);
     const next = at >= 0 && at < flat.length - 1 ? flat[at + 1] : null;
     const unitTitle = unitText(unit, lang).title;
+    useEffect(() => {
+        rememberLast(subject, lesson);
+    }, [subject.id, lesson.id]);
 
     return (
         <div

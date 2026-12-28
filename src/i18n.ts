@@ -64,6 +64,10 @@ type Dict = {
     adminBack: string;
     adminEmpty: string;
     adminNoAnswers: string;
+    welcomeBack: string;
+    statLessonsDone: string;
+    statAnswered: string;
+    continueLearning: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -176,6 +180,10 @@ const ar: Dict = {
     adminBack: 'رجوع',
     adminEmpty: 'مفيش طلبة مسجلين لسه',
     adminNoAnswers: 'الطالب ده لسه مجاوبش حاجة',
+    welcomeBack: 'أهلًا بيك',
+    statLessonsDone: 'درس بدأته',
+    statAnswered: 'سؤال متجاوب',
+    continueLearning: 'كمّل من حيث وقفت',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -288,6 +296,10 @@ const en: Dict = {
     adminBack: 'Back',
     adminEmpty: 'No students yet',
     adminNoAnswers: 'This student has not answered anything yet',
+    welcomeBack: 'Welcome back',
+    statLessonsDone: 'lessons started',
+    statAnswered: 'questions answered',
+    continueLearning: 'Continue where you left off',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',

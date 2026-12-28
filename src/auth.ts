@@ -20,6 +20,25 @@ export const sb = createClient(URL, KEY, {
 
 export type Student = { id: string; username: string };
 
+const USER_KEY = 'p2-user:v1';
+
+export function rememberUsername(name: string | null) {
+    try {
+        if (name) localStorage.setItem(USER_KEY, name);
+        else localStorage.removeItem(USER_KEY);
+    } catch (e) {
+        /* storage may be blocked */
+    }
+}
+
+export function rememberedUsername(): string | null {
+    try {
+        return localStorage.getItem(USER_KEY);
+    } catch (e) {
+        return null;
+    }
+}
+
 function mail(username: string): string {
     return `${username.trim().toLowerCase()}@${DOMAIN}`;
 }
