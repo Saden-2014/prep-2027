@@ -6,6 +6,7 @@ export const unit2: Lesson[] = [
     unit: 2,
     n: 'Lesson 1',
     title: 'Chemical Reactions',
+    video: { id: '1GjqyN_xnWLEvsZE0gUHBuXyd7RajmuP9', title: 'Chemical Reactions', meta: 'شرح عربي · 2:39' },
     titleAr: '',
     terms: [
       { en: 'Physical change', ar: 'a change in state or shape with no change in chemical composition' },
@@ -67,7 +68,7 @@ export const unit2: Lesson[] = [
     unit: 2,
     n: 'Lesson 2',
     title: 'Chemical Equations',
-    video: { id: '1NLl1nKQar7q7DFwyoTHBqBESSAUlexqZ', title: 'Chemical Equations', meta: 'شرح عربي · 2:40' },
+    video: { id: '1MCqPIRTuJowmSGoQcIUy2Q8Ew2egYuM9', title: 'Chemical Equations', meta: 'شرح عربي · 2:40' },
     titleAr: '',
     terms: [
       { en: 'Chemical equation', ar: 'a symbolic representation of a reaction' },
@@ -129,7 +130,7 @@ export const unit2: Lesson[] = [
     unit: 2,
     n: 'Lesson 3',
     title: 'Nutritional Chemistry',
-    video: { id: '1SwHk85p7eeoQPvpKisv7pDS836r59ETS', title: 'Nutritional Chemistry', meta: 'شرح عربي · 2:26' },
+    video: { id: '1hd35Yxn667pxCd3989mmFzUdDeLBeJ1r', title: 'Nutritional Chemistry', meta: 'شرح عربي · 2:26' },
     titleAr: '',
     terms: [
       { en: 'Nutritional chemistry', ar: 'the branch of chemistry that studies the nutrients in food' },

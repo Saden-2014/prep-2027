@@ -6,7 +6,7 @@ export const unit4: Lesson[] = [
     unit: 4,
     n: 'Lesson 1',
     title: "Changes in Earth's Surface",
-    video: { id: '1hCf5CJekEhXDwFsD0pX2e_1FjZFVo3XU', title: "Changes in Earth's Surface", meta: 'شرح عربي · 2:43' },
+    video: { id: '1A6V-75vqO41Ztj_HLe_nm9p3Ps0uEEr-', title: "Changes in Earth's Surface", meta: 'شرح عربي · 2:43' },
     titleAr: '',
     terms: [
       { en: 'Continental drift', ar: "Wegener's theory that the continents were once one landmass" },
@@ -73,7 +73,7 @@ export const unit4: Lesson[] = [
     unit: 4,
     n: 'Lesson 2',
     title: 'Formation of Minerals and Soil',
-    video: { id: '1g_zcEoVx2l051kYKgRKOH1yMQJN-1tq9', title: 'Formation of Minerals and Soil', meta: 'شرح عربي · 2:34' },
+    video: { id: '1n2FBwxmjzeDdu6gwy0Gkk1d6m_hucmKY', title: 'Formation of Minerals and Soil', meta: 'شرح عربي · 2:34' },
     titleAr: '',
     terms: [
       { en: 'Mineral', ar: 'a naturally occurring solid inorganic substance with a crystalline structure and a specific chemical composition' },

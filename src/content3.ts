@@ -6,7 +6,7 @@ export const unit3: Lesson[] = [
     unit: 3,
     n: 'Lesson 1',
     title: 'Photosynthesis',
-    video: { id: '1g9HWJdx3_Jy8QEr_9b7ERJBC671PdeSg', title: 'Photosynthesis', meta: 'شرح عربي · 2:21' },
+    video: { id: '1agLjrsj3L69JVPQdpOYEa5S_JuZILecm', title: 'Photosynthesis', meta: 'شرح عربي · 2:21' },
     titleAr: '',
     terms: [
       { en: 'Photosynthesis', ar: 'making food from water and carbon dioxide in the presence of light' },
@@ -81,7 +81,7 @@ export const unit3: Lesson[] = [
     unit: 3,
     n: 'Lesson 2',
     title: 'Cellular Respiration',
-    video: { id: '1uz-WYdwKL1ROyhmDC1ZfQS3gSHwMyiO6', title: 'Cellular Respiration', meta: 'شرح عربي · 2:30' },
+    video: { id: '19sO4kA9g_QoK8l7nvq0FnFbOKq_5ZndR', title: 'Cellular Respiration', meta: 'شرح عربي · 2:30' },
     titleAr: '',
     terms: [
       { en: 'Gas exchange', ar: 'taking in oxygen and releasing carbon dioxide' },
