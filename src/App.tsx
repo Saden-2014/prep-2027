@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
+import { currentStudent, pullProgress, queueWrite, setStudent, signIn, signOut, signUp, validUsername, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -161,6 +162,96 @@ function Bar({ done, total }: { done: number; total: number }) {
 
 /* ---------- top bar ---------- */
 
+function AuthBar({ lang }: { lang: Lang }) {
+    const t = T[lang];
+    const [me, setMe] = useState<Student | null>(null);
+    const [open, setOpen] = useState(false);
+    const [mode, setMode] = useState<'in' | 'up'>('in');
+    const [name, setName] = useState('');
+    const [pass, setPass] = useState('');
+    const [err, setErr] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+
+    useEffect(() => {
+        currentStudent()
+            .then((s) => {
+                if (!s) return;
+                setMe(s);
+                setStudent(s);
+                pullProgress(s).catch(() => undefined);
+            })
+            .catch(() => undefined);
+    }, []);
+
+    async function go() {
+        setErr(null);
+        if (validUsername(name) || pass.length < 6) {
+            setErr(t.authBad);
+            return;
+        }
+        setBusy(true);
+        try {
+            const s = mode === 'in' ? await signIn(name, pass) : await signUp(name, pass);
+            setStudent(s);
+            setMe(s);
+            await pullProgress(s).catch(() => undefined);
+            setOpen(false);
+            setPass('');
+        } catch (e) {
+            setErr(t.authBad);
+        }
+        setBusy(false);
+    }
+
+    if (me) {
+        return (
+            <span className="p2-auth is-in">
+                <span className="p2-auth-name" title={t.authSaved}>{me.username}</span>
+                <button
+                    type="button"
+                    className="p2-auth-btn"
+                    onClick={() => {
+                        setStudent(null);
+                        setMe(null);
+                        signOut().catch(() => undefined);
+                    }}
+                >
+                    {t.signOut}
+                </button>
+            </span>
+        );
+    }
+
+    return (
+        <span className="p2-auth">
+            <button type="button" className="p2-auth-btn" onClick={() => setOpen(!open)}>
+                {t.login}
+            </button>
+            {open && (
+                <div className="p2-auth-panel" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                    <div className="p2-auth-tabs">
+                        <button type="button" className={mode === 'in' ? 'is-on' : ''} onClick={() => setMode('in')}>{t.login}</button>
+                        <button type="button" className={mode === 'up' ? 'is-on' : ''} onClick={() => setMode('up')}>{t.signup}</button>
+                    </div>
+                    <label className="p2-auth-field">
+                        <span>{t.usernameLabel}</span>
+                        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" />
+                    </label>
+                    <label className="p2-auth-field">
+                        <span>{t.passwordLabel}</span>
+                        <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" />
+                    </label>
+                    <p className="p2-auth-note">{t.authNote}</p>
+                    {err && <p className="p2-auth-err">{err}</p>}
+                    <button type="button" className="p2-btn p2-auth-go" disabled={busy} onClick={go}>
+                        {busy ? '...' : mode === 'in' ? t.login : t.signup}
+                    </button>
+                </div>
+            )}
+        </span>
+    );
+}
+
 function TopBar({
     route,
     lang,
@@ -208,6 +299,7 @@ function TopBar({
                         </button>
                     ))}
                 </div>
+                <AuthBar lang={lang} />
                 <button
                     type="button"
                     className="p2-lang"
@@ -487,7 +579,11 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                                 className={`p2-opt${state}`}
                                 aria-pressed={picked === i}
                                 disabled={picked !== null}
-                                onClick={() => picked === null && setAnswer(k, String(i))}
+                                onClick={() => {
+                                    if (picked !== null) return;
+                                    setAnswer(k, String(i));
+                                    queueWrite(k, { answer: String(i) });
+                                }}
                             >
                                 <span className="p2-opt-letter">{LETTERS[i] || i + 1}</span>
                                 <span className="p2-opt-text">{opt}</span>
@@ -508,7 +604,11 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                                 className={`p2-opt${state}`}
                                 aria-pressed={picked === i}
                                 disabled={picked !== null}
-                                onClick={() => picked === null && setAnswer(k, String(i))}
+                                onClick={() => {
+                                    if (picked !== null) return;
+                                    setAnswer(k, String(i));
+                                    queueWrite(k, { answer: String(i) });
+                                }}
                             >
                                 <span className="p2-opt-text">{opt}</span>
                             </button>
@@ -544,6 +644,7 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                         const sc = gradeWritten(raw, q.a);
                         saveGrade(k, sc);
                         lockAnswer(k);
+                        queueWrite(k, { answer: raw, score: sc });
                         setGraded(sc);
                         setLocked(true);
                     }}

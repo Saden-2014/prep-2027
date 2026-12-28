@@ -30,6 +30,14 @@ type Dict = {
     lockedNote: string;
     submitAnswer: string;
     gradeChip: (score: number) => string;
+    login: string;
+    signup: string;
+    signOut: string;
+    usernameLabel: string;
+    passwordLabel: string;
+    authNote: string;
+    authSaved: string;
+    authBad: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -108,6 +116,14 @@ const ar: Dict = {
     lockedNote: 'الإجابة اتقفلت ومش هتقدر تغيّرها',
     submitAnswer: 'سلّم الإجابة',
     gradeChip: (score) => `درجتك ${score} من 1`,
+    login: 'دخول',
+    signup: 'تسجيل جديد',
+    signOut: 'خروج',
+    usernameLabel: 'اسم المستخدم',
+    passwordLabel: 'كلمة السر',
+    authNote: 'اسم مستخدم وكلمة سر بس — من غير إيميل',
+    authSaved: 'إجاباتك وسكورك محفوظين على حسابك',
+    authBad: 'اسم المستخدم أو كلمة السر مش مظبوطين',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -186,6 +202,14 @@ const en: Dict = {
     lockedNote: 'Locked — you cannot change this answer',
     submitAnswer: 'Submit answer',
     gradeChip: (score) => `Your score ${score} of 1`,
+    login: 'Log in',
+    signup: 'Sign up',
+    signOut: 'Log out',
+    usernameLabel: 'Username',
+    passwordLabel: 'Password',
+    authNote: 'Username and password only — no email',
+    authSaved: 'Your answers and score are saved to your account',
+    authBad: 'Wrong username or password',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',

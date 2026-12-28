@@ -80,6 +80,18 @@ export function saveGrade(k: string, score: number) {
     write(GRADES_KEY, all);
 }
 
+export function setAllGrades(map: Record<string, number>) {
+    const all = loadGrades();
+    let changed = false;
+    Object.keys(map).forEach((k) => {
+        if (typeof map[k] === 'number' && all[k] !== map[k]) {
+            all[k] = map[k];
+            changed = true;
+        }
+    });
+    if (changed) write(GRADES_KEY, all);
+}
+
 export function loadLocked(): Record<string, boolean> {
     return read<Record<string, boolean>>(LOCK_KEY, {});
 }

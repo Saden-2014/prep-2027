@@ -149,6 +149,20 @@ export function clearAnswer(key: string) {
     emit();
 }
 
+export function mergeAnswers(remote: Record<string, string>) {
+    let changed = false;
+    Object.keys(remote).forEach((k) => {
+        if (!state.data[k] && remote[k]) {
+            state.data[k] = remote[k];
+            changed = true;
+        }
+    });
+    if (changed) {
+        persist();
+        emit();
+    }
+}
+
 export function clearAll() {
     state.data = {};
     persist();
