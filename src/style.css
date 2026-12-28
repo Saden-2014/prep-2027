@@ -4615,3 +4615,19 @@ a {
     letter-spacing: 0.5px;
     font-variant-numeric: tabular-nums;
 }
+
+/* option buttons need a visible edge on the light theme */
+:root[data-theme='light'] .p2-opt {
+    border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* math answers: bigger tap targets */
+.p2-opts-tf .p2-opt {
+    min-height: 52px;
+    justify-content: center;
+}
+
+.p2-opts-tf .p2-opt-text {
+    font-size: 17px;
+    font-weight: 600;
+}
