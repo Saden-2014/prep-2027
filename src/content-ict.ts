@@ -546,7 +546,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l2',
                 n: 'Lesson 2',
                 title: 'Web Page Format (HTML and CSS)',
-                video: { id: '1kYVEZptP_Ufw4YfuuJzPO2RxC5ZGnCrM', title: 'Web Page Format (HTML and CSS)', meta: 'شرح عربي · من الكتاب · 3:36' },
+                video: { id: '18SU4eaPSaH4FoiqUT6z9J5vabW2g7RSj', title: 'Web Page Format (HTML and CSS)', meta: 'شرح عربي · من الكتاب · 3:36' },
                 terms: [
                     { t: 'HTML', d: 'The language that gives a page its structure and content' },
                     { t: 'Tag', d: 'A marker such as <p> that tells the browser what an element is' },
@@ -648,7 +648,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l3',
                 n: 'Lesson 3',
                 title: 'My Digital Project for My School',
-                video: { id: '1jafpJW2AQ3nZZLk8uEbDO0KVYLzx1Il1', title: 'My Digital Project for My School', meta: 'شرح عربي · من الكتاب · 2:15' },
+                video: { id: '1-c6mgz08JtF2M-iG4R-A6XEFpFmZE0TC', title: 'My Digital Project for My School', meta: 'شرح عربي · من الكتاب · 2:15' },
                 terms: [
                     { t: 'Digital project', d: 'A planned website built to solve a real need for a known audience' },
                     { t: 'Goal', d: 'The one thing the site must achieve' },
@@ -735,7 +735,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l4',
                 n: 'Lesson 4',
                 title: 'Creating Your Website with the Help of Artificial Intelligence',
-                video: { id: '1wioXvj3GOQsK5VqApVkYC0p-rBQgnQ9w', title: 'Creating Your Website with the Help of Artificial Intelligence', meta: 'شرح عربي · من الكتاب · 2:17' },
+                video: { id: '18SUK-gfMg5VWLgRb4O8woEx1Z0f8t4W1', title: 'Creating Your Website with the Help of Artificial Intelligence', meta: 'شرح عربي · من الكتاب · 2:17' },
                 terms: [
                     { t: 'AI website builder', d: 'A tool that generates a site from a written description' },
                     { t: 'Prompt', d: 'The description you give the AI tool to generate the page' },
