@@ -228,7 +228,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l3',
                 n: 'Lesson 3',
                 title: 'Big Data',
-                video: { id: '1a2AFW0IkBiCGLJfFAw0F2L3dCgO75OB4', title: 'Big Data', meta: 'شرح عربي · 3:37' },
+                video: { id: '1lfsaFUYFzedeWyD_upizuljOkpGIFRBM', title: 'Big Data', meta: 'شرح عربي · 3:37' },
                 terms: [
                     { t: 'Big data', d: 'Very large, complex data that ordinary tools such as Excel cannot process usefully' },
                     { t: 'Volume', d: 'The huge amount of data collected and stored' },
@@ -334,7 +334,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l4',
                 n: 'Lesson 4',
                 title: 'Big Data and Its Relationship to Artificial Intelligence',
-                video: { id: '1NzfC5tQ6medyKVxsbGHaaOScSfXoJjT_', title: 'Big Data and Its Relationship to Artificial Intelligence', meta: 'شرح عربي · من الكتاب · 2:50' },
+                video: { id: '13ewLELJmZXKVF9ov5qM-3CAQ70Krxor8', title: 'Big Data and Its Relationship to Artificial Intelligence', meta: 'شرح عربي · من الكتاب · 2:50' },
                 terms: [
                     { t: 'Data collection', d: 'Gathering massive amounts of data from its sources' },
                     { t: 'Data cleaning', d: 'Removing errors, duplicates and wrong values before analysis' },
@@ -446,7 +446,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l1',
                 n: 'Lesson 1',
                 title: 'Principles of Designing Professional and Attractive Website Interfaces',
-                video: { id: '1cmMTMSyMNWS7padElyMBl1B3Kph5sp0l', title: 'Principles of Designing Professional and Attractive Website Interfaces', meta: 'شرح عربي · من الكتاب · 2:47' },
+                video: { id: '1uduKIaBCLYTxc3R-oQ0ffxhNXrPwGMXS', title: 'Principles of Designing Professional and Attractive Website Interfaces', meta: 'شرح عربي · من الكتاب · 2:47' },
                 terms: [
                     { t: 'User interface (UI)', d: 'What the user sees and touches: layout, colours, buttons, text' },
                     { t: 'User experience (UX)', d: 'How easy and pleasant the whole journey through the site feels' },
