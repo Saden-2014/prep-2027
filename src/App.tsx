@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
-import { currentStudent, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type Student } from './auth';
+import { adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -162,6 +162,93 @@ function Bar({ done, total }: { done: number; total: number }) {
 
 /* ---------- top bar ---------- */
 
+function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+    const t = T[lang];
+    const [users, setUsers] = useState<AdminUser[] | null>(null);
+    const [sel, setSel] = useState<AdminUser | null>(null);
+    const [rows, setRows] = useState<AdminRow[] | null>(null);
+    const [err, setErr] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [admin, setAdmin] = useState(false);
+    const [sheet, setSheet] = useState(false);
+
+    const load = () => {
+        adminListUsers()
+            .then(setUsers)
+            .catch((e) => setErr(String(e.message || e)));
+    };
+    useEffect(load, []);
+
+    const open = (u: AdminUser) => {
+        setSel(u);
+        setRows(null);
+        adminUserProgress(u.user_id).then(setRows).catch((e) => setErr(String(e.message || e)));
+    };
+
+    const remove = async (u: AdminUser) => {
+        if (!window.confirm(`${t.adminDelete}: ${u.username}\n${t.adminConfirm}`)) return;
+        setBusy(true);
+        try {
+            await adminDeleteUser(u.user_id);
+            setSel(null);
+            setRows(null);
+            load();
+        } catch (e) {
+            setErr(String((e as Error).message || e));
+        }
+        setBusy(false);
+    };
+
+    return (
+        <div className="p2-sheet" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <div className="p2-sheet-in">
+                <div className="p2-sheet-top">
+                    <button type="button" className="p2-auth-btn" onClick={sel ? () => { setSel(null); setRows(null); } : onClose}>
+                        {sel ? t.adminBack : '✕'}
+                    </button>
+                    <strong>{sel ? sel.username : t.adminTitle}</strong>
+                    <span className="p2-sheet-spacer" />
+                </div>
+                {err && <p className="p2-auth-err">{err}</p>}
+                {!sel && (
+                    users === null ? (
+                        <p className="p2-auth-note">...</p>
+                    ) : users.length === 0 ? (
+                        <p className="p2-auth-note">{t.adminEmpty}</p>
+                    ) : (
+                        <ul className="p2-userlist">
+                            {users.map((u) => (
+                                <li key={u.user_id}>
+                                    <span className="p2-user-name">{u.username}</span>
+                                    <span className="p2-user-stat">{u.answered} {t.adminAnswered} · {Number(u.points).toFixed(1)} {t.adminPoints}</span>
+                                    <button type="button" className="p2-auth-btn" onClick={() => open(u)}>{t.adminView}</button>
+                                    <button type="button" className="p2-auth-btn is-danger" disabled={busy} onClick={() => remove(u)}>{t.adminDelete}</button>
+                                </li>
+                            ))}
+                        </ul>
+                    )
+                )}
+                {sel && (
+                    rows === null ? (
+                        <p className="p2-auth-note">...</p>
+                    ) : rows.length === 0 ? (
+                        <p className="p2-auth-note">{t.adminNoAnswers}</p>
+                    ) : (
+                        <ul className="p2-answerlist">
+                            {rows.map((r) => (
+                                <li key={r.item_key}>
+                                    <span className="p2-answer-key">{r.item_key.replace('g:', '')}</span>
+                                    <span className="p2-answer-val">{r.answer || (r.score !== null ? `${Number(r.score).toFixed(1)} / 1` : '—')}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )
+                )}
+            </div>
+        </div>
+    );
+}
+
 function AuthBar({ lang }: { lang: Lang }) {
     const t = T[lang];
     const [me, setMe] = useState<Student | null>(null);
@@ -181,6 +268,7 @@ function AuthBar({ lang }: { lang: Lang }) {
                 if (!s) return;
                 setMe(s);
                 setStudent(s);
+                amAdmin().then(setAdmin).catch(() => undefined);
                 pullProgress(s).catch(() => undefined);
             })
             .catch(() => undefined);
@@ -224,6 +312,7 @@ function AuthBar({ lang }: { lang: Lang }) {
             const s = mode === 'in' ? await signIn(name, pass) : await signUp(name, pass);
             setStudent(s);
             setMe(s);
+            amAdmin().then(setAdmin).catch(() => undefined);
             await pullProgress(s).catch(() => undefined);
             setOpen(false);
             setPass('');
@@ -268,12 +357,19 @@ function AuthBar({ lang }: { lang: Lang }) {
         return (
             <span className="p2-auth is-in">
                 <span className="p2-auth-name" title={t.authSaved}>{me.username}</span>
+                {admin && (
+                    <button type="button" className="p2-auth-btn is-admin" onClick={() => setSheet(true)}>
+                        {t.admin}
+                    </button>
+                )}
+                {sheet && <AdminSheet lang={lang} onClose={() => setSheet(false)} />}
                 <button
                     type="button"
                     className="p2-auth-btn"
                     onClick={() => {
                         setStudent(null);
                         setMe(null);
+                        setAdmin(false);
                         signOut().catch(() => undefined);
                     }}
                 >

@@ -134,6 +134,33 @@ export async function flush() {
     await sb.from('progress').upsert(rows, { onConflict: 'user_id,item_key' });
 }
 
+export type AdminUser = { user_id: string; username: string; created_at: string; answered: number; points: number };
+export type AdminRow = { item_key: string; answer: string | null; score: number | null; updated_at: string };
+
+export async function amAdmin(): Promise<boolean> {
+    const { data, error } = await sb.rpc('is_admin');
+    if (error) return false;
+    return !!data;
+}
+
+export async function adminListUsers(): Promise<AdminUser[]> {
+    const { data, error } = await sb.rpc('admin_list_users');
+    if (error) throw new Error(error.message);
+    return (data || []) as AdminUser[];
+}
+
+export async function adminUserProgress(userId: string): Promise<AdminRow[]> {
+    const { data, error } = await sb.rpc('admin_user_progress', { p_user: userId });
+    if (error) throw new Error(error.message);
+    return (data || []) as AdminRow[];
+}
+
+export async function adminDeleteUser(userId: string): Promise<boolean> {
+    const { data, error } = await sb.rpc('admin_delete_user', { p_user: userId });
+    if (error) throw new Error(error.message);
+    return !!data;
+}
+
 export function localGradeCount() {
     return Object.keys(loadGrades()).length;
 }

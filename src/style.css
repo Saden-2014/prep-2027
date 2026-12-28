@@ -2217,3 +2217,18 @@ a {
 .p2-auth-panel.is-code { width: min(92vw, 300px); text-align: center; gap: 8px; }
 .p2-code-title { font-size: 0.95rem; }
 .p2-code { font-size: 1.5rem; letter-spacing: 3px; font-weight: 700; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 10px; }
+
+/* ---- admin sheet ---- */
+.p2-auth-btn.is-admin { border-color: rgba(52,211,153,0.5); color: #34d399; }
+.p2-auth-btn.is-danger { border-color: rgba(248,113,113,0.5); color: #f87171; }
+.p2-sheet { position: fixed; inset: 0; z-index: 200; background: rgba(3,8,14,0.75); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow: auto; }
+.p2-sheet-in { width: min(100%, 560px); background: #0f1a24; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+.p2-sheet-top { display: flex; align-items: center; gap: 10px; }
+.p2-sheet-spacer { flex: 1; }
+.p2-userlist, .p2-answerlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.p2-userlist li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 8px; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; }
+.p2-user-name { font-weight: 700; }
+.p2-user-stat { grid-column: 1; font-size: 0.78rem; opacity: 0.7; }
+.p2-answerlist li { display: flex; justify-content: space-between; gap: 10px; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; }
+.p2-answer-key { opacity: 0.65; direction: ltr; }
+.p2-answer-val { text-align: end; }

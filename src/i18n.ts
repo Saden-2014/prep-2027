@@ -54,6 +54,16 @@ type Dict = {
     recoverBad: string;
     recoverNoAccount: string;
     recoverLocked: string;
+    admin: string;
+    adminTitle: string;
+    adminAnswered: string;
+    adminPoints: string;
+    adminView: string;
+    adminDelete: string;
+    adminConfirm: string;
+    adminBack: string;
+    adminEmpty: string;
+    adminNoAnswers: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -156,6 +166,16 @@ const ar: Dict = {
     recoverBad: 'الكود غلط',
     recoverNoAccount: 'مفيش حساب بالاسم ده',
     recoverLocked: 'محاولات كتير غلط — حاول تاني بعد شوية',
+    admin: 'الإدارة',
+    adminTitle: 'الطلبة',
+    adminAnswered: 'إجابة',
+    adminPoints: 'درجة',
+    adminView: 'الإجابات',
+    adminDelete: 'حذف',
+    adminConfirm: 'متأكد؟ الحساب وكل إجاباته هيتمسحوا نهائيًا',
+    adminBack: 'رجوع',
+    adminEmpty: 'مفيش طلبة مسجلين لسه',
+    adminNoAnswers: 'الطالب ده لسه مجاوبش حاجة',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -258,6 +278,16 @@ const en: Dict = {
     recoverBad: 'Wrong code',
     recoverNoAccount: 'No account with that username',
     recoverLocked: 'Too many tries — wait a bit and try again',
+    admin: 'Admin',
+    adminTitle: 'Students',
+    adminAnswered: 'answered',
+    adminPoints: 'points',
+    adminView: 'Answers',
+    adminDelete: 'Delete',
+    adminConfirm: 'Sure? The account and all its answers are deleted for good',
+    adminBack: 'Back',
+    adminEmpty: 'No students yet',
+    adminNoAnswers: 'This student has not answered anything yet',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',
