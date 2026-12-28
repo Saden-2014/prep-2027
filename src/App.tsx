@@ -956,6 +956,17 @@ export function App() {
         setSoundEnabled(sound);
     }, [sound]);
 
+    // The whole shell follows the site language, so the top bar reads in the same
+    // direction as the page (English starts on the left, Arabic on the right).
+    useEffect(() => {
+        try {
+            document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('lang', lang);
+        } catch (e) {
+            /* the viewer may lock the document element */
+        }
+    }, [lang]);
+
     useEffect(() => {
         const onDown = (e: Event) => {
             const target = e.target as HTMLElement | null;
