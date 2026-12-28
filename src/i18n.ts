@@ -218,6 +218,18 @@ type Dict = {
     weakTitle: string;
     weakEmpty: string;
     weakNote: string;
+    gamesTitle: string;
+    gamesSub: string;
+    gameMemory: string;
+    gameMemorySub: string;
+    gameVocab: string;
+    gameVocabSub: string;
+    gameMoves: (n: number) => string;
+    gameScore: (n: number, total: number) => string;
+    gameWon: string;
+    gameAgain: string;
+    gameNoTerms: string;
+    gameWhichTerm: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -442,6 +454,18 @@ const ar: Dict = {
     weakTitle: 'مواضيع محتاجة مراجعة',
     weakEmpty: 'لسه مفيش بيانات كفاية. جاوب ٣ أسئلة على الأقل في أي درس وهنقترح عليك.',
     weakNote: 'الدروس اللي نسبة إجاباتك الصح فيها أقل من ٦٠٪.',
+    gamesTitle: 'ألعاب تعليمية',
+    gamesSub: 'ألعاب قصيرة من مصطلحات دروسك — دقيقتين وتكسب نجوم.',
+    gameMemory: 'لعبة الذاكرة',
+    gameMemorySub: 'اقلب الكروت ووصّل المصطلح بتعريفه',
+    gameVocab: 'تحدي المصطلحات',
+    gameVocabSub: 'اقرا التعريف واختار المصطلح الصح',
+    gameMoves: (n) => `${n} محاولة`,
+    gameScore: (n, total) => `${n} / ${total}`,
+    gameWon: 'خلصت!',
+    gameAgain: 'العب تاني',
+    gameNoTerms: 'المادة دي مفيهاش مصطلحات كفاية للعبة. جرّب مادة تانية.',
+    gameWhichTerm: 'اختار المصطلح اللي يطابق التعريف',
 };
 
 const en: Dict = {
@@ -664,6 +688,18 @@ const en: Dict = {
     weakTitle: 'Topics to review',
     weakEmpty: 'Not enough data yet. Answer at least 3 questions in a lesson and we will suggest some.',
     weakNote: 'Lessons where your correct-answer rate is under 60%.',
+    gamesTitle: 'Learning games',
+    gamesSub: 'Short games built from your lessons — two minutes, earn stars.',
+    gameMemory: 'Memory match',
+    gameMemorySub: 'Flip the cards and pair each term with its meaning',
+    gameVocab: 'Term challenge',
+    gameVocabSub: 'Read the meaning and pick the right term',
+    gameMoves: (n) => `${n} moves`,
+    gameScore: (n, total) => `${n} / ${total}`,
+    gameWon: 'All done!',
+    gameAgain: 'Play again',
+    gameNoTerms: 'This subject has too few terms for the game. Try another subject.',
+    gameWhichTerm: 'Pick the term that matches the meaning',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };
