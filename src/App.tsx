@@ -185,8 +185,17 @@ function AuthBar({ lang }: { lang: Lang }) {
 
     async function go() {
         setErr(null);
-        if (validUsername(name) || pass.length < 6) {
-            setErr(t.authBad);
+        const bad = validUsername(name);
+        if (bad === 'short') {
+            setErr(t.authShortUser);
+            return;
+        }
+        if (bad === 'chars') {
+            setErr(t.authChars);
+            return;
+        }
+        if (pass.length < 6) {
+            setErr(t.authShortPass);
             return;
         }
         setBusy(true);

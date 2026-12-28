@@ -42,6 +42,8 @@ type Dict = {
     authShortPass: string;
     authWait: string;
     authNoAccount: string;
+    authShortUser: string;
+    authChars: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -125,13 +127,15 @@ const ar: Dict = {
     signOut: 'خروج',
     usernameLabel: 'اسم المستخدم',
     passwordLabel: 'كلمة السر',
-    authNote: 'اسم مستخدم وكلمة سر بس — من غير إيميل',
+    authNote: 'من غير إيميل. الاسم ٣ حروف على الأقل، إنجليزي، والباسورد ٦ حروف على الأقل',
     authSaved: 'إجاباتك وسكورك محفوظين على حسابك',
     authBad: 'اسم المستخدم أو كلمة السر مش مظبوطين',
     authTaken: 'الاسم ده متاخد — جرّب اسم تاني',
     authShortPass: 'كلمة السر لازم ٦ حروف أو أكتر',
     authWait: 'جرّب تاني بعد شوية (الموقع مستلم تسجيلات كتير دلوقتي)',
     authNoAccount: 'مفيش حساب بالاسم ده — اعمل حساب جديد',
+    authShortUser: 'اسم المستخدم لازم ٣ حروف على الأقل',
+    authChars: 'اسم المستخدم بحروف وأرقام إنجليزي بس (من غير مسافات)',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -215,13 +219,15 @@ const en: Dict = {
     signOut: 'Log out',
     usernameLabel: 'Username',
     passwordLabel: 'Password',
-    authNote: 'Username and password only — no email',
+    authNote: 'No email needed. Username 3+ English characters, password 6+',
     authSaved: 'Your answers and score are saved to your account',
     authBad: 'Wrong username or password',
     authTaken: 'That username is taken — try another',
     authShortPass: 'Password needs at least 6 characters',
     authWait: 'Please try again in a minute',
     authNoAccount: 'No account with that username — create one',
+    authShortUser: 'Username needs at least 3 characters',
+    authChars: 'Use English letters, numbers, dot or dash only',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',
