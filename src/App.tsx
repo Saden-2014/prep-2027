@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
-import { adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
+import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -23,6 +23,11 @@ const KIND: Record<QKind, { en: string; ar: string }> = {
 const KIND_ORDER: QKind[] = ['mcq', 'tf', 'fill', 'why', 'calc'];
 const SEG_ORDER: Mode[] = ['explain', 'solve', 'exam'];
 const LETTERS = ['A', 'B', 'C', 'D'];
+const AR_LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+function itemLetters(text: string) {
+    return /[\u0600-\u06FF]/.test(text) ? AR_LETTERS : LETTERS;
+}
 
 function Ico({ back = false, play = false }: { back?: boolean; play?: boolean }) {
     if (play) {
@@ -1427,7 +1432,7 @@ function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () =
         const payload = JSON.stringify({ r, t: mcqTotal, at: Date.now(), m: Math.round(used / 60) });
         setAnswer(`x:${exam.id}`, payload);
         queueWrite(`x:${exam.id}`, { answer: payload });
-        setSaved(true);
+        setSaved(!!activeStudent());
     };
 
     const start = () => {
@@ -1600,7 +1605,7 @@ function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () =
                                         aria-pressed={answers[idx] === String(i)}
                                         onClick={() => setAnswers({ ...answers, [idx]: String(i) })}
                                     >
-                                        <span className="p2-opt-letter">{LETTERS[i] || i + 1}</span>
+                                        <span className="p2-opt-letter">{itemLetters(q.item.q)[i] || i + 1}</span>
                                         <span className="p2-opt-text">{opt}</span>
                                     </button>
                                 ))}
@@ -1685,14 +1690,14 @@ function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () =
                                         <span>{t.examYourAnswer}</span>
                                         {isMcq
                                             ? mine !== ''
-                                                ? `${LETTERS[Number(mine)]}. ${x.item.o![Number(mine)]}`
+                                                ? `${itemLetters(x.item.q)[Number(mine)]}. ${x.item.o![Number(mine)]}`
                                                 : t.examSkipped
                                             : mine || t.examSkipped}
                                     </p>
                                     <p className="p2-xrev-line is-good">
                                         <span>{isMcq ? t.examCorrectAnswer : t.examModelAnswer}</span>
                                         {isMcq && a !== null && a !== undefined
-                                            ? `${LETTERS[a]}. ${x.item.o![a]}`
+                                            ? `${itemLetters(x.item.q)[a]}. ${x.item.o![a]}`
                                             : key?.e[i] || ''}
                                     </p>
                                     {isMcq && key?.e[i] && <p className="p2-xrev-exp">{key.e[i]}</p>}

@@ -132,6 +132,10 @@ export function setStudent(s: Student | null) {
     student = s;
 }
 
+export function activeStudent(): Student | null {
+    return student;
+}
+
 export function queueWrite(itemKey: string, patch: { answer?: string; score?: number }) {
     if (!student) return;
     const key = patch.score !== undefined ? `g:${itemKey}` : itemKey;
