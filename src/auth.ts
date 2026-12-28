@@ -31,6 +31,12 @@ export function validUsername(u: string): string | null {
     return null;
 }
 
+export async function usernameExists(u: string): Promise<boolean> {
+    const { data, error } = await sb.rpc('username_exists', { p: u.trim().toLowerCase() });
+    if (error) return false;
+    return !!data;
+}
+
 export async function signUp(username: string, password: string): Promise<Student> {
     const name = username.trim().toLowerCase();
     const { data, error } = await sb.auth.signUp({ email: mail(name), password });

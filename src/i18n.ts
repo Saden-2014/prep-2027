@@ -38,6 +38,10 @@ type Dict = {
     authNote: string;
     authSaved: string;
     authBad: string;
+    authTaken: string;
+    authShortPass: string;
+    authWait: string;
+    authNoAccount: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -124,6 +128,10 @@ const ar: Dict = {
     authNote: 'اسم مستخدم وكلمة سر بس — من غير إيميل',
     authSaved: 'إجاباتك وسكورك محفوظين على حسابك',
     authBad: 'اسم المستخدم أو كلمة السر مش مظبوطين',
+    authTaken: 'الاسم ده متاخد — جرّب اسم تاني',
+    authShortPass: 'كلمة السر لازم ٦ حروف أو أكتر',
+    authWait: 'جرّب تاني بعد شوية (الموقع مستلم تسجيلات كتير دلوقتي)',
+    authNoAccount: 'مفيش حساب بالاسم ده — اعمل حساب جديد',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -210,6 +218,10 @@ const en: Dict = {
     authNote: 'Username and password only — no email',
     authSaved: 'Your answers and score are saved to your account',
     authBad: 'Wrong username or password',
+    authTaken: 'That username is taken — try another',
+    authShortPass: 'Password needs at least 6 characters',
+    authWait: 'Please try again in a minute',
+    authNoAccount: 'No account with that username — create one',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
-import { currentStudent, pullProgress, queueWrite, setStudent, signIn, signOut, signUp, validUsername, type Student } from './auth';
+import { currentStudent, pullProgress, queueWrite, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -191,6 +191,11 @@ function AuthBar({ lang }: { lang: Lang }) {
         }
         setBusy(true);
         try {
+            if (mode === 'up' && (await usernameExists(name))) {
+                setErr(t.authTaken);
+                setBusy(false);
+                return;
+            }
             const s = mode === 'in' ? await signIn(name, pass) : await signUp(name, pass);
             setStudent(s);
             setMe(s);
@@ -198,7 +203,19 @@ function AuthBar({ lang }: { lang: Lang }) {
             setOpen(false);
             setPass('');
         } catch (e) {
-            setErr(t.authBad);
+            const msg = String((e as Error)?.message || '');
+            if (/already registered|already exists|duplicate/i.test(msg)) setErr(t.authTaken);
+            else if (/at least 6|password should be/i.test(msg)) setErr(t.authShortPass);
+            else if (/rate limit|too many/i.test(msg)) setErr(t.authWait);
+            else if (mode === 'in') {
+                const exists = await usernameExists(name).catch(() => true);
+                if (!exists) {
+                    setErr(t.authNoAccount);
+                    setMode('up');
+                } else {
+                    setErr(t.authBad);
+                }
+            } else setErr(t.authBad);
         }
         setBusy(false);
     }
