@@ -2200,3 +2200,15 @@ a {
 .p2-auth-note { margin: 0; font-size: 0.75rem; opacity: 0.65; }
 .p2-auth-err { margin: 0; font-size: 0.8rem; color: #f87171; }
 .p2-auth-go { width: 100%; }
+
+/* ---- mobile top bar with accounts ---- */
+@media (max-width: 520px) {
+    .p2-top-in { gap: 6px; padding: 8px 10px; }
+    .p2-brand-txt small { display: none; }
+    .p2-auth-name { display: none; }
+    .p2-auth-btn { padding: 5px 10px; font-size: 0.8rem; }
+    .p2-seg { width: auto; }
+    .p2-seg-btn { padding: 6px 6px; }
+    .p2-seg-btn .p2-seg-ar { font-size: 11.5px; }
+    .p2-auth-panel { width: min(92vw, 280px); inset-inline-end: -60px; }
+}
