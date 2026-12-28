@@ -4235,3 +4235,8 @@ a {
 :root[data-theme='light'] .p2-drawer-in {
     background: var(--p2-bg);
 }
+
+/* the drawer already has its own title row */
+.p2-drawer .p2-rail-head {
+    display: none;
+}
