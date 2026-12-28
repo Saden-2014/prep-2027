@@ -174,6 +174,13 @@ type Dict = {
     badgeStreak: string;
     badgeSubject: string;
     dashOpen: string;
+    searchPlaceholder: string;
+    searchEmpty: string;
+    marksTitle: string;
+    marksEmpty: string;
+    markAdd: string;
+    markRemove: string;
+    themeToggle: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -354,6 +361,13 @@ const ar: Dict = {
     badgeStreak: '٣ أيام ورا بعض',
     badgeSubject: 'مادة كاملة',
     dashOpen: 'افتح لوحة تقدمي',
+    searchPlaceholder: 'دوّر على درس أو مصطلح',
+    searchEmpty: 'مفيش نتايج. جرّب كلمة تانية.',
+    marksTitle: 'الدروس المحفوظة',
+    marksEmpty: 'لسه مفيش دروس محفوظة. اضغط النجمة في أي درس.',
+    markAdd: 'احفظ الدرس',
+    markRemove: 'شيل من المحفوظ',
+    themeToggle: 'الوضع الفاتح أو الغامق',
 };
 
 const en: Dict = {
@@ -532,6 +546,13 @@ const en: Dict = {
     badgeStreak: '3-day streak',
     badgeSubject: 'A full subject',
     dashOpen: 'Open my progress',
+    searchPlaceholder: 'Search lessons or terms',
+    searchEmpty: 'No matches. Try another word.',
+    marksTitle: 'Saved lessons',
+    marksEmpty: 'Nothing saved yet. Tap the star in a lesson.',
+    markAdd: 'Save lesson',
+    markRemove: 'Remove from saved',
+    themeToggle: 'Light or dark mode',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };

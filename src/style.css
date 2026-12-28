@@ -3200,3 +3200,226 @@ a {
         grid-template-columns: repeat(4, 1fr);
     }
 }
+
+/* ---------- search ---------- */
+
+.p2-search {
+    margin: 0 0 16px;
+}
+
+.p2-search-in {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.p2-search-ico {
+    color: var(--p2-ink3);
+    font-size: 15px;
+}
+
+.p2-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--p2-ink);
+    font: inherit;
+    font-size: 13.5px;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.p2-search-input::placeholder {
+    color: var(--p2-ink3);
+}
+
+.p2-search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.p2-search-x {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--p2-ink2);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.p2-hits {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 7px;
+}
+
+.p2-hit {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--p2-ink);
+    text-align: start;
+    cursor: pointer;
+}
+
+.p2-hit:hover {
+    border-color: color-mix(in srgb, var(--ac) 45%, transparent);
+}
+
+.p2-hit-glyph {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ac);
+    background: color-mix(in srgb, var(--ac) 14%, transparent);
+}
+
+.p2-hit-main {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.p2-hit-title {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.p2-hit-sub {
+    font-size: 11px;
+    color: var(--p2-ink3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- bookmarks ---------- */
+
+.p2-lesson-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.p2-lesson-title-row .p2-h1 {
+    margin: 0;
+}
+
+.p2-star {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--p2-ink3);
+    font-size: 16px;
+    cursor: pointer;
+    transition: color 0.2s var(--p2-ease), border-color 0.2s var(--p2-ease), background 0.2s var(--p2-ease);
+}
+
+.p2-star.is-on {
+    color: #ffd479;
+    border-color: rgba(255, 212, 121, 0.45);
+    background: rgba(255, 212, 121, 0.14);
+}
+
+.p2-act-ico.is-mark {
+    color: #ffd479;
+}
+
+/* ---------- light theme ---------- */
+
+:root[data-theme='light'] {
+    --p2-bg: #f3f6fb;
+    --p2-bg2: #e9eff8;
+    --p2-surface: #ffffff;
+    --p2-surface2: #f1f5fb;
+    --p2-line: rgba(15, 23, 42, 0.1);
+    --p2-line2: rgba(15, 23, 42, 0.18);
+    --p2-ink: #0d1729;
+    --p2-ink2: #41506a;
+    --p2-ink3: #6d7c94;
+    --p2-good: #0f9d6b;
+    --p2-bad: #d64545;
+}
+
+:root[data-theme='light'] .p2-top {
+    background: rgba(243, 246, 251, 0.9);
+}
+
+:root[data-theme='light'] .p2-hero {
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme='light'] .p2-hero-kicker {
+    color: #0e7490;
+}
+
+:root[data-theme='light'] .p2-hero-stats strong {
+    color: #0d9488;
+}
+
+:root[data-theme='light'] .p2-ring-bg {
+    stroke: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme='light'] .p2-search-in,
+:root[data-theme='light'] .p2-hit,
+:root[data-theme='light'] .p2-act,
+:root[data-theme='light'] .p2-dash-sub,
+:root[data-theme='light'] .p2-xcard,
+:root[data-theme='light'] .p2-opt,
+:root[data-theme='light'] .p2-search-x,
+:root[data-theme='light'] .p2-star,
+:root[data-theme='light'] .p2-xr-icon,
+:root[data-theme='light'] .p2-xnav-b,
+:root[data-theme='light'] .p2-chip,
+:root[data-theme='light'] .p2-stage {
+    background: #ffffff;
+}
+
+:root[data-theme='light'] .p2-card,
+:root[data-theme='light'] .p2-tile,
+:root[data-theme='light'] .p2-xrev-i {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.09);
+}
+
+:root[data-theme='light'] .p2-modal-in,
+:root[data-theme='light'] .p2-sheet-in {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme='light'] .p2-modal {
+    background: rgba(15, 23, 42, 0.35);
+}

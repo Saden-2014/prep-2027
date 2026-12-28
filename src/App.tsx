@@ -10,6 +10,7 @@ import { exams, GOVS, type Exam, type ExamStage } from './exams';
 import { EXAM_KEYS } from './exam-keys';
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 import { logActivity, recentActivity, streak, touchDay } from './activity';
+import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 
 type Mode = 'explain' | 'solve' | 'exam';
 type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean };
@@ -461,6 +462,8 @@ function TopBar({
     onHome,
     sound,
     onSound,
+    theme,
+    onTheme,
 }: {
     route: Route;
     lang: Lang;
@@ -469,6 +472,8 @@ function TopBar({
     onHome: () => void;
     sound: boolean;
     onSound: (v: boolean) => void;
+    theme: 'dark' | 'light';
+    onTheme: () => void;
 }) {
     const t = T[lang];
     return (
@@ -509,6 +514,16 @@ function TopBar({
                     title={t.langSwitch}
                 >
                     {lang === 'ar' ? 'EN' : 'ع'}
+                </button>
+                <button
+                    type="button"
+                    className="p2-sound"
+                    onClick={onTheme}
+                    aria-label={t.themeToggle}
+                    title={t.themeToggle}
+                    aria-pressed={theme === 'light'}
+                >
+                    <span aria-hidden="true">{theme === 'light' ? '☀' : '☾'}</span>
                 </button>
                 <button
                     type="button"
@@ -558,11 +573,13 @@ function Home({
     lang,
     onOpen,
     onDash,
+    onLesson,
 }: {
     route: Route;
     lang: Lang;
     onOpen: (id: string) => void;
     onDash: () => void;
+    onLesson: (subject: string, lesson: string) => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -642,6 +659,8 @@ function Home({
                     <span aria-hidden="true">◧</span> {t.dashOpen}
                 </button>
             </header>
+
+            <SearchBox lang={lang} onLesson={onLesson} />
 
             {last && (
                 <button
@@ -1081,8 +1100,11 @@ function LessonView({
     const at = flat.findIndex((l) => l.id === lesson.id);
     const next = at >= 0 && at < flat.length - 1 ? flat[at + 1] : null;
     const unitTitle = unitText(unit, lang).title;
+    const markId = `${subject.id}:${lesson.id}`;
+    const [marked, setMarked] = useState(() => isMarked(markId));
     useEffect(() => {
         rememberLast(subject, lesson);
+        setMarked(isMarked(markId));
     }, [subject.id, lesson.id]);
 
     return (
@@ -1099,7 +1121,19 @@ function LessonView({
                 <p className="p2-kicker">
                     {lang === 'ar' ? subject.nameAr : subject.name} · {t.unit} {unit.n} · {lessonNo(lesson.n, lang)}
                 </p>
-                <h1 className="p2-h1">{text.title}</h1>
+                <div className="p2-lesson-title-row">
+                    <h1 className="p2-h1">{text.title}</h1>
+                    <button
+                        type="button"
+                        className={`p2-star${marked ? ' is-on' : ''}`}
+                        aria-pressed={marked}
+                        aria-label={marked ? t.markRemove : t.markAdd}
+                        title={marked ? t.markRemove : t.markAdd}
+                        onClick={() => setMarked(toggleMark(markId))}
+                    >
+                        <span aria-hidden="true">★</span>
+                    </button>
+                </div>
                 {!translated && (
                     <p className="p2-orig-chip">{t.originalChip(subject.lang)}</p>
                 )}
@@ -1329,6 +1363,7 @@ function Dashboard({
         { label: t.badgeSubject, on: fullSubject, ico: '★' },
     ];
 
+    const marks = loadMarks();
     const feed = [
         ...recentActivity(),
         ...attempts.map((a) => ({ kind: 'exam' as const, id: a.id, label: examLabel(a.id, lang), at: a.at })),
@@ -1431,6 +1466,31 @@ function Dashboard({
                 ))}
             </ul>
 
+            <h2 className="p2-h2">{t.marksTitle}</h2>
+            {marks.length === 0 ? (
+                <p className="p2-empty">{t.marksEmpty}</p>
+            ) : (
+                <ul className="p2-acts">
+                    {marks.map((mid) => {
+                        const [sid, lid] = mid.split(':');
+                        const s = subjects.find((x) => x.id === sid);
+                        const l = s && s.units.flatMap((u) => u.lessons).find((x) => x.id === lid);
+                        if (!s || !l) return null;
+                        return (
+                            <li key={mid}>
+                                <button type="button" className="p2-act" onClick={() => onLesson(sid, lid)}>
+                                    <span className="p2-act-ico is-mark" aria-hidden="true">★</span>
+                                    <span className="p2-act-main">
+                                        <span className="p2-act-label">{l.title}</span>
+                                        <span className="p2-act-kind">{lang === 'ar' ? s.nameAr : s.name}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+
             <h2 className="p2-h2">{t.dashRecent}</h2>
             {feed.length === 0 ? (
                 <p className="p2-empty">{t.dashEmpty}</p>
@@ -1461,6 +1521,123 @@ function Dashboard({
                 </ul>
             )}
         </div>
+    );
+}
+
+/* ---------- search ---------- */
+
+type Hit = {
+    key: string;
+    subject: string;
+    lesson: string;
+    title: string;
+    subjectName: string;
+    unitTitle: string;
+    glyph: string;
+    accent: string;
+    rank: number;
+};
+
+const SEARCH_CACHE = new Map<Lang, { hay: string; hit: Omit<Hit, 'rank'> }[]>();
+
+function searchRows(lang: Lang) {
+    const cached = SEARCH_CACHE.get(lang);
+    if (cached) return cached;
+    const rows: { hay: string; hit: Omit<Hit, 'rank'> }[] = [];
+    subjects.forEach((s) => {
+        const subjectName = lang === 'ar' ? s.nameAr : s.name;
+        s.units.forEach((u) => {
+            const unitTitle = unitText(u, lang).title;
+            u.lessons.forEach((l) => {
+                const text = lessonText(l, s, lang).t;
+                const parts = [
+                    text.title,
+                    unitTitle,
+                    subjectName,
+                    ...text.terms.map((t) => `${t.t} ${t.d || ''}`),
+                    ...text.secs.map((x) => `${x.h} ${x.p.join(' ')}`),
+                    ...text.qs.map((q) => q.q),
+                ];
+                rows.push({
+                    hay: parts.join(' \n ').toLowerCase(),
+                    hit: {
+                        key: `${s.id}:${l.id}`,
+                        subject: s.id,
+                        lesson: l.id,
+                        title: text.title,
+                        subjectName,
+                        unitTitle,
+                        glyph: subjectGlyph(s, lang),
+                        accent: s.accent,
+                    },
+                });
+            });
+        });
+    });
+    SEARCH_CACHE.set(lang, rows);
+    return rows;
+}
+
+function SearchBox({ lang, onLesson }: { lang: Lang; onLesson: (subject: string, lesson: string) => void }) {
+    const t = T[lang];
+    const [q, setQ] = useState('');
+    const query = q.trim().toLowerCase();
+    const hits: Hit[] = [];
+    if (query.length >= 2) {
+        const rows = searchRows(lang);
+        rows.forEach((r) => {
+            const at = r.hay.indexOf(query);
+            if (at < 0) return;
+            const inTitle = r.hit.title.toLowerCase().includes(query);
+            hits.push({ ...r.hit, rank: inTitle ? 0 : 1 });
+        });
+        hits.sort((a, b) => a.rank - b.rank || a.title.length - b.title.length);
+    }
+    const shown = hits.slice(0, 8);
+
+    return (
+        <section className="p2-search">
+            <div className="p2-search-in">
+                <span className="p2-search-ico" aria-hidden="true">⌕</span>
+                <input
+                    className="p2-search-input"
+                    type="search"
+                    value={q}
+                    onChange={(ev) => setQ(ev.target.value)}
+                    placeholder={t.searchPlaceholder}
+                    aria-label={t.searchPlaceholder}
+                />
+                {q !== '' && (
+                    <button type="button" className="p2-search-x" onClick={() => setQ('')} aria-label={t.clear}>
+                        ✕
+                    </button>
+                )}
+            </div>
+
+            {query.length >= 2 &&
+                (shown.length === 0 ? (
+                    <p className="p2-empty">{t.searchEmpty}</p>
+                ) : (
+                    <ul className="p2-hits">
+                        {shown.map((h) => (
+                            <li key={h.key}>
+                                <button
+                                    type="button"
+                                    className="p2-hit"
+                                    style={{ '--ac': h.accent } as React.CSSProperties}
+                                    onClick={() => onLesson(h.subject, h.lesson)}
+                                >
+                                    <span className="p2-hit-glyph" aria-hidden="true">{h.glyph}</span>
+                                    <span className="p2-hit-main">
+                                        <span className="p2-hit-title">{h.title}</span>
+                                        <span className="p2-hit-sub">{h.subjectName} · {h.unitTitle}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                ))}
+        </section>
     );
 }
 
@@ -2023,6 +2200,7 @@ export function App() {
     const [splash, setSplash] = useState(true);
     const { backend } = useAnswers();
     const [sound, setSound] = useState<boolean>(() => readSound());
+    const [theme, setTheme] = useState<'dark' | 'light'>(() => readTheme());
 
     // The File viewer blocks browser storage, so answers and the last language are
     // kept in the viewer's device-local store instead.
@@ -2033,6 +2211,15 @@ export function App() {
         init();
         touchDay();
     }, []);
+
+    useEffect(() => {
+        try {
+            document.documentElement.dataset.theme = theme;
+        } catch (e) {
+            /* older browsers */
+        }
+        saveTheme(theme);
+    }, [theme]);
 
     useEffect(() => {
         try {
@@ -2110,6 +2297,8 @@ export function App() {
                 onMode={(m) => go({ dash: false, mode: m })}
                 onLang={changeLang}
                 onHome={() => go({ dash: false, subject: null, lesson: null, exam: null })}
+                theme={theme}
+                onTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
                 sound={sound}
                 onSound={(v) => {
                     setSound(v);
@@ -2168,6 +2357,7 @@ export function App() {
                         lang={lang}
                         onOpen={(id) => go({ subject: id, lesson: null })}
                         onDash={() => go({ dash: true })}
+                        onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid })}
                     />
                 )}
             </div>
