@@ -10,6 +10,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l1',
                 n: 'Lesson 1',
                 title: 'Intelligent Systems and Their Impact on Climate Change',
+                video: { id: '1N6vt1mBTB1EWUUpvmIp6w9sopFgJowCt', title: 'Intelligent Systems and Their Impact on Climate Change', meta: 'شرح عربي · 3:35' },
                 terms: [
                     { t: 'Internet of Things (IoT)', d: 'Connecting devices to the internet so they exchange data with each other' },
                     { t: 'Artificial Intelligence (AI)', d: 'The ability of a machine to think and make decisions like a human' },
@@ -120,6 +121,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l2',
                 n: 'Lesson 2',
                 title: 'Advanced Cyber Threats',
+                video: { id: '1_uAjbFVdckyQjBZwVXhc2NFJFNLPFYE1', title: 'Advanced Cyber Threats', meta: 'شرح عربي · 3:43' },
                 terms: [
                     { t: 'Advanced cyber threats', d: 'Carefully planned attacks that exploit weaknesses in systems, devices or user behaviour' },
                     { t: 'Ransomware', d: 'Malware that encrypts your files or locks your device and demands money to release them' },
@@ -226,6 +228,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l3',
                 n: 'Lesson 3',
                 title: 'Big Data',
+                video: { id: '1a2AFW0IkBiCGLJfFAw0F2L3dCgO75OB4', title: 'Big Data', meta: 'شرح عربي · 3:37' },
                 terms: [
                     { t: 'Big data', d: 'Very large, complex data that ordinary tools such as Excel cannot process usefully' },
                     { t: 'Volume', d: 'The huge amount of data collected and stored' },
@@ -331,6 +334,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l4',
                 n: 'Lesson 4',
                 title: 'Big Data and Its Relationship to Artificial Intelligence',
+                video: { id: '1NzfC5tQ6medyKVxsbGHaaOScSfXoJjT_', title: 'Big Data and Its Relationship to Artificial Intelligence', meta: 'شرح عربي · من الكتاب · 2:50' },
                 terms: [
                     { t: 'Data collection', d: 'Gathering massive amounts of data from its sources' },
                     { t: 'Data cleaning', d: 'Removing errors, duplicates and wrong values before analysis' },
@@ -442,6 +446,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l1',
                 n: 'Lesson 1',
                 title: 'Principles of Designing Professional and Attractive Website Interfaces',
+                video: { id: '1cmMTMSyMNWS7padElyMBl1B3Kph5sp0l', title: 'Principles of Designing Professional and Attractive Website Interfaces', meta: 'شرح عربي · من الكتاب · 2:47' },
                 terms: [
                     { t: 'User interface (UI)', d: 'What the user sees and touches: layout, colours, buttons, text' },
                     { t: 'User experience (UX)', d: 'How easy and pleasant the whole journey through the site feels' },
@@ -541,6 +546,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l2',
                 n: 'Lesson 2',
                 title: 'Web Page Format (HTML and CSS)',
+                video: { id: '1kYVEZptP_Ufw4YfuuJzPO2RxC5ZGnCrM', title: 'Web Page Format (HTML and CSS)', meta: 'شرح عربي · من الكتاب · 3:36' },
                 terms: [
                     { t: 'HTML', d: 'The language that gives a page its structure and content' },
                     { t: 'Tag', d: 'A marker such as <p> that tells the browser what an element is' },
@@ -642,6 +648,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l3',
                 n: 'Lesson 3',
                 title: 'My Digital Project for My School',
+                video: { id: '1jafpJW2AQ3nZZLk8uEbDO0KVYLzx1Il1', title: 'My Digital Project for My School', meta: 'شرح عربي · من الكتاب · 2:15' },
                 terms: [
                     { t: 'Digital project', d: 'A planned website built to solve a real need for a known audience' },
                     { t: 'Goal', d: 'The one thing the site must achieve' },
@@ -728,6 +735,7 @@ export const ictUnits: Unit[] = [
                 id: 'u2l4',
                 n: 'Lesson 4',
                 title: 'Creating Your Website with the Help of Artificial Intelligence',
+                video: { id: '1wioXvj3GOQsK5VqApVkYC0p-rBQgnQ9w', title: 'Creating Your Website with the Help of Artificial Intelligence', meta: 'شرح عربي · من الكتاب · 2:17' },
                 terms: [
                     { t: 'AI website builder', d: 'A tool that generates a site from a written description' },
                     { t: 'Prompt', d: 'The description you give the AI tool to generate the page' },
