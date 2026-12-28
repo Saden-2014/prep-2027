@@ -1156,6 +1156,7 @@ function LessonView({
                             </div>
                         </section>
                     )}
+                    {!(st.total > 0 && st.done >= st.total) && (
                     <div className="p2-lesson-nav">
                         <button type="button" className="p2-btn-ghost" onClick={() => onMode('explain')}>
                             <Ico back /> {t.backToExplain}
@@ -1166,6 +1167,7 @@ function LessonView({
                             </button>
                         )}
                     </div>
+                    )}
                 </>
             )}
         </div>
