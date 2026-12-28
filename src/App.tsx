@@ -706,6 +706,9 @@ function SubjectView({
     const st = subjectStats(subject, data);
     const primary = lang === 'ar' ? subject.nameAr : subject.name;
     const secondary = lang === 'ar' ? subject.name : subject.nameAr;
+    const [openUnits, setOpenUnits] = useState<number[]>(() => [subject.units[0]?.n].filter((n) => typeof n === 'number'));
+    const toggleUnit = (n: number) =>
+        setOpenUnits((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
     return (
         <div
@@ -717,9 +720,10 @@ function SubjectView({
                 <Ico back /> {t.allSubjects}
             </button>
 
-            <header className="p2-subj-head">
+            <header className="p2-subj-hero">
+                <span className="p2-subj-hero-glow" aria-hidden="true" />
                 <span className={`p2-subj-glyph p2-subj-glyph-lg${subjectGlyph(subject, lang).length > 1 ? ' is-word' : ''}`} aria-hidden="true">{subjectGlyph(subject, lang)}</span>
-                <div>
+                <div className="p2-subj-hero-body">
                     <h1 className="p2-h1">{primary}</h1>
                     <p className="p2-h1-ar" dir={lang === 'ar' ? 'ltr' : 'rtl'}>{secondary}</p>
                     <p className="p2-subj-blurb">{lang === 'en' && subject.blurbEn ? subject.blurbEn : subject.blurb}</p>
@@ -727,6 +731,14 @@ function SubjectView({
                         {subject.units.length} {t.units} · {lessons} {t.lessons}
                         {solve ? ` · ${t.answeredOf(st.done, st.total)}` : ''}
                     </p>
+                    {solve && (
+                        <div className="p2-subj-hero-prog">
+                            <Bar done={st.done} total={st.total} />
+                            <span className="p2-subj-hero-pct">
+                                {st.total ? Math.round((st.points / st.total) * 100) : 0}%
+                            </span>
+                        </div>
+                    )}
                 </div>
             </header>
 
@@ -740,45 +752,65 @@ function SubjectView({
                 </a>
             )}
 
-            {subject.units.map((u) => (
-                <section className="p2-card p2-unit" key={u.n}>
-                    <div className="p2-unit-head">
-                        <span className="p2-unit-num">{u.n}</span>
-                        <div>
-                            <h2 className="p2-h2">
-                                {t.unit} {u.n} · {unitText(u, lang).title}
-                            </h2>
-                            <p className="p2-unit-blurb">{unitText(u, lang).blurb}</p>
-                        </div>
-                    </div>
-                    <ul className="p2-lessons">
-                        {u.lessons.map((l) => {
-                            const ls = lessonStats(l, data);
-                            const title = lang === 'ar' && l.ar ? l.ar.title : lang === 'en' && l.en ? l.en.title : l.title;
-                            return (
-                                <li key={l.id}>
-                                    <button type="button" className="p2-lesson" onClick={() => onOpen(l.id)}>
-                                        <span className="p2-lesson-main">
-                                            <span className="p2-lesson-n">{lessonNo(l.n, lang)}</span>
-                                            <span className="p2-lesson-t">{title}</span>
-                                        </span>
-                                        <span className="p2-lesson-side">
-                                            {solve ? (
-                                                <span className="p2-lesson-prog">
-                                                    <Bar done={ls.done} total={ls.total} />
-                                                    <span>{ls.done}/{ls.total}</span>
+            {subject.units.map((u, ui) => {
+                const open = openUnits.includes(u.n);
+                const uDone = u.lessons.reduce((n, l) => n + lessonStats(l, data).done, 0);
+                const uTotal = u.lessons.reduce((n, l) => n + l.qs.length, 0);
+                return (
+                    <section className={`p2-card p2-unit${open ? ' is-open' : ''}`} key={u.n}>
+                        <button
+                            type="button"
+                            className="p2-unit-head"
+                            aria-expanded={open}
+                            onClick={() => toggleUnit(u.n)}
+                        >
+                            <span className="p2-unit-num">{u.n}</span>
+                            <span className="p2-unit-head-body">
+                                <span className="p2-h2">
+                                    {t.unit} {u.n} · {unitText(u, lang).title}
+                                </span>
+                                <span className="p2-unit-blurb">{unitText(u, lang).blurb}</span>
+                                <span className="p2-unit-meta">
+                                    {u.lessons.length} {t.lessons}
+                                    {solve && uTotal > 0 ? ` · ${uDone}/${uTotal}` : ''}
+                                </span>
+                            </span>
+                            <span className={`p2-chev p2-unit-chev${open ? ' is-open' : ''}`} aria-hidden="true">▾</span>
+                        </button>
+
+                        {open && (
+                            <ul className="p2-lessons">
+                                {u.lessons.map((l) => {
+                                    const ls = lessonStats(l, data);
+                                    const title = lang === 'ar' && l.ar ? l.ar.title : lang === 'en' && l.en ? l.en.title : l.title;
+                                    const state = ls.done === 0 ? 'idle' : ls.done >= ls.total ? 'done' : 'part';
+                                    return (
+                                        <li key={l.id}>
+                                            <button type="button" className={`p2-lesson is-${state}`} onClick={() => onOpen(l.id)}>
+                                                <span className="p2-lesson-dot" aria-hidden="true" />
+                                                <span className="p2-lesson-main">
+                                                    <span className="p2-lesson-n">{lessonNo(l.n, lang)}</span>
+                                                    <span className="p2-lesson-t">{title}</span>
                                                 </span>
-                                            ) : (
-                                                <span className="p2-lesson-go">{t.explain} <Ico /></span>
-                                            )}
-                                        </span>
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </section>
-            ))}
+                                                <span className="p2-lesson-side">
+                                                    {solve ? (
+                                                        <span className="p2-lesson-prog">
+                                                            <Bar done={ls.done} total={ls.total} />
+                                                            <span>{ls.done}/{ls.total}</span>
+                                                        </span>
+                                                    ) : (
+                                                        <span className="p2-lesson-go"><Ico /></span>
+                                                    )}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                    </section>
+                );
+            })}
         </div>
     );
 }

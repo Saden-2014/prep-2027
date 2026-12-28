@@ -2310,3 +2310,61 @@ a {
     }
     .p2-hero-stats span { white-space: nowrap; }
 }
+
+/* ================= subject page ================= */
+.p2-subj-hero {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 20px;
+    border-radius: 22px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    background:
+        radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+}
+.p2-subj-hero-glow { position: absolute; width: 260px; height: 260px; border-radius: 50%; inset: -30% -10% auto auto;
+    background: radial-gradient(circle, color-mix(in srgb, var(--ac2) 35%, transparent), transparent 70%); filter: blur(36px); }
+.p2-subj-hero-body { position: relative; min-width: 0; }
+.p2-subj-hero-prog { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.p2-subj-hero-pct { font-size: 0.8rem; font-weight: 700; color: var(--ac2); }
+
+.p2-unit { padding: 0; overflow: hidden; }
+.p2-unit-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    font: inherit;
+}
+.p2-unit-head-body { display: grid; gap: 2px; min-width: 0; }
+.p2-unit-meta { font-size: 0.76rem; opacity: 0.6; }
+.p2-unit-chev { margin-inline-start: auto; transition: transform 0.2s ease; opacity: 0.7; }
+.p2-unit-chev.is-open { transform: rotate(180deg); }
+.p2-unit.is-open .p2-unit-head { border-bottom: 1px solid rgba(255,255,255,0.08); }
+.p2-lessons { padding: 8px 10px 12px; }
+
+.p2-lesson { position: relative; }
+.p2-lesson-dot {
+    width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto;
+    background: rgba(255,255,255,0.22);
+}
+.p2-lesson.is-part .p2-lesson-dot { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,0.16); }
+.p2-lesson.is-done .p2-lesson-dot { background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,0.16); }
+.p2-lesson.is-done .p2-lesson-t { opacity: 0.85; }
+
+@media (max-width: 430px) {
+    .p2-subj-hero { padding: 16px; gap: 12px; border-radius: 18px; }
+    .p2-unit-head { padding: 14px; }
+    .p2-lessons { padding: 6px 8px 10px; }
+}
