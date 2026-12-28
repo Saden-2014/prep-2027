@@ -3481,3 +3481,36 @@ a {
         padding: 5px 8px;
     }
 }
+
+/* ---------- light theme: body copy that is hard-coded light ---------- */
+
+:root[data-theme='light'] .p2-prose p,
+:root[data-theme='light'] .p2-q-text,
+:root[data-theme='light'] .p2-answer p,
+:root[data-theme='light'] .p2-term dd,
+:root[data-theme='light'] .p2-hint,
+:root[data-theme='light'] .p2-done-note,
+:root[data-theme='light'] .p2-lesson-t,
+:root[data-theme='light'] .p2-xrev-line,
+:root[data-theme='light'] .p2-xrev-exp,
+:root[data-theme='light'] .p2-xcard-meta,
+:root[data-theme='light'] .p2-xq-marks,
+:root[data-theme='light'] .p2-subj-meta,
+:root[data-theme='light'] .p2-subj-blurb,
+:root[data-theme='light'] .p2-xintro-note,
+:root[data-theme='light'] .p2-modal-note,
+:root[data-theme='light'] .p2-xres-note {
+    color: var(--p2-ink2);
+}
+
+:root[data-theme='light'] .p2-xrev-line.is-good {
+    color: #0f7a52;
+}
+
+:root[data-theme='light'] .p2-opt {
+    color: var(--p2-ink);
+}
+
+:root[data-theme='light'] .p2-term dt {
+    color: var(--p2-ink);
+}

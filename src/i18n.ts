@@ -479,7 +479,7 @@ const en: Dict = {
     answerNote: 'Tap an image to enlarge it; to save it to your phone photos, press and hold it.',
     examDuration: 'Time',
     examTotal: 'Total',
-    examMarks: (n) => `${n} marks`,
+    examMarks: (n) => `${n} ${n === 1 ? 'mark' : 'marks'}`,
     examQuestions: (n) => `${n} questions`,
     examSample: 'Papers written in the style of a governorate exam — not official ministry papers.',
     backToExams: 'All exams',
