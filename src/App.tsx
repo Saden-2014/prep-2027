@@ -9,7 +9,7 @@ import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
 import { exams, GOVS, type Exam, type ExamStage } from './exams';
 import { EXAM_KEYS } from './exam-keys';
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
-import { logActivity, recentActivity, streak, touchDay } from './activity';
+import { goalTarget, logActivity, recentActivity, saveGoal, streak, todayAnswers, touchDay } from './activity';
 import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, type Profile } from './grades';
 
@@ -716,6 +716,8 @@ function Home({
                     </button>
                 </div>
             </header>
+
+            <DailyGoal lang={lang} />
 
             <SearchBox lang={lang} onLesson={onLesson} />
 
@@ -2291,6 +2293,43 @@ function Dashboard({
                 </ul>
             )}
         </div>
+    );
+}
+
+/* ---------- daily goal ---------- */
+
+function DailyGoal({ lang }: { lang: Lang }) {
+    const t = T[lang];
+    const [goal, setGoal] = useState<number>(() => goalTarget());
+    const [done, setDone] = useState<number>(() => todayAnswers());
+    useEffect(() => {
+        setDone(todayAnswers());
+    }, []);
+    const pct = goal ? Math.min(100, Math.round((done / goal) * 100)) : 0;
+    return (
+        <section className={`p2-goal${done >= goal ? ' is-hit' : ''}`}>
+            <div className="p2-goal-top">
+                <span className="p2-goal-t">{t.dailyGoal}</span>
+                <span className="p2-goal-n">{done >= goal ? t.dailyGoalHit : t.dailyGoalDone(done, goal)}</span>
+            </div>
+            <Bar done={Math.min(done, goal)} total={goal} />
+            <div className="p2-goal-chips">
+                {[10, 20, 30].map((n) => (
+                    <button
+                        key={n}
+                        type="button"
+                        className={`p2-goal-chip${goal === n ? ' is-on' : ''}`}
+                        onClick={() => {
+                            setGoal(n);
+                            saveGoal(n);
+                        }}
+                        aria-pressed={goal === n}
+                    >
+                        {n}
+                    </button>
+                ))}
+            </div>
+        </section>
     );
 }
 

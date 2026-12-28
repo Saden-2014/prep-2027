@@ -4419,3 +4419,65 @@ a {
 .p2-shell {
     padding-bottom: 104px;
 }
+
+/* ---------- daily goal ---------- */
+
+.p2-goal {
+    display: grid;
+    gap: 9px;
+    padding: 13px 14px;
+    margin: 0 0 14px;
+    border-radius: 16px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.p2-goal.is-hit {
+    border-color: color-mix(in srgb, var(--p2-good) 45%, transparent);
+    background: color-mix(in srgb, var(--p2-good) 10%, transparent);
+}
+
+.p2-goal-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.p2-goal-t {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.p2-goal-n {
+    font-size: 11.5px;
+    color: var(--p2-ink2);
+}
+
+.p2-goal-chips {
+    display: flex;
+    gap: 8px;
+}
+
+.p2-goal-chip {
+    min-width: 44px;
+    min-height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--p2-line2);
+    background: transparent;
+    color: var(--p2-ink2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.p2-goal-chip.is-on {
+    color: #04121a;
+    border-color: transparent;
+    background: linear-gradient(140deg, rgba(47, 214, 196, 0.92), rgba(59, 156, 255, 0.88));
+}
+
+:root[data-theme='light'] .p2-goal {
+    background: #ffffff;
+}

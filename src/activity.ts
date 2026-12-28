@@ -63,6 +63,43 @@ export function logActivity(kind: Activity['kind'], id: string, label: string) {
     write(ACT_KEY, all.slice(0, KEEP_ITEMS));
 }
 
+const COUNT_KEY = 'p2-count:v1';
+const GOAL_KEY = 'p2-goal:v1';
+export const GOAL_DEFAULT = 20;
+
+type DayCount = { day: string; n: number };
+
+function readCount(): DayCount {
+    const raw = read<DayCount[]>(COUNT_KEY, []);
+    const today = localDay();
+    const hit = raw.find((x) => x && x.day === today);
+    return hit && typeof hit.n === 'number' ? hit : { day: today, n: 0 };
+}
+
+/** One more question answered today. */
+export function bumpAnswer() {
+    const all = read<DayCount[]>(COUNT_KEY, []);
+    const today = localDay();
+    const at = all.findIndex((x) => x && x.day === today);
+    if (at >= 0) all[at].n += 1;
+    else all.push({ day: today, n: 1 });
+    write(COUNT_KEY, all.slice(-KEEP_DAYS));
+}
+
+export function todayAnswers(): number {
+    return readCount().n;
+}
+
+export function goalTarget(): number {
+    const v = read<number[]>(GOAL_KEY, []);
+    const n = typeof v === 'number' ? v : Array.isArray(v) && typeof v[0] === 'number' ? v[0] : 0;
+    return n > 0 ? n : GOAL_DEFAULT;
+}
+
+export function saveGoal(n: number) {
+    write(GOAL_KEY, [n]);
+}
+
 export function recentActivity(): Activity[] {
     return read<Activity[]>(ACT_KEY, []);
 }

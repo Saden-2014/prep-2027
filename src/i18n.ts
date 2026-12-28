@@ -212,6 +212,9 @@ type Dict = {
     quickCount: (n: number) => string;
     quickNeed: string;
     quickResult: string;
+    dailyGoal: string;
+    dailyGoalDone: (n: number, total: number) => string;
+    dailyGoalHit: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -430,6 +433,9 @@ const ar: Dict = {
     quickCount: (n) => `${n} سؤال`,
     quickNeed: 'اختار مادة الأول',
     quickResult: 'نتيجة الامتحان السريع',
+    dailyGoal: 'هدف اليوم',
+    dailyGoalDone: (n, total) => `${n} من ${total} سؤال`,
+    dailyGoalHit: 'وصلت هدف النهاردة 🎉',
 };
 
 const en: Dict = {
@@ -646,6 +652,9 @@ const en: Dict = {
     quickCount: (n) => `${n} questions`,
     quickNeed: 'Pick a subject first',
     quickResult: 'Quick quiz result',
+    dailyGoal: "Today's goal",
+    dailyGoalDone: (n, total) => `${n} of ${total} questions`,
+    dailyGoalHit: 'Goal reached today 🎉',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };

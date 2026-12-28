@@ -1,4 +1,6 @@
 export type Answers = Record<string, string>;
+
+import { bumpAnswer as countAnswer } from './activity';
 export type Backend = 'localStorage' | 'sessionStorage' | 'indexedDB' | 'device' | 'memory';
 
 const KEY = 'p2-answers:v2';
@@ -137,10 +139,13 @@ export function getAnswer(key: string): string {
 }
 
 export function setAnswer(key: string, value: string) {
+    const before = state.data[key];
     if (value) state.data[key] = value;
     else delete state.data[key];
     persist();
     emit();
+    // only real lesson answers count towards the daily goal
+    if (value && value !== before && !/^(x|p|q):/.test(key)) countAnswer();
 }
 
 export function clearAnswer(key: string) {
