@@ -24,6 +24,10 @@ type Dict = {
     terms: string;
     questions: string;
     answered: string;
+    scoreLabel: (right: number, total: number) => string;
+    correctChip: string;
+    wrongChip: string;
+    lockedNote: string;
     solveCta: string;
     backToExplain: string;
     showAnswer: string;
@@ -96,6 +100,10 @@ const ar: Dict = {
     terms: 'مصطلح',
     questions: 'سؤال',
     answered: 'تمت الإجابة',
+    scoreLabel: (right, total) => `سكورك ${right} من ${total}`,
+    correctChip: 'إجابة صحيحة',
+    wrongChip: 'إجابة غلط',
+    lockedNote: 'الإجابة اتقفلت ومش هتقدر تغيّرها',
     solveCta: 'حل أسئلة الدرس',
     backToExplain: 'الشرح',
     showAnswer: 'اعرض الإجابة',
@@ -168,6 +176,10 @@ const en: Dict = {
     terms: 'terms',
     questions: 'questions',
     answered: 'answered',
+    scoreLabel: (right, total) => `Score ${right} of ${total}`,
+    correctChip: 'Correct',
+    wrongChip: 'Wrong',
+    lockedNote: 'Locked — you cannot change this answer',
     solveCta: 'Solve this lesson',
     backToExplain: 'Explanation',
     showAnswer: 'Show answer',

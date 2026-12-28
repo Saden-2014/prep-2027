@@ -120,10 +120,16 @@ function unitText(u: Unit, lang: Lang) {
 function lessonStats(lesson: Lesson, data: Record<string, string>) {
     const total = lesson.qs.length;
     let done = 0;
-    lesson.qs.forEach((_, i) => {
-        if (data[key(lesson.id, i)]) done += 1;
+    let right = 0;
+    lesson.qs.forEach((q, i) => {
+        const v = data[key(lesson.id, i)];
+        if (v) done += 1;
+        if (v && (q.k === 'mcq' || q.k === 'tf')) {
+            const correct = q.k === 'mcq' ? q.a : q.a ? 0 : 1;
+            if (Number(v) === correct) right += 1;
+        }
     });
-    return { done, total };
+    return { done, total, right };
 }
 
 function subjectStats(s: Subject, data: Record<string, string>) {
@@ -470,7 +476,8 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                                 type="button"
                                 className={`p2-opt${state}`}
                                 aria-pressed={picked === i}
-                                onClick={() => setAnswer(k, String(i))}
+                                disabled={picked !== null}
+                                onClick={() => picked === null && setAnswer(k, String(i))}
                             >
                                 <span className="p2-opt-letter">{LETTERS[i] || i + 1}</span>
                                 <span className="p2-opt-text">{opt}</span>
@@ -490,13 +497,21 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                                 type="button"
                                 className={`p2-opt${state}`}
                                 aria-pressed={picked === i}
-                                onClick={() => setAnswer(k, String(i))}
+                                disabled={picked !== null}
+                                onClick={() => picked === null && setAnswer(k, String(i))}
                             >
                                 <span className="p2-opt-text">{opt}</span>
                             </button>
                         );
                     })}
                 </div>
+            )}
+
+            {isChoice && picked !== null && (
+                <p className={`p2-q-res ${picked === correct ? 'is-right' : 'is-wrong'}`}>
+                    {picked === correct ? t.correctChip : t.wrongChip}
+                    <span className="p2-q-res-note">{t.lockedNote}</span>
+                </p>
             )}
 
             {!isChoice && (
@@ -627,6 +642,7 @@ function LessonView({
                     <span>{text.terms.length} {t.terms}</span>
                     <span>{text.qs.length} {t.questions}</span>
                     {solve && <span className="p2-lesson-meta-prog">{st.done} / {st.total} {t.answered}</span>}
+                    {solve && <span className="p2-score-chip">{t.scoreLabel(st.right, st.total)}</span>}
                     {solve && (
                         <span className={`p2-save-chip${backend === 'memory' ? ' is-off' : ''}`}>
                             {backend === 'memory' ? t.saveOff : t.autoSaved}
