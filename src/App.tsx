@@ -169,8 +169,7 @@ function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
     const [rows, setRows] = useState<AdminRow[] | null>(null);
     const [err, setErr] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
-    const [admin, setAdmin] = useState(false);
-    const [sheet, setSheet] = useState(false);
+    const [confirmId, setConfirmId] = useState<string | null>(null);
 
     const load = () => {
         adminListUsers()
