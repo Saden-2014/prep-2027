@@ -4631,3 +4631,54 @@ a {
     font-size: 17px;
     font-weight: 600;
 }
+
+/* ---------- my mistakes ---------- */
+
+.p2-mist-sec {
+    margin-bottom: 18px;
+}
+
+.p2-mist-sec .p2-h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.p2-mists {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.p2-mist {
+    border: 1px solid var(--p2-line);
+    border-radius: 15px;
+    padding: 13px 14px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.p2-mist-q {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--p2-ink);
+}
+
+.p2-mist-open {
+    margin-top: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--p2-line2);
+    background: transparent;
+    color: var(--p2-ink2);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:root[data-theme='light'] .p2-mist {
+    background: #ffffff;
+}

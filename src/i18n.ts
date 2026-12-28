@@ -234,6 +234,10 @@ type Dict = {
     gameMathSub: string;
     gameMathAsk: string;
     gameTimeLeft: (s: number) => string;
+    mistakesTitle: string;
+    mistakesSub: string;
+    mistakesEmpty: string;
+    mistakesOpen: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -474,6 +478,10 @@ const ar: Dict = {
     gameMathSub: '١٠ مسائل في دقيقة — اختار الإجابة الصح',
     gameMathAsk: 'كام الناتج؟',
     gameTimeLeft: (s) => `فاضل ${s} ثانية`,
+    mistakesTitle: 'أخطائي',
+    mistakesSub: 'كل الأسئلة اللي جاوبتها غلط، مع الإجابة الصح والسبب، عشان تراجعها في دقيقة.',
+    mistakesEmpty: 'مفيش أخطاء مسجلة. أي سؤال تجاوبه غلط هيظهر هنا لوحده.',
+    mistakesOpen: 'افتح الدرس',
 };
 
 const en: Dict = {
@@ -712,6 +720,10 @@ const en: Dict = {
     gameMathSub: '10 sums in one minute — pick the right answer',
     gameMathAsk: 'What is the result?',
     gameTimeLeft: (s) => `${s}s left`,
+    mistakesTitle: 'My mistakes',
+    mistakesSub: 'Every question you answered wrong, with the right answer and why, so you can fix it in a minute.',
+    mistakesEmpty: 'No mistakes recorded. Anything you get wrong shows up here on its own.',
+    mistakesOpen: 'Open the lesson',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };

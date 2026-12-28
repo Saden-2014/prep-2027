@@ -14,7 +14,7 @@ import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -70,6 +70,7 @@ function parseRoute(): Route {
             books: p.get('v') === 'books',
             quick: p.get('v') === 'quick',
             games: p.get('v') === 'games',
+            mistakes: p.get('v') === 'mistakes',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -77,7 +78,7 @@ function parseRoute(): Route {
             exam: ex && exams.some((x) => x.id === ex) ? ex : null,
         };
     } catch (e) {
-        return { dash: false, books: false, quick: false, games: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, quick: false, games: false, mistakes: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -88,6 +89,7 @@ function writeRoute(r: Route) {
         if (r.books) p.set('v', 'books');
         if (r.quick) p.set('v', 'quick');
         if (r.games) p.set('v', 'games');
+        if (r.mistakes) p.set('v', 'mistakes');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -473,6 +475,7 @@ function TopBar({
     onTheme,
     onRail,
     onGames,
+    onMistakes,
 }: {
     route: Route;
     lang: Lang;
@@ -485,6 +488,7 @@ function TopBar({
     onTheme: () => void;
     onRail: () => void;
     onGames: () => void;
+    onMistakes: () => void;
 }) {
     const t = T[lang];
     const [menu, setMenu] = useState(false);
@@ -543,6 +547,12 @@ function TopBar({
                             <span>{t.allSubjects}</span>
                             <button type="button" className="p2-menu-pill" onClick={() => { setMenu(false); onRail(); }}>
                                 ☰
+                            </button>
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{t.mistakesTitle}</span>
+                            <button type="button" className="p2-menu-pill" onClick={() => { setMenu(false); onMistakes(); }}>
+                                ✗
                             </button>
                         </div>
                         <div className="p2-menu-row">
@@ -2191,6 +2201,107 @@ function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack:
     return <GamesHub lang={lang} onPlay={(id) => setGame(id)} />;
 }
 
+/* ---------- my mistakes ---------- */
+
+type Mistake = { subject: Subject; lesson: Lesson; q: Q; index: number; mine: string };
+
+function collectMistakes(data: Record<string, string>): Mistake[] {
+    const grades = loadGrades();
+    const out: Mistake[] = [];
+    subjects.forEach((s) => {
+        s.units.forEach((u) => {
+            u.lessons.forEach((l) => {
+                l.qs.forEach((q, i) => {
+                    const k = key(l.id, i);
+                    const v = data[k];
+                    if (!v) return;
+                    if (q.k === 'mcq') {
+                        if (Number(v) !== q.a) out.push({ subject: s, lesson: l, q, index: i, mine: v });
+                    } else if (q.k === 'tf') {
+                        if (Number(v) !== (q.a ? 0 : 1)) out.push({ subject: s, lesson: l, q, index: i, mine: v });
+                    } else {
+                        const g = grades[k];
+                        if (typeof g === 'number' && g < 0.6) out.push({ subject: s, lesson: l, q, index: i, mine: v });
+                    }
+                });
+            });
+        });
+    });
+    return out;
+}
+
+function answerText(q: Q, lang: Lang, raw: string): string {
+    const t = T[lang];
+    if (q.k === 'mcq') return `${itemLetters(q.q)[Number(raw)] || ''}. ${q.o[Number(raw)] || raw}`;
+    if (q.k === 'tf') return Number(raw) === 0 ? t.trueLabel : t.falseLabel;
+    return raw;
+}
+
+function correctText(q: Q, lang: Lang): string {
+    const t = T[lang];
+    if (q.k === 'mcq') return `${itemLetters(q.q)[q.a]}. ${q.o[q.a]}`;
+    if (q.k === 'tf') return q.a ? t.trueLabel : t.falseLabel;
+    return q.a;
+}
+
+function MistakesView({ lang, onLesson }: { lang: Lang; onLesson: (subject: string, lesson: string) => void }) {
+    const { data } = useAnswers();
+    const t = T[lang];
+    const list = collectMistakes(data);
+    const bySubject = subjects
+        .map((s) => ({ s, items: list.filter((m) => m.subject.id === s.id) }))
+        .filter((g) => g.items.length > 0);
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <header className="p2-subj-head">
+                <span className="p2-subj-glyph p2-subj-glyph-lg" aria-hidden="true">✗</span>
+                <div>
+                    <h1 className="p2-h1">{t.mistakesTitle}</h1>
+                    <p className="p2-subj-blurb">{t.mistakesSub}</p>
+                    <p className="p2-subj-meta2">{list.length}</p>
+                </div>
+            </header>
+
+            {list.length === 0 ? (
+                <p className="p2-empty">{t.mistakesEmpty}</p>
+            ) : (
+                bySubject.map(({ s, items }) => (
+                    <section key={s.id} className="p2-mist-sec" style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}>
+                        <h2 className="p2-h2">
+                            {lang === 'ar' ? s.nameAr : s.name}
+                            <span className="p2-count">{items.length}</span>
+                        </h2>
+                        <ul className="p2-mists">
+                            {items.map((m) => (
+                                <li key={`${m.lesson.id}-${m.index}`} className="p2-mist">
+                                    <p className="p2-mist-q">{m.q.q}</p>
+                                    <p className="p2-xrev-line">
+                                        <span>{t.examYourAnswer}</span>
+                                        {answerText(m.q, lang, m.mine)}
+                                    </p>
+                                    <p className="p2-xrev-line is-good">
+                                        <span>{t.examCorrectAnswer}</span>
+                                        {correctText(m.q, lang)}
+                                    </p>
+                                    {m.q.e && <p className="p2-xrev-exp">{m.q.e}</p>}
+                                    <button
+                                        type="button"
+                                        className="p2-mist-open"
+                                        onClick={() => onLesson(m.subject.id, m.lesson.id)}
+                                    >
+                                        {t.mistakesOpen} · {m.lesson.n}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))
+            )}
+        </div>
+    );
+}
+
 /* ---------- grade picker and onboarding ---------- */
 
 function GradeSheet({
@@ -2633,6 +2744,7 @@ function Dashboard({
     onExam,
     onBack,
     onGames,
+    onMistakes,
 }: {
     lang: Lang;
     onSubject: (id: string) => void;
@@ -2640,6 +2752,7 @@ function Dashboard({
     onExam: (id: string) => void;
     onBack: () => void;
     onGames: () => void;
+    onMistakes: () => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -2826,6 +2939,19 @@ function Dashboard({
                         {!b.on && <span className="p2-badge-lock">{t.dashLocked}</span>}
                     </li>
                 ))}
+            </ul>
+
+            <h2 className="p2-h2">{t.mistakesTitle}</h2>
+            <ul className="p2-acts">
+                <li>
+                    <button type="button" className="p2-act" onClick={() => onMistakes()}>
+                        <span className="p2-act-ico is-weak" aria-hidden="true">✗</span>
+                        <span className="p2-act-main">
+                            <span className="p2-act-label">{t.mistakesTitle}</span>
+                            <span className="p2-act-kind">{t.mistakesSub}</span>
+                        </span>
+                    </button>
+                </li>
             </ul>
 
             <h2 className="p2-h2">{t.gamesTitle}</h2>
@@ -3738,6 +3864,7 @@ export function App() {
                 onTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
                 onRail={() => setRail(true)}
                 onGames={() => go({ games: true })}
+                onMistakes={() => go({ mistakes: true })}
                 sound={sound}
                 onSound={(v) => {
                     setSound(v);
@@ -3762,7 +3889,12 @@ export function App() {
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
             >
-                {route.games ? (
+                {route.mistakes ? (
+                    <MistakesView
+                        lang={lang}
+                        onLesson={(sid, lid) => go({ mistakes: false, subject: sid, lesson: lid, mode: 'explain' })}
+                    />
+                ) : route.games ? (
                     <GamesView lang={lang} level={stageRank(profile.grade)} onBack={() => go({ games: false })} />
                 ) : route.quick ? (
                     <QuickQuiz lang={lang} onClose={() => go({ quick: false })} />
@@ -3779,6 +3911,7 @@ export function App() {
                         onExam={(id) => go({ dash: false, mode: 'exam', exam: id })}
                         onBack={() => go({ dash: false, subject: null, lesson: null })}
                         onGames={() => go({ games: true })}
+                        onMistakes={() => go({ mistakes: true })}
                     />
                 ) : route.mode === 'exam' && route.exam ? (
                     <ExamView
