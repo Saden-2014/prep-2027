@@ -13,6 +13,7 @@ function convert(list: any[]): Lesson[] {
         terms: (l.terms || []).map((t: any) => ({ t: t.en, d: t.ar })),
         secs: l.secs,
         qs: l.qs,
+        video: l.video,
     }));
 }
 

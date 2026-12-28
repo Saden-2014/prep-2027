@@ -10,7 +10,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l1',
                 n: 'Lesson 1',
                 title: 'Intelligent Systems and Their Impact on Climate Change',
-                video: { id: '1N6vt1mBTB1EWUUpvmIp6w9sopFgJowCt', title: 'Intelligent Systems and Their Impact on Climate Change', meta: 'شرح عربي · 3:35' },
+                video: { id: '1r2P1EouEEcQNVTx7I1Ma24vbaoTAASqE', title: 'Intelligent Systems and Their Impact on Climate Change', meta: 'شرح عربي · 4:10' },
                 terms: [
                     { t: 'Internet of Things (IoT)', d: 'Connecting devices to the internet so they exchange data with each other' },
                     { t: 'Artificial Intelligence (AI)', d: 'The ability of a machine to think and make decisions like a human' },
@@ -121,7 +121,7 @@ export const ictUnits: Unit[] = [
                 id: 'u1l2',
                 n: 'Lesson 2',
                 title: 'Advanced Cyber Threats',
-                video: { id: '1_uAjbFVdckyQjBZwVXhc2NFJFNLPFYE1', title: 'Advanced Cyber Threats', meta: 'شرح عربي · 3:43' },
+                video: { id: '1vpPUqs5iYwXp-R8MkAnyFBQW3woQ4lGv', title: 'Advanced Cyber Threats', meta: 'شرح عربي · 3:43' },
                 terms: [
                     { t: 'Advanced cyber threats', d: 'Carefully planned attacks that exploit weaknesses in systems, devices or user behaviour' },
                     { t: 'Ransomware', d: 'Malware that encrypts your files or locks your device and demands money to release them' },
