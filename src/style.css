@@ -4410,3 +4410,12 @@ a {
     line-height: 1.5;
     color: var(--p2-ink2);
 }
+
+/* book card: glyph at the top, and room for the floating subjects button */
+.p2-book {
+    align-items: flex-start;
+}
+
+.p2-shell {
+    padding-bottom: 104px;
+}
