@@ -4481,3 +4481,20 @@ a {
 :root[data-theme='light'] .p2-goal {
     background: #ffffff;
 }
+
+/* ---------- weak topics ---------- */
+
+.p2-weak-note {
+    margin: -4px 0 10px;
+    font-size: 11.5px;
+    color: var(--p2-ink3);
+}
+
+.p2-act-ico.is-weak {
+    width: 40px;
+    flex-basis: 40px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--p2-bad);
+    background: color-mix(in srgb, var(--p2-bad) 14%, transparent);
+}

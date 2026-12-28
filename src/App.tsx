@@ -1158,6 +1158,7 @@ function LessonView({
     const flat = subject.units.flatMap((u) => u.lessons);
     const at = flat.findIndex((l) => l.id === lesson.id);
     const next = at >= 0 && at < flat.length - 1 ? flat[at + 1] : null;
+    const prev = at > 0 ? flat[at - 1] : null;
     const unitTitle = unitText(unit, lang).title;
     const markId = `${subject.id}:${lesson.id}`;
     const [marked, setMarked] = useState(() => isMarked(markId));
@@ -1246,6 +1247,19 @@ function LessonView({
                         <button type="button" className="p2-btn" onClick={() => onMode('solve')}>
                             {t.solveCta} <Ico />
                         </button>
+                    </div>
+
+                    <div className="p2-lesson-nav">
+                        {prev && (
+                            <button type="button" className="p2-btn-ghost" onClick={() => onGo(prev.id)}>
+                                <Ico back /> {prev.n}
+                            </button>
+                        )}
+                        {next && (
+                            <button type="button" className="p2-btn-ghost" onClick={() => onGo(next.id)}>
+                                {next.n} <Ico />
+                            </button>
+                        )}
                     </div>
                 </>
             )}
@@ -2135,6 +2149,21 @@ function Dashboard({
         { label: t.badgeSubject, on: fullSubject, ico: '★' },
     ];
 
+    const weak: { s: Subject; l: Lesson; pct: number; done: number }[] = [];
+    subjects.forEach((s) => {
+        s.units.forEach((u) => {
+            u.lessons.forEach((l) => {
+                const st = lessonStats(l, data);
+                if (st.done >= 3) {
+                    const p = Math.round((st.right / st.done) * 100);
+                    if (p < 60) weak.push({ s, l, pct: p, done: st.done });
+                }
+            });
+        });
+    });
+    weak.sort((a, b) => a.pct - b.pct);
+    const weakTop = weak.slice(0, 4);
+
     const marks = loadMarks();
     const feed = [
         ...recentActivity(),
@@ -2226,6 +2255,28 @@ function Dashboard({
                     );
                 })}
             </ul>
+
+            <h2 className="p2-h2">{t.weakTitle}</h2>
+            {weakTop.length === 0 ? (
+                <p className="p2-empty">{t.weakEmpty}</p>
+            ) : (
+                <>
+                    <p className="p2-weak-note">{t.weakNote}</p>
+                    <ul className="p2-acts">
+                        {weakTop.map(({ s, l, pct: wp }) => (
+                            <li key={`w-${s.id}-${l.id}`}>
+                                <button type="button" className="p2-act" onClick={() => onLesson(s.id, l.id)}>
+                                    <span className="p2-act-ico is-weak" aria-hidden="true">{wp}%</span>
+                                    <span className="p2-act-main">
+                                        <span className="p2-act-label">{lessonText(l, s, lang).t.title}</span>
+                                        <span className="p2-act-kind">{lang === 'ar' ? s.nameAr : s.name}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
 
             <h2 className="p2-h2">{t.dashBadges}</h2>
             <ul className="p2-badges">

@@ -215,6 +215,9 @@ type Dict = {
     dailyGoal: string;
     dailyGoalDone: (n: number, total: number) => string;
     dailyGoalHit: string;
+    weakTitle: string;
+    weakEmpty: string;
+    weakNote: string;
     originalChip: (l: string) => string;
     unit: string;
 };
@@ -436,6 +439,9 @@ const ar: Dict = {
     dailyGoal: 'هدف اليوم',
     dailyGoalDone: (n, total) => `${n} من ${total} سؤال`,
     dailyGoalHit: 'وصلت هدف النهاردة 🎉',
+    weakTitle: 'مواضيع محتاجة مراجعة',
+    weakEmpty: 'لسه مفيش بيانات كفاية. جاوب ٣ أسئلة على الأقل في أي درس وهنقترح عليك.',
+    weakNote: 'الدروس اللي نسبة إجاباتك الصح فيها أقل من ٦٠٪.',
 };
 
 const en: Dict = {
@@ -655,6 +661,9 @@ const en: Dict = {
     dailyGoal: "Today's goal",
     dailyGoalDone: (n, total) => `${n} of ${total} questions`,
     dailyGoalHit: 'Goal reached today 🎉',
+    weakTitle: 'Topics to review',
+    weakEmpty: 'Not enough data yet. Answer at least 3 questions in a lesson and we will suggest some.',
+    weakNote: 'Lessons where your correct-answer rate is under 60%.',
 };
 
 export const T: Record<Lang, Dict> = { ar, en };
