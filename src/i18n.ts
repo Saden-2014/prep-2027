@@ -2,6 +2,8 @@ export type Lang = 'ar' | 'en';
 
 type Dict = {
     brandSub: string;
+    brandName: string;
+    docTitle: string;
     explain: string;
     solve: string;
     homeKicker: string;
@@ -71,7 +73,9 @@ type Dict = {
 };
 
 const ar: Dict = {
-    brandSub: 'الصف الثاني الإعدادي · الترم الأول',
+    brandName: 'دحدوحي',
+    docTitle: 'دحدوحي — منصة تانية إعدادي',
+    brandSub: 'منصة مذاكرة · تانية إعدادي · الترم الأول',
     explain: 'شرح',
     solve: 'حل',
     homeKicker: 'كتب الوزارة · 2026 / 2027',
@@ -141,7 +145,9 @@ const ar: Dict = {
 };
 
 const en: Dict = {
-    brandSub: 'Second Preparatory · Term 1',
+    brandName: 'DAHDOHY',
+    docTitle: 'DAHDOHY — Prep 2 study platform',
+    brandSub: 'Prep 2 study platform · Term 1',
     explain: 'Explain',
     solve: 'Solve',
     homeKicker: 'Ministry books · 2026 / 2027',

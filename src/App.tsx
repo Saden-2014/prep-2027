@@ -172,9 +172,9 @@ function TopBar({
         <div className="p2-top">
             <div className="p2-top-in">
                 <button type="button" className="p2-brand" onClick={onHome} aria-label={t.allSubjects}>
-                    <span className="p2-mark" aria-hidden="true">{lang === 'ar' ? 'ت' : 'P'}</span>
+                    <span className="p2-mark" aria-hidden="true">{lang === 'ar' ? 'د' : 'D'}</span>
                     <span className="p2-brand-txt">
-                        <strong>Prep 2027</strong>
+                        <strong>{t.brandName}</strong>
                         <small>{t.brandSub}</small>
                     </span>
                 </button>
@@ -238,8 +238,8 @@ function Splash({ lang, onDone }: { lang: Lang; onDone: () => void }) {
     return (
         <div className={`p2-splash${leaving ? ' is-leaving' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={() => onDone()}>
             <div className="p2-splash-glow" aria-hidden="true" />
-            <div className="p2-splash-mark" aria-hidden="true">{lang === 'ar' ? 'ت' : 'P'}</div>
-            <h1 className="p2-splash-name">Prep 2027</h1>
+            <div className="p2-splash-mark" aria-hidden="true">{lang === 'ar' ? 'د' : 'D'}</div>
+            <h1 className="p2-splash-name">{t.brandName}</h1>
             <p className="p2-splash-sub">{t.brandSub}</p>
             <p className="p2-splash-line">{t.splashLine}</p>
             <div className="p2-splash-bar" aria-hidden="true"><span /></div>
@@ -264,7 +264,7 @@ function Home({ route, lang, onOpen }: { route: Route; lang: Lang; onOpen: (id: 
             <header className="p2-cover">
                 <div className="p2-cover-glow" aria-hidden="true" />
                 <p className="p2-cover-kicker">{t.homeKicker}</p>
-                <h1 className="p2-cover-name">Prep 2027</h1>
+                <h1 className="p2-cover-name">{t.brandName}</h1>
                 <p className="p2-cover-sub">{t.brandSub}</p>
                 <p className="p2-cover-line">{solve ? t.homeSolveSub : t.homeExplainSub}</p>
                 <div className="p2-cover-stats">
@@ -935,12 +935,15 @@ export function App() {
 
     useEffect(() => {
         init();
+    }, []);
+
+    useEffect(() => {
         try {
-            document.title = 'Prep 2027 — تانية إعدادي';
+            document.title = T[lang].docTitle;
         } catch (e) {
             /* title is unavailable in some viewers */
         }
-    }, []);
+    }, [lang]);
 
     useEffect(() => {
         const onPop = () => setRoute(parseRoute());
