@@ -3,6 +3,7 @@ import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './g
 import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
+import { applyGrade } from './active-grade';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
 import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
 import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
@@ -761,7 +762,11 @@ function Home({
                     <div>
                         <p className="p2-hero-kicker">{me ? t.welcomeBack : t.homeKicker}</p>
                         <h1 className="p2-hero-name">{me ? me : t.brandName}</h1>
-                        <p className="p2-hero-sub">{t.brandSub}</p>
+                        <p className="p2-hero-sub">
+                            {lang === 'ar'
+                                ? `منصة مذاكرة · ${profileLabel(profile, lang)} · الترم الأول`
+                                : `Study platform · ${profileLabel(profile, lang)} · Term 1`}
+                        </p>
                     </div>
                     <div className="p2-ring" aria-hidden="true">
                         <svg viewBox="0 0 44 44">
@@ -1251,6 +1256,8 @@ function LessonView({
     const next = at >= 0 && at < flat.length - 1 ? flat[at + 1] : null;
     const prev = at > 0 ? flat[at - 1] : null;
     const unitTitle = unitText(unit, lang).title;
+    /* Primary 4 lessons put the questions first and the explanation after them. */
+    const isP4 = subject.id.startsWith('p4-');
     const markId = `${subject.id}:${lesson.id}`;
     const [marked, setMarked] = useState(() => isMarked(markId));
     const [note, setNoteText] = useState(() => getNote(markId));
@@ -1314,7 +1321,23 @@ function LessonView({
 
             {!solve && (
                 <>
+                    {isP4 && (
+                        <section className="p2-card p2-card-qs">
+                            <h2 className="p2-h2">{lang === 'ar' ? 'الأسئلة' : 'Questions'}</h2>
+                            <p className="p2-notes-hint">
+                                {lang === 'ar'
+                                    ? 'ابدأ بالأسئلة: جاوب ثم اضغط على السؤال لترى الإجابة الصحيحة. الشرح بعدها.'
+                                    : 'Start with the questions: answer, then tap a question to see the answer. The explanation follows.'}
+                            </p>
+                            <QuestionList lesson={lesson} qs={text.qs} lang={lang} />
+                        </section>
+                    )}
+
                     {lesson.video && <VideoCard v={lesson.video} lang={lang} />}
+
+                    {isP4 && (
+                        <h2 className="p2-h2 p2-explain-h">{lang === 'ar' ? 'الشرح' : 'Explanation'}</h2>
+                    )}
 
                     {text.terms.length > 0 && (
                         <section className="p2-card">
@@ -4122,6 +4145,8 @@ export function App() {
     const [sound, setSound] = useState<boolean>(() => readSound());
     const [theme, setTheme] = useState<'dark' | 'light'>(() => readTheme());
     const profile = parseProfile(data[PROFILE_KEY]);
+    /* Grade-scoped content: swap the subject and exam lists before any screen reads them. */
+    applyGrade(profile.grade);
     /* Age-adaptive visual mode: the stage of the chosen grade drives type size,
        tap size and density through a single attribute on the document root. */
     const stageId = gradeById(profile.grade).stage;

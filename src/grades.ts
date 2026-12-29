@@ -62,7 +62,7 @@ export const TRACKS: Track[] = [
 ];
 
 /** Grades whose books are in the site. Everything else shows the "preparing" screen. */
-export const CONTENT_GRADES = ['prep2'];
+export const CONTENT_GRADES = ['prep2', 'p4'];
 
 export const DEFAULT_PROFILE: Profile = {
     country: 'eg',

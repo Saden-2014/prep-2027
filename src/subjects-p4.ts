@@ -1,0 +1,52 @@
+import type { Subject, Unit } from './types';
+import { arabicUnitsP4 } from './content-p4-arabic';
+import { socialUnitsP4 } from './content-p4-social';
+import { buildExamsP4 } from './exams-p4';
+
+/**
+ * الصف الرابع الابتدائي — الفصل الدراسي الأول.
+ * كل مادة لها كتابها الرسمي من سيرفر الوزارة (2026/2027).
+ */
+const BOOK = 'https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary4/Term1/StudentBook';
+
+function tag(id: string, units: Unit[]): Unit[] {
+    return units.map((u) => ({ ...u, lessons: u.lessons.map((l) => ({ ...l, id: `${id}-${l.id}` })) }));
+}
+
+export const subjectsP4: Subject[] = [
+    {
+        id: 'p4-ar',
+        name: 'Arabic',
+        nameAr: 'اللغة العربية',
+        glyphEn: 'A',
+        glyphAr: 'ع',
+        accent: '#2fd6c4',
+        accent2: '#3b9cff',
+        lang: 'ar',
+        blurb: 'أحلامنا وأخلاقنا وبيئتنا: قراءة ونصوص وقواعد وإملاء وتعبير',
+        book: 'اللغة العربية — الصف الرابع الابتدائي، الفصل الدراسي الأول',
+        bookUrl: BOOK + '/Arabic_language_prim4_t1.pdf',
+        units: tag('p4-ar', arabicUnitsP4),
+    },
+    {
+        id: 'p4-ss',
+        name: 'Social studies',
+        nameAr: 'الدراسات الاجتماعية',
+        glyphEn: 'S',
+        glyphAr: 'د',
+        accent: '#f7b955',
+        accent2: '#ff8a5c',
+        lang: 'ar',
+        blurb: 'الاتجاهات والخرائط، ومدينتنا وحياتنا، ومصر وطننا',
+        book: 'الدراسات الاجتماعية — الصف الرابع الابتدائي، الفصل الدراسي الأول',
+        bookUrl: BOOK + '/Social_studies_prim4_t1.pdf',
+        units: tag('p4-ss', socialUnitsP4),
+    },
+];
+
+export function examsForP4() {
+    return buildExamsP4([
+        { id: 'p4-ar', units: arabicUnitsP4 },
+        { id: 'p4-ss', units: socialUnitsP4 },
+    ]);
+}

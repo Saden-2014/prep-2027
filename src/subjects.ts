@@ -66,7 +66,7 @@ function tag(id: string, units: Unit[]): Unit[] {
 
 const BOOK = 'https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory2/Term1/StudentBook';
 
-export const subjects: Subject[] = [
+const prep2Subjects: Subject[] = [
     {
         id: 'sci',
         name: 'Science',
@@ -158,4 +158,17 @@ export const subjects: Subject[] = [
 /** the subject's initial in the current site language */
 export function subjectGlyph(s: Subject, lang: 'ar' | 'en'): string {
     return lang === 'ar' ? s.glyphAr : s.glyphEn;
+}
+
+/** The live list every screen reads. It is swapped by applyGrade() when the
+ *  student changes grade, so Prep 2 and Primary 4 never share lesson ids. */
+export const subjects: Subject[] = prep2Subjects.slice();
+
+export function setActiveSubjects(list: Subject[]) {
+    subjects.length = 0;
+    subjects.push(...list);
+}
+
+export function resetSubjects() {
+    setActiveSubjects(prep2Subjects);
 }

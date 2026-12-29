@@ -15109,3 +15109,14 @@ const RAW: Omit<Exam, 'answers' | 'paper'>[] = [
 ];
 
 export const exams: Exam[] = RAW.map((e) => ({ ...e, answers: ANSWERS[e.id] || [], paper: PAPERS_IMG[e.id] || [] }));
+
+const prep2Exams = exams.slice();
+
+export function setActiveExams(list: Exam[]) {
+    exams.length = 0;
+    exams.push(...(list.length ? list : prep2Exams));
+}
+
+export function resetExams() {
+    setActiveExams(prep2Exams);
+}
