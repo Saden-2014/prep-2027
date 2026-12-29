@@ -1872,13 +1872,15 @@ a {
 .p2-splash {
     position: fixed;
     inset: 0;
-    z-index: 80;
+    z-index: 400; /* above the bottom bar (160) and the top bar */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    background: radial-gradient(120% 90% at 50% 0%, #123041, #070d14 62%);
+    /* the launch matches the student's theme, so a light-default student sees
+       light OS splash -> light launch -> light app, with no dark flash between */
+    background: radial-gradient(120% 90% at 50% 0%, #eaf3ff, #f5f6f8 62%);
     transition: opacity 0.45s var(--p2-ease), transform 0.45s var(--p2-ease);
     cursor: pointer;
 }
@@ -7594,4 +7596,19 @@ body,
 @media (prefers-reduced-motion: reduce) {
     .p2-launch-dot, .p2-launch-bar, .p2-launch-word { animation: none !important; opacity: 1 !important; transform: none !important; }
     .p2-launch-bar { transform: translate(-44px, -44px) !important; }
+}
+
+/* launch, in the student's theme */
+:root[data-theme='light'] .p2-splash {
+    background: radial-gradient(120% 90% at 50% 0%, #eaf3ff, #f5f6f8 62%);
+    color: #191b1f;
+}
+:root[data-theme='light'] .p2-splash-glow { background: radial-gradient(closest-side, rgba(22, 133, 248, 0.18), transparent); }
+:root[data-theme='light'] .p2-splash-name { color: #191b1f; }
+:root[data-theme='light'] .p2-splash-sub,
+:root[data-theme='light'] .p2-splash-line { color: #666b73; }
+:root[data-theme='light'] .p2-launch-bar { background: linear-gradient(180deg, #1685f8, #0f6fd1); }
+:root[data-theme='dark'] .p2-splash {
+    background: radial-gradient(120% 90% at 50% 0%, #123041, #070d14 62%);
+    color: #f4f6f8;
 }

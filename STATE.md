@@ -332,3 +332,7 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - Flashcards: the cross-fade is now a real flip — perspective(1400px) rotateY(180deg) over 460ms, back face pre-rotated and backface hidden so the answer stays readable; reduced motion flips instantly.
 - Removed the three permanent loops that the brief forbids: the hero avatar's 6.5s float, the hero glow's 11s ambient breathe and the intro blobs' 7s float. Measured after the change: zero animations with infinite iterations, during the splash and on the home screen. The avatar still reacts on answers and stickers (event-driven).
 - Already in place before this slice, not re-done: page transition (.p2-view, 260ms fade+8px), scroll-in stagger (IntersectionObserver, 45ms per item, 420ms each), question entrance, chip pop, ring entrance, button :active scale, sticker reactions.
+
+## Launch: theme-matched and full screen
+- The splash was hard-coded dark navy while light is the default, so a phone showed light OS splash → dark launch → light app. It now follows the student's theme: light background (#EAF3FF→#F5F6F8), dark ink and a blue bar in light mode, the old navy in dark mode. One continuous tone from OS splash to app.
+- z-index raised from 80 to 400: the bottom bar (160) was painting over the launch. Measured with elementFromPoint at the bottom edge: the splash is what is hit, not the nav.
