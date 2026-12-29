@@ -29,6 +29,13 @@ export function rememberUsername(name: string | null) {
     } catch (e) {
         /* storage may be blocked */
     }
+    /* the shell listens for this so the hero character and accents follow
+       whoever is signed in, without a reload */
+    try {
+        window.dispatchEvent(new CustomEvent('p2-user', { detail: name }));
+    } catch (e) {
+        /* older browsers */
+    }
 }
 
 export function rememberedUsername(): string | null {

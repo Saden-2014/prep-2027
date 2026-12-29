@@ -5757,3 +5757,245 @@ a.p2-auth-btn {
 /* a finger-sized dictation button, always above the field */
 .p2-mic { width: 36px; height: 36px; inset-inline-end: 6px; bottom: 6px; z-index: 3; touch-action: manipulation; }
 .p2-input-answer { padding-inline-end: 48px; }
+
+/* =======================================================================
+   Premium redesign · layer 1 — student character, derived accent, motion
+   Palette: navy base, electric blue / cyan / violet, gold kept for
+   achievements. Every character brings its own accent pair; anyone without
+   one gets the base palette. A theme the student picks by hand still wins.
+   ======================================================================= */
+
+:root {
+    --p2-gold: #f5c451;
+    --p2-gold-soft: rgba(245, 196, 81, 0.16);
+    /* base palette (navy · electric blue · violet) */
+    --av-a: #4f8dff;
+    --av-b: #8b5cf6;
+    --av-glow: rgba(79, 141, 255, 0.4);
+}
+
+:root[data-p2-av='av-1'] { --av-a: #4f8dff; --av-b: #22d3ee; --av-glow: rgba(79, 141, 255, 0.42); }
+:root[data-p2-av='av-2'] { --av-a: #8b5cf6; --av-b: #c084fc; --av-glow: rgba(139, 92, 246, 0.42); }
+:root[data-p2-av='av-3'] { --av-a: #22d3ee; --av-b: #4f8dff; --av-glow: rgba(34, 211, 238, 0.42); }
+:root[data-p2-av='av-4'] { --av-a: #a855f7; --av-b: #f0abfc; --av-glow: rgba(168, 85, 247, 0.42); }
+
+/* light theme needs deeper accents so text and icons keep their contrast */
+:root[data-theme='light'] { --av-a: #2563eb; --av-b: #7c3aed; --av-glow: rgba(37, 99, 235, 0.22); }
+:root[data-theme='light'][data-p2-av='av-1'] { --av-a: #1d4ed8; --av-b: #0e7490; --av-glow: rgba(29, 78, 216, 0.22); }
+:root[data-theme='light'][data-p2-av='av-2'] { --av-a: #6d28d9; --av-b: #7e22ce; --av-glow: rgba(109, 40, 217, 0.22); }
+:root[data-theme='light'][data-p2-av='av-3'] { --av-a: #0e7490; --av-b: #1d4ed8; --av-glow: rgba(14, 116, 144, 0.22); }
+:root[data-theme='light'][data-p2-av='av-4'] { --av-a: #7e22ce; --av-b: #a21caf; --av-glow: rgba(126, 34, 206, 0.22); }
+
+/* The character's colours become the app accent until the student picks a
+   theme by hand. Specificity beats the per-theme palette blocks. */
+:root[data-p2-av]:not([data-p2-theme-picked='1']) {
+    --p2-ac: var(--av-a);
+    --p2-ac2: var(--av-b);
+}
+
+/* ambient background follows the same pair */
+.p2-shell {
+    background:
+        radial-gradient(760px 460px at 88% -10%, color-mix(in srgb, var(--av-a) 15%, transparent), transparent 68%),
+        radial-gradient(620px 420px at 4% 4%, color-mix(in srgb, var(--av-b) 11%, transparent), transparent 70%),
+        var(--p2-bg);
+}
+
+/* ---------- hero ---------- */
+.p2-hero {
+    background:
+        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--av-a) 20%, transparent), transparent 55%),
+        radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--av-b) 14%, transparent), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+    border-color: color-mix(in srgb, var(--av-a) 22%, rgba(255, 255, 255, 0.09));
+}
+.p2-hero-glow {
+    background: radial-gradient(circle, color-mix(in srgb, var(--av-a) 40%, transparent), transparent 70%);
+}
+.p2-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+}
+.p2-hero-copy { flex: 1 1 auto; min-width: 0; }
+.p2-hero-kicker { color: var(--av-b); }
+.p2-hero-name { overflow-wrap: anywhere; }
+.p2-hero-stats strong { color: var(--av-b); }
+.p2-ring-fg { stroke: var(--av-a); }
+.p2-ring span { color: var(--av-b); }
+
+.p2-hero-art {
+    position: relative;
+    flex: 0 0 auto;
+    width: 86px;
+    height: 86px;
+    display: grid;
+    place-items: center;
+}
+.p2-hero-art::before {
+    content: '';
+    position: absolute;
+    inset: -12%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--av-glow), transparent 68%);
+    filter: blur(9px);
+}
+.p2-hero-avatar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center top;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+    animation: p2-float 6.5s ease-in-out infinite;
+}
+.p2-hero-mark {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 22px;
+    display: grid;
+    place-items: center;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(140deg, var(--av-a), var(--av-b));
+    box-shadow: 0 12px 28px var(--av-glow);
+}
+
+/* ---------- character picker in the menu ---------- */
+.p2-menu-avatars { align-items: center; }
+.p2-av-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.p2-av-pick {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    background: rgba(255, 255, 255, 0.05);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.p2-av-pick img { width: 40px; height: 40px; object-fit: contain; object-position: center top; display: block; }
+.p2-av-pick:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); }
+.p2-av-pick.is-on {
+    border-color: var(--av-a);
+    background: color-mix(in srgb, var(--av-a) 18%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--av-a) 20%, transparent);
+}
+.p2-av-pick:focus-visible { outline: 2px solid var(--av-a); outline-offset: 3px; }
+
+/* ---------- motion ---------- */
+@keyframes p2-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+@keyframes p2-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes p2-sheen {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(220%); }
+}
+
+.p2-hero,
+.p2-card,
+.p2-subj,
+.p2-continue,
+.p2-tile,
+.p2-xcard,
+.p2-dash-sub,
+.p2-hit,
+.p2-term {
+    animation: p2-rise 0.45s var(--p2-ease) backwards;
+}
+.p2-grid > *:nth-child(2), .p2-view > *:nth-child(2) { animation-delay: 0.04s; }
+.p2-grid > *:nth-child(3), .p2-view > *:nth-child(3) { animation-delay: 0.08s; }
+.p2-grid > *:nth-child(4), .p2-view > *:nth-child(4) { animation-delay: 0.12s; }
+.p2-grid > *:nth-child(5), .p2-view > *:nth-child(5) { animation-delay: 0.16s; }
+.p2-grid > *:nth-child(n+6), .p2-view > *:nth-child(n+6) { animation-delay: 0.2s; }
+
+/* every tappable card lifts a little, and keyboard focus is always visible */
+.p2-card, .p2-tile, .p2-xcard, .p2-dash-sub, .p2-hit {
+    transition: transform 0.18s var(--p2-ease), box-shadow 0.18s var(--p2-ease), border-color 0.18s var(--p2-ease);
+}
+button:focus-visible,
+a:focus-visible,
+[role='tab']:focus-visible {
+    outline: 2px solid var(--av-a);
+    outline-offset: 2px;
+    border-radius: 12px;
+}
+
+@media (max-width: 430px) {
+    .p2-hero-art { width: 64px; height: 64px; }
+    .p2-hero-mark { width: 52px; height: 52px; border-radius: 18px; font-size: 1.3rem; }
+    .p2-hero-top { gap: 10px; }
+    .p2-ring span { font-size: 0.72rem; }
+    .p2-av-pick { width: 42px; height: 42px; }
+    .p2-av-pick img { width: 36px; height: 36px; }
+}
+
+@media (min-width: 900px) {
+    .p2-hero-art { width: 104px; height: 104px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .p2-hero,
+    .p2-card,
+    .p2-subj,
+    .p2-continue,
+    .p2-tile,
+    .p2-xcard,
+    .p2-dash-sub,
+    .p2-hit,
+    .p2-term,
+    .p2-hero-avatar,
+    .p2-splash-glow,
+    .p2-cheer,
+    .p2-sticker-pop {
+        animation: none !important;
+    }
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* ---------- layer 1 fixes: menu scroll + tidy hero actions ---------- */
+.p2-menu {
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+@media (max-width: 480px) {
+    .p2-hero-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .p2-hero-dash {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+    .p2-grade-chip {
+        justify-content: center;
+        min-width: 0;
+        padding: 10px 8px;
+        font-size: 12px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+    .p2-grade-chip > span[aria-hidden] { flex: 0 0 auto; }
+}

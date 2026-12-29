@@ -21,6 +21,17 @@ export const THEMES: ThemeDef[] = [
 ];
 
 const KEY = 'p2-theme-id:v1';
+const PICKED = 'p2-theme-picked:v1';
+
+/** True once the student has chosen a theme themselves. Until then the accent
+ *  comes from their character, and the base palette covers everyone else. */
+export function hasPickedTheme(): boolean {
+    try {
+        return localStorage.getItem(PICKED) === '1';
+    } catch (e) {
+        return false;
+    }
+}
 
 export function readThemeId(): ThemeId {
     try {
@@ -35,6 +46,7 @@ export function readThemeId(): ThemeId {
 export function saveThemeId(id: ThemeId) {
     try {
         localStorage.setItem(KEY, id);
+        localStorage.setItem(PICKED, '1');
     } catch (e) {
         /* ignore */
     }

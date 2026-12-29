@@ -4,7 +4,8 @@ import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAd
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
-import { THEMES, readThemeId, saveThemeId, type ThemeId } from './themes';
+import { THEMES, hasPickedTheme, readThemeId, saveThemeId, type ThemeId } from './themes';
+import { AVATARS, avatarArt, avatarFor, readAvatar, saveAvatar, type AvatarId } from './avatar';
 import { Cheer } from './cheer';
 import { Intro, StickerGallery, introSeen, Reaction } from './dahdohy';
 import { MicButton } from './mic';
@@ -533,6 +534,8 @@ function TopBar({
     onTheme,
     themeId,
     onThemeId,
+    avatarId,
+    onAvatar,
     onRail,
     onGames,
     onMistakes,
@@ -549,6 +552,8 @@ function TopBar({
     onTheme: () => void;
     themeId: ThemeId;
     onThemeId: (id: ThemeId) => void;
+    avatarId: AvatarId | null;
+    onAvatar: (id: AvatarId) => void;
     onRail: () => void;
     onGames: () => void;
     onMistakes: () => void;
@@ -662,6 +667,24 @@ function TopBar({
                                 {theme === 'light' ? '☀' : '☾'}
                             </button>
                         </div>
+                        <div className="p2-menu-row p2-menu-avatars">
+                            <span>{lang === 'ar' ? 'الشخصية' : 'Character'}</span>
+                            <div className="p2-av-row" role="group" aria-label={lang === 'ar' ? 'الشخصية' : 'Character'}>
+                                {AVATARS.map((av) => (
+                                    <button
+                                        key={av.id}
+                                        type="button"
+                                        className={`p2-av-pick${avatarId === av.id ? ' is-on' : ''}`}
+                                        aria-pressed={avatarId === av.id}
+                                        aria-label={lang === 'ar' ? av.ar : av.en}
+                                        title={lang === 'ar' ? av.ar : av.en}
+                                        onClick={() => onAvatar(av.id)}
+                                    >
+                                        <img src={avatarArt(av.id)} alt="" width={44} height={44} loading="lazy" />
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                         <div className="p2-menu-row p2-menu-themes">
                             <span>{lang === 'ar' ? 'الثيم' : 'Theme'}</span>
                             <div className="p2-sw-row" role="group" aria-label={lang === 'ar' ? 'الثيم' : 'Theme'}>
@@ -716,6 +739,7 @@ function Splash({ lang, onDone }: { lang: Lang; onDone: () => void }) {
 function Home({
     route,
     lang,
+    avatar,
     onOpen,
     onDash,
     onLesson,
@@ -727,6 +751,7 @@ function Home({
 }: {
     route: Route;
     lang: Lang;
+    avatar: AvatarId | null;
     onOpen: (id: string) => void;
     onDash: () => void;
     onLesson: (subject: string, lesson: string) => void;
@@ -785,7 +810,21 @@ function Home({
             <header className="p2-hero">
                 <div className="p2-hero-glow" aria-hidden="true" />
                 <div className="p2-hero-top">
-                    <div>
+                    <div className="p2-hero-art" aria-hidden="true">
+                        {avatar ? (
+                            <img
+                                className="p2-hero-avatar"
+                                src={avatarArt(avatar)}
+                                alt=""
+                                width={512}
+                                height={512}
+                                decoding="async"
+                            />
+                        ) : (
+                            <span className="p2-hero-mark">{lang === 'ar' ? 'د' : 'D'}</span>
+                        )}
+                    </div>
+                    <div className="p2-hero-copy">
                         <p className="p2-hero-kicker">{me ? t.welcomeBack : t.homeKicker}</p>
                         <h1 className="p2-hero-name">{me ? me : t.brandName}</h1>
                         <p className="p2-hero-sub">
@@ -4225,6 +4264,10 @@ export function App() {
     const [sound, setSound] = useState<boolean>(() => readSound());
     const [theme, setTheme] = useState<'dark' | 'light'>(() => readTheme());
     const [themeId, setThemeId] = useState<ThemeId>(() => readThemeId());
+    /* The hero character and the app's accent follow the signed-in student. */
+    const [me, setMe] = useState<string | null>(() => rememberedUsername());
+    const [avatarPick, setAvatarPick] = useState<AvatarId | null>(() => readAvatar());
+    const avatarId = avatarPick ?? avatarFor(me);
     const profile = parseProfile(data[PROFILE_KEY]);
     /* Grade-scoped content: swap the subject and exam lists before any screen reads them. */
     applyGrade(profile.grade);
@@ -4273,12 +4316,30 @@ export function App() {
         try {
             document.documentElement.dataset.theme = theme;
             document.documentElement.dataset.p2Theme = themeId;
-            saveThemeId(themeId);
+            document.documentElement.dataset.p2ThemePicked = hasPickedTheme() ? '1' : '0';
         } catch (e) {
             /* older browsers */
         }
         saveTheme(theme);
     }, [theme, themeId]);
+
+    /* Character + accent on the document root, so every screen picks them up. */
+    useEffect(() => {
+        try {
+            const el = document.documentElement;
+            el.dataset.p2Av = avatarId || 'base';
+            el.dataset.p2AvPicked = avatarPick ? '1' : '0';
+        } catch (e) {
+            /* the viewer may lock the document element */
+        }
+    }, [avatarId, avatarPick]);
+
+    /* Signing in or out changes the character without a reload. */
+    useEffect(() => {
+        const onUser = () => setMe(rememberedUsername());
+        window.addEventListener('p2-user', onUser);
+        return () => window.removeEventListener('p2-user', onUser);
+    }, []);
 
     useEffect(() => {
         try {
@@ -4360,7 +4421,15 @@ export function App() {
                 theme={theme}
                 onTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
                 themeId={themeId}
-                onThemeId={setThemeId}
+                onThemeId={(id) => {
+                    setThemeId(id);
+                    saveThemeId(id);
+                }}
+                avatarId={avatarId}
+                onAvatar={(id) => {
+                    setAvatarPick(id);
+                    saveAvatar(id);
+                }}
                 onRail={() => setRail(true)}
                 onGames={() => go({ games: true })}
                 onMistakes={() => go({ mistakes: true })}
@@ -4454,6 +4523,7 @@ export function App() {
                     <Home
                         route={route}
                         lang={lang}
+                        avatar={avatarId}
                         profile={profile}
                         onGrade={() => setGradeSheet(true)}
                         onRail={() => setRail(true)}
