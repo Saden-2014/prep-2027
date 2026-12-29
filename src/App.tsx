@@ -3444,11 +3444,13 @@ function FlashView({ lang, onBack }: { lang: Lang; onBack: () => void }) {
                         aria-label={lang === 'ar' ? 'اقلب الكارت' : 'Flip the card'}
                         onClick={() => setFlip((f) => !f)}
                     >
-                        <span className="p2-flash-side p2-flash-front">{card.front}</span>
-                        <span className="p2-flash-side p2-flash-back">
-                            <span className="p2-flash-answer">{card.back}</span>
-                            <span className="p2-flash-src">
-                                {card.sub} · {card.src}
+                        <span className="p2-flash-inner">
+                            <span className="p2-flash-side p2-flash-front">{card.front}</span>
+                            <span className="p2-flash-side p2-flash-back">
+                                <span className="p2-flash-answer">{card.back}</span>
+                                <span className="p2-flash-src">
+                                    {card.sub} · {card.src}
+                                </span>
                             </span>
                         </span>
                     </button>
