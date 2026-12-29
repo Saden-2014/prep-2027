@@ -7511,3 +7511,22 @@ body,
 /* one clear button, ours: hide the browser's own */
 .p2-topsearch-in input::-webkit-search-cancel-button,
 .p2-topsearch-in input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+/* dictation language chip: an answer can mix Arabic and English, so the student
+   picks the language for the next thing they say */
+.p2-mic-lang {
+    flex: 0 0 auto;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid var(--p2-line2);
+    background: transparent;
+    color: var(--p2-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+}
+.p2-mic-lang:disabled { opacity: 0.5; cursor: default; }
+:root[data-theme='light'] .p2-mic-lang { background: #ffffff; border-color: #e5e8ed; }

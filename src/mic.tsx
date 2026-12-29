@@ -43,6 +43,7 @@ const MSG = {
         generic: 'حصلت مشكلة في المايك. جرّب تاني.',
         listening: 'بيسمع… اتكلم دلوقتي',
         stopping: 'ثانية واحدة…',
+        switched: 'سمعت لغة تانية — الكتابة بالكلام اتحوّلت.',
     },
     en: {
         unsupported: 'Dictation is not available in this browser. Open the site in Chrome or type your answer.',
@@ -56,11 +57,45 @@ const MSG = {
         generic: 'Something went wrong with the microphone. Try again.',
         listening: 'Listening… speak now',
         stopping: 'One moment…',
+        switched: 'Heard the other language - dictation switched.',
     },
 } as const;
 
+const MIC_LANG_KEY = 'p2-mic-lang:v1';
+
+function readMicLang(fallback: 'ar' | 'en'): 'ar' | 'en' {
+    try {
+        const v = localStorage.getItem(MIC_LANG_KEY);
+        if (v === 'ar' || v === 'en') return v;
+    } catch (e) {
+        /* storage may be blocked */
+    }
+    return fallback;
+}
+
+function saveMicLang(v: 'ar' | 'en') {
+    try {
+        localStorage.setItem(MIC_LANG_KEY, v);
+    } catch (e) {
+        /* ignore */
+    }
+}
+
+/* Which language the student actually spoke: Arabic script vs Latin script. */
+function heardLang(text: string): 'ar' | 'en' | null {
+    const ar = (text.match(/[\u0600-\u06FF]/g) || []).length;
+    const en = (text.match(/[A-Za-z]/g) || []).length;
+    if (!ar && !en) return null;
+    return ar >= en ? 'ar' : 'en';
+}
+
 export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onText: (t: string) => void; disabled?: boolean }) {
     const [on, setOn] = useState(false);
+    /* Dictation language is the student's choice, not the site's: an answer can be
+       Arabic with English terms in it. It follows the site language until the
+       student switches it, and it switches itself when the words it hears are in
+       the other language. */
+    const [micLang, setMicLang] = useState<'ar' | 'en'>(() => readMicLang(lang));
     const [msg, setMsg] = useState<string>('');
     const [code, setCode] = useState<string>('');
     const rec = useRef<SR | null>(null);
@@ -115,7 +150,7 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
             return;
         }
         const r = new Ctor();
-        r.lang = lang === 'ar' ? 'ar-EG' : 'en-US';
+        r.lang = micLang === 'ar' ? 'ar-EG' : 'en-US';
         r.continuous = false;
         r.interimResults = true;
         r.maxAlternatives = 1;
@@ -134,8 +169,15 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
             }
             if (interim.trim()) setMsg(interim.trim());
             if (finalText.trim()) {
-                onText(finalText.trim());
+                const said = finalText.trim();
+                onText(said);
                 setMsg('');
+                const spoken = heardLang(said);
+                if (spoken && spoken !== micLang) {
+                    setMicLang(spoken);
+                    saveMicLang(spoken);
+                    setMsg(spoken === 'ar' ? MSG.ar.switched : MSG.en.switched);
+                }
             }
         };
         r.onerror = (e) => fail(e?.error);
@@ -157,6 +199,20 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
 
     return (
         <>
+            <button
+                type="button"
+                className="p2-mic-lang"
+                onClick={() => {
+                    const next = micLang === 'ar' ? 'en' : 'ar';
+                    setMicLang(next);
+                    saveMicLang(next);
+                }}
+                disabled={disabled || on}
+                aria-label={lang === 'ar' ? 'لغة الكتابة بالكلام' : 'Dictation language'}
+                title={lang === 'ar' ? 'لغة الكتابة بالكلام' : 'Dictation language'}
+            >
+                {micLang === 'ar' ? 'ع' : 'EN'}
+            </button>
             <button
                 type="button"
                 className={`p2-mic${on ? ' is-on' : ''}${supported ? '' : ' is-unsupported'}`}

@@ -298,3 +298,8 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - The search control in the phone top bar now opens an inline panel under the bar: a field that takes the caret on open (native autofocus on mount, which is why it works where the drawer-focus attempts did not), and up to 8 lesson hits from the same `searchRows` index, Enter opens the first hit, Escape closes, one clear button.
 - The drawer-focus attempts were removed; the rail keeps its own search for desktop.
 - Verified at 390 in both languages: panel opens, activeElement is the search input, typing "matter" returns 8 hits (States of Matter, Changes in the States of Matter, ...), no page errors.
+
+## P1 #4: mixed Arabic / English dictation
+- `mic.tsx`: dictation language is now the student's choice per utterance, not the site language. A small chip beside the mic shows ع or EN and switches it; the choice is remembered (`p2-mic-lang:v1`).
+- After each final transcript the script is checked (Arabic letters vs Latin): if the student spoke the other language, the chip switches itself and a note says so, so the next sentence is recognised in the right language. Dictated text appends to the existing answer, so one answer can hold Arabic prose and English terms.
+- Verified at 390 in both languages: chip visible, toggles, persists across a reload, no page errors. The recognition itself cannot run in headless Chrome (no microphone), so the auto-switch path is code-reviewed, not exercised.
