@@ -5988,14 +5988,16 @@ a:focus-visible,
         grid-column: 1 / -1;
         justify-content: center;
     }
+    .p2-hero-actions > :nth-child(2) {
+        grid-column: 1 / -1;
+    }
     .p2-grade-chip {
         justify-content: center;
         min-width: 0;
         padding: 10px 8px;
         font-size: 12px;
         text-align: center;
-        white-space: nowrap;
-        overflow: hidden;
+        line-height: 1.35;
     }
     .p2-grade-chip > span[aria-hidden] { flex: 0 0 auto; }
 }
