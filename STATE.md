@@ -293,3 +293,8 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - New `.p2-search-btn` in the top bar, next to the three segment tabs, phones only (<980px). It opens the subject rail, which carries the search field.
 - The home `.p2-search` block and its `SearchBox` component are gone: one entry point in each layout (rail on desktop, top-bar button on phones).
 - Open defect: the caret does not land in the rail's search field yet (focus call runs but the field is not the active element). Next run: focus from inside SubjectRail on `open` instead of from the click handler.
+
+## Top-bar search, done properly
+- The search control in the phone top bar now opens an inline panel under the bar: a field that takes the caret on open (native autofocus on mount, which is why it works where the drawer-focus attempts did not), and up to 8 lesson hits from the same `searchRows` index, Enter opens the first hit, Escape closes, one clear button.
+- The drawer-focus attempts were removed; the rail keeps its own search for desktop.
+- Verified at 390 in both languages: panel opens, activeElement is the search input, typing "matter" returns 8 hits (States of Matter, Changes in the States of Matter, ...), no page errors.

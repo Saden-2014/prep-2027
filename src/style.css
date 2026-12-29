@@ -7449,3 +7449,65 @@ body,
 }
 .p2-search-btn:hover { background: color-mix(in srgb, var(--p2-ink) 6%, transparent); }
 :root[data-theme='light'] .p2-search-btn { background: #ffffff; border-color: #e5e8ed; }
+
+/* Top-bar search panel (phones): the field and its results sit directly under
+   the bar, above everything else, and the field takes the caret on open. */
+.p2-topsearch {
+    position: fixed;
+    inset-inline: 0;
+    top: 68px;
+    z-index: 240;
+    padding: 10px 12px 12px;
+    background: var(--p2-surface);
+    border-bottom: 1px solid var(--p2-line);
+    box-shadow: 0 14px 34px rgba(16, 24, 40, 0.16);
+}
+:root[data-theme='light'] .p2-topsearch { background: #ffffff; border-bottom-color: #e5e8ed; }
+:root[data-theme='dark'] .p2-topsearch { background: #1b2028; border-bottom-color: #303945; }
+.p2-topsearch-in {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid var(--p2-line2);
+    background: color-mix(in srgb, var(--p2-ink) 4%, transparent);
+}
+:root[data-theme='light'] .p2-topsearch-in { background: #f5f6f8; border-color: #e5e8ed; }
+.p2-topsearch-in > span { opacity: 0.6; font-size: 15px; }
+.p2-topsearch-in input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--p2-ink);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+}
+.p2-topsearch-x {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1px solid var(--p2-line2);
+    background: transparent;
+    color: var(--p2-ink);
+    font-size: 13px;
+    cursor: pointer;
+}
+.p2-topsearch-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    max-height: 62vh;
+    overflow-y: auto;
+}
+@media (min-width: 980px) {
+    .p2-topsearch { display: none; }
+}
+/* one clear button, ours: hide the browser's own */
+.p2-topsearch-in input::-webkit-search-cancel-button,
+.p2-topsearch-in input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }

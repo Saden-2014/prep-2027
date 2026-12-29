@@ -598,6 +598,7 @@ function TopBar({
     onCards: () => void;
     onPlan: () => void;
     onStyle: (m: StyleMode | null) => void;
+    onLesson: (subject: string, lesson: string) => void;
     onGuide: () => void;
     onRail: () => void;
     onGames: () => void;
@@ -606,6 +607,17 @@ function TopBar({
 }) {
     const t = T[lang];
     const [menu, setMenu] = useState(false);
+    /* Search lives in the bar itself: the control swaps the bar's row for a field
+       and a results list, so the caret is in the field the moment it appears. */
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [sq, setSq] = useState('');
+    const needle = sq.trim().toLowerCase();
+    const found = needle.length >= 2
+        ? searchRows(lang)
+              .filter((r) => r.hay.indexOf(needle) >= 0)
+              .slice(0, 8)
+              .map((r) => r.hit)
+        : [];
     return (
         <div className="p2-top">
             <div className="p2-top-in">
@@ -638,21 +650,7 @@ function TopBar({
                 <button
                     type="button"
                     className="p2-search-btn"
-                    onClick={() => {
-                        onRail();
-                        /* the rail mounts after this click; keep trying briefly until
-                           its search field exists, then put the caret in it */
-                        let tries = 0;
-                        const focusField = () => {
-                            const el = document.querySelector<HTMLInputElement>('.p2-rail-search input');
-                            if (el && el.getBoundingClientRect().width > 0) {
-                                el.focus();
-                                return;
-                            }
-                            if (tries++ < 20) window.setTimeout(focusField, 60);
-                        };
-                        window.setTimeout(focusField, 60);
-                    }}
+                    onClick={() => { setSearchOpen(true); setSq(''); }}
                     aria-label={t.searchPlaceholder}
                     title={t.searchPlaceholder}
                 >
@@ -669,6 +667,61 @@ function TopBar({
                     <span aria-hidden="true">⋮</span>
                 </button>
             </div>
+
+            {searchOpen && (
+                <div className="p2-topsearch" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                    <div className="p2-topsearch-in">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            autoFocus
+                            type="search"
+                            value={sq}
+                            onChange={(ev) => setSq(ev.target.value)}
+                            onKeyDown={(ev) => {
+                                if (ev.key === 'Escape') { setSearchOpen(false); setSq(''); }
+                                if (ev.key === 'Enter' && found[0]) {
+                                    onLesson(found[0].subject, found[0].lesson);
+                                    setSearchOpen(false);
+                                    setSq('');
+                                }
+                            }}
+                            placeholder={t.searchPlaceholder}
+                            aria-label={t.searchPlaceholder}
+                        />
+                        <button
+                            type="button"
+                            className="p2-topsearch-x"
+                            onClick={() => { setSearchOpen(false); setSq(''); }}
+                            aria-label={t.closeLabel}
+                        >
+                            ✕
+                        </button>
+                    </div>
+                    {needle.length >= 2 && (
+                        found.length === 0 ? (
+                            <p className="p2-empty">{t.searchEmpty}</p>
+                        ) : (
+                            <ul className="p2-topsearch-list">
+                                {found.map((h) => (
+                                    <li key={h.key}>
+                                        <button
+                                            type="button"
+                                            className="p2-hit"
+                                            onClick={() => { onLesson(h.subject, h.lesson); setSearchOpen(false); setSq(''); }}
+                                        >
+                                            <span className="p2-hit-glyph" aria-hidden="true">{h.glyph}</span>
+                                            <span className="p2-hit-main">
+                                                <span className="p2-hit-title">{h.title}</span>
+                                                <span className="p2-hit-sub">{h.subjectName} · {h.unitTitle}</span>
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )
+                    )}
+                </div>
+            )}
 
             {menu && (
                 <div className="p2-modal p2-menu-wrap" role="dialog" aria-modal="true" onClick={() => setMenu(false)}>
@@ -5342,6 +5395,7 @@ export function App() {
                     saveAvatar(id);
                 }}
                 onRail={() => setRail(true)}
+                onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid, mode: route.mode })}
                 onGames={() => go({ games: true })}
                 onMistakes={() => go({ mistakes: true })}
                 onReport={() => go({ report: true })}
