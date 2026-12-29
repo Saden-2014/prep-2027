@@ -201,6 +201,10 @@ type Dict = {
     soonCta: string;
     soonGrade: (g: string) => string;
     railOpen: string;
+    navHome: string;
+    navSubjects: string;
+    navProgress: string;
+    navExams: string;
     railRecent: string;
     openSubject: string;
     booksTitle: string;
@@ -500,6 +504,10 @@ const ar: Dict = {
     soonCta: 'افتح تانية إعدادي',
     soonGrade: (g) => `الصف المختار: ${g}`,
     railOpen: 'المواد',
+    navHome: 'بيتي',
+    navSubjects: 'المواد',
+    navProgress: 'تقدّمي',
+    navExams: 'امتحانات',
     railRecent: 'آخر اللي فتحته',
     openSubject: 'افتح المادة',
     booksTitle: 'الكتب الرسمية',
@@ -797,6 +805,10 @@ const en: Dict = {
     soonCta: 'Open Prep 2',
     soonGrade: (g) => `Selected grade: ${g}`,
     railOpen: 'Subjects',
+    navHome: 'Home',
+    navSubjects: 'Subjects',
+    navProgress: 'Progress',
+    navExams: 'Exams',
     railRecent: 'Recently opened',
     openSubject: 'Open subject',
     booksTitle: 'Official books',

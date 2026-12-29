@@ -923,15 +923,11 @@ function Home({
                                 <span className="p2-subj-meta">
                                     {s.units.length} {t.units} · {lessons} {t.lessons}
                                 </span>
-                                {solve && (
-                                    <span className="p2-subj-prog">
-                                        <Bar done={st.done} total={st.total} />
-                                        <span className="p2-subj-prog-txt">{st.done} / {st.total}</span>
-                                        {st.done > 0 && (
-                                            <span className="p2-subj-score">{spct}%</span>
-                                        )}
-                                    </span>
-                                )}
+                                <span className="p2-subj-prog">
+                                    <Bar done={st.done} total={st.total} />
+                                    <span className="p2-subj-prog-txt">{st.done} / {st.total}</span>
+                                    <span className="p2-subj-score">{spct}%</span>
+                                </span>
                             </span>
                             <span className="p2-subj-arrow" aria-hidden="true"><Ico /></span>
                         </button>
@@ -4252,6 +4248,48 @@ function SearchBox({ lang, onLesson }: { lang: Lang; onLesson: (subject: string,
     );
 }
 
+/* ---------- bottom nav (mobile) ---------- */
+
+function BottomNav({
+    lang,
+    active,
+    onHome,
+    onSubjects,
+    onProgress,
+    onExams,
+}: {
+    lang: Lang;
+    active: 'home' | 'subjects' | 'progress' | 'exams';
+    onHome: () => void;
+    onSubjects: () => void;
+    onProgress: () => void;
+    onExams: () => void;
+}) {
+    const t = T[lang];
+    const items: { id: 'home' | 'subjects' | 'progress' | 'exams'; label: string; glyph: string; on: () => void }[] = [
+        { id: 'home', label: t.navHome, glyph: '⌂', on: onHome },
+        { id: 'subjects', label: t.navSubjects, glyph: '▤', on: onSubjects },
+        { id: 'progress', label: t.navProgress, glyph: '◧', on: onProgress },
+        { id: 'exams', label: t.navExams, glyph: '◈', on: onExams },
+    ];
+    return (
+        <nav className="p2-nav" dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-label={t.navHome}>
+            {items.map((it) => (
+                <button
+                    key={it.id}
+                    type="button"
+                    className={`p2-nav-btn${active === it.id ? ' is-on' : ''}`}
+                    aria-current={active === it.id ? 'page' : undefined}
+                    onClick={it.on}
+                >
+                    <span className="p2-nav-ico" aria-hidden="true">{it.glyph}</span>
+                    <span className="p2-nav-lbl">{it.label}</span>
+                </button>
+            ))}
+        </nav>
+    );
+}
+
 /* ---------- app ---------- */
 
 export function App() {
@@ -4547,15 +4585,22 @@ export function App() {
             </div>
 
             {hasContent(profile.grade) && (
-                <button
-                    type="button"
-                    className="p2-rail-fab"
-                    onClick={() => setRail(true)}
-                    aria-label={t.railOpen}
-                    title={t.railOpen}
-                >
-                    <span aria-hidden="true">☰</span>
-                </button>
+                <BottomNav
+                    lang={lang}
+                    active={
+                        route.dash
+                            ? 'progress'
+                            : route.mode === 'exam' || route.exam
+                              ? 'exams'
+                              : route.subject
+                                ? 'subjects'
+                                : 'home'
+                    }
+                    onHome={() => go({ dash: false, subject: null, lesson: null, exam: null, mode: 'explain' })}
+                    onSubjects={() => setRail(true)}
+                    onProgress={() => go({ dash: true, subject: null, lesson: null, exam: null })}
+                    onExams={() => go({ dash: false, subject: null, lesson: null, exam: null, mode: 'exam' })}
+                />
             )}
 
             {gradeSheet && (
