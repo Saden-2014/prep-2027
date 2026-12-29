@@ -22,7 +22,8 @@
                        chose English gets it before the first paint, not after. */
                     var lang = 'ar';
                     try {
-                        lang = sessionStorage.getItem('p2-lang') === 'en' ? 'en' : 'ar';
+                        var saved = localStorage.getItem('p2-lang') || sessionStorage.getItem('p2-lang');
+                        if (saved === 'en') lang = 'en';
                     } catch (e) {}
                     document.documentElement.setAttribute('lang', lang);
                     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
@@ -36,7 +37,7 @@
         <link rel="icon" type="image/svg+xml" href="/prep-2027/favicon.svg" />
         <link rel="preconnect" href="https://xhppxbdmuojsthncxlbs.supabase.co" crossorigin />
         <link rel="dns-prefetch" href="https://xhppxbdmuojsthncxlbs.supabase.co" />
-      <script type="module" crossorigin src="/prep-2027/assets/index-DWkyUeM6.js"></script>
+      <script type="module" crossorigin src="/prep-2027/assets/index-BrAgqWbM.js"></script>
       <link rel="modulepreload" crossorigin href="/prep-2027/assets/react-DOpiTn5v.js">
       <link rel="modulepreload" crossorigin href="/prep-2027/assets/supabase-BrwMJy2c.js">
       <link rel="stylesheet" crossorigin href="/prep-2027/assets/index-C-SRijLQ.css">
