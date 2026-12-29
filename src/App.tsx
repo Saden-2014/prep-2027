@@ -1083,8 +1083,6 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                 <p className="p2-q-text">{q.q}</p>
             </div>
 
-            {isChoice && picked !== null && picked === correct && <Cheer moment="correct" lang={lang} />}
-
             {q.k === 'mcq' && (
                 <div className="p2-opts">
                     {q.o.map((opt, i) => {
@@ -1140,6 +1138,8 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                     <span className="p2-q-res-note">{t.lockedNote}</span>
                 </p>
             )}
+
+            {isChoice && picked !== null && picked === correct && <Cheer moment="correct" lang={lang} />}
 
             {!isChoice && (
                 <textarea

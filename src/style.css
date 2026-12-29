@@ -5311,12 +5311,13 @@ a.p2-auth-btn {
 .p2-cheer {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    margin: 10px 0;
-    border-radius: var(--p2-btn-r);
-    background: color-mix(in srgb, var(--p2-ac) 14%, transparent);
-    border: var(--p2-line-w) solid color-mix(in srgb, var(--p2-ac) 34%, transparent);
+    gap: 9px;
+    padding: 8px 12px;
+    margin: 9px 0 0;
+    border: 0;
+    border-inline-start: 3px solid var(--p2-ac);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--p2-ac) 11%, transparent);
 }
 .p2-cheer-txt {
     font-weight: 700;
@@ -5337,8 +5338,8 @@ a.p2-auth-btn {
 
 :root[data-p2-stage='kg'] .p2-sticker { width: 42px; height: 42px; }
 :root[data-p2-stage='kg'] .p2-cheer-txt { font-size: 1.1rem; }
-:root[data-p2-stage='kg'] .p2-cheer { border-radius: 22px; }
+:root[data-p2-stage='kg'] .p2-cheer { border-radius: 14px; border-inline-start-width: 4px; }
 :root[data-p2-stage='primary'] .p2-sticker { width: 38px; height: 38px; }
 :root[data-p2-stage='sec'] .p2-sticker { width: 26px; height: 26px; }
-:root[data-p2-stage='sec'] .p2-cheer { background: transparent; border-style: dashed; }
+:root[data-p2-stage='sec'] .p2-cheer { background: transparent; border-inline-start-style: dashed; }
 :root[data-p2-stage='sec'] .p2-cheer-txt { font-weight: 600; font-size: 0.88rem; }
