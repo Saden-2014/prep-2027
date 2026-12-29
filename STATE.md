@@ -213,3 +213,10 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - Lesson header is a card: title + star button (gold when saved) + meta pills; 860px reading cap on desktop.
 - Exams list: card surface + hover lift + chip meta. Exam-taking screen and grading untouched.
 - .p2-empty is now a dashed card.
+
+## Layer 5 — 2026-12-29 (live bundle index-DqD89Ttx.js)
+- Exam-taking screen restyled to the app card language: sticky top bar (close/timer/map),
+  question card with section chip + marks pill, option rows with picked ring, sticky
+  prev/next bar above the bottom nav, question-map tiles 44px with answered/current states,
+  intro/result/review cards aligned. CSS only; no grading, timer or locking change.
+- Loading states skipped on purpose: content ships in the bundle, there is no real gap.
