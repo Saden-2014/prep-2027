@@ -925,7 +925,7 @@ function Home({
                                 </span>
                                 <span className="p2-subj-prog">
                                     <Bar done={st.done} total={st.total} />
-                                    <span className="p2-subj-prog-txt">{st.done} / {st.total}</span>
+                                    <span className="p2-subj-prog-txt" dir="ltr">{st.done} / {st.total}</span>
                                     <span className="p2-subj-score">{spct}%</span>
                                 </span>
                             </span>
