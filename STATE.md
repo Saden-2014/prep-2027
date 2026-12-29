@@ -250,3 +250,14 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - Slice 3: overlay entrances (backdrop fade 180ms, panel p2-overlay-in 240ms), result card p2-result-in,
   shared pop for notifications, real spinner on the auth button (aria-busy) instead of «...».
 - All motion disabled under prefers-reduced-motion; no AI chat exists so none was built.
+
+## Planner tab, custom pace, swipe — 2026-12-29 (live bundle index-ukCzGkTM.js)
+- Bottom bar is five tabs: home · subjects · plan · progress · exams (navPlan in i18n).
+  360/390/430 verified: 85/90/100px tabs, 50px tall, no overflow, safe-area kept.
+- Planner custom pace: «مخصص» after 1/2/3, number field 1..30, clamps, persists in p2-plan-pace:v1,
+  days recalculated from real remaining lessons.
+- Swipe between home/plan/progress/exams in bar order, direction per reading direction.
+  Guards: vertical-dominant drag ignored (verified scroll 1199/1273px without tab change), fields and
+  horizontal strips excluded, sheets/intro excluded, 24px edge exclusion, non-passive touchmove claims
+  horizontal gestures so the browser back swipe no longer fires in Arabic.
+- Subjects stays a drawer and is tap-only, not in the swipe ring.
