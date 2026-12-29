@@ -2,7 +2,7 @@
    Navigation requests are network-first (so a new deploy is picked up at once);
    hashed assets are cache-first (their names change when they change). */
 const CACHE = 'p2-shell-v1';
-const SHELL = ['./', './index.html'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
