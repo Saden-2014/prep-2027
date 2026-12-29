@@ -318,3 +318,11 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - `readLang`/`saveLang` used sessionStorage, so a switch to English held in that tab only; a new tab or a reopened browser fell back to the default. Now the choice lives in localStorage (sessionStorage still read for older sessions), and the default is Arabic, matching `<html lang="ar">` and the standing instruction. The pre-paint script reads localStorage too.
 - Verified: fresh visitor → Arabic UI and ar/rtl (before: UI defaulted to English while the document said Arabic). Switch to English → new tab opens in English. Switch back → new tab opens in Arabic.
 - Content mixing found while checking: term cards are stored as `{ t: English term, d: Arabic definition }`, so in Arabic mode a term reads "Matter — أي شيء له كتلة…". That is the data, not a rendering bug; the questions themselves render in the site language.
+
+## Android: installable web app (PWA)
+- Added `public/manifest.webmanifest`: id/start_url/scope `/prep-2027/`, display standalone, portrait, Arabic name «دحدوحي — منصة مذاكرة», light splash colours (#F5F6F8), icons 192/512 + a maskable 512.
+- Generated the icons from the site's own mark (gradient square + bar and dot), at 192, 512, maskable 512 and an iOS 180.
+- `index.html`: manifest link, apple-touch-icon, mobile-web-app-capable, apple status-bar metas.
+- `sw.js` shell cache now includes the manifest and the icons, so an installed app opens offline.
+- Verified: manifest 200 and parseable, all three icons 200 with the declared sizes, service worker active with the /prep-2027/ scope, and Chrome's own installability check returns zero errors.
+- No APK: this environment has no Android SDK, no gradle, no signing tools, so a signed APK cannot be produced here.
