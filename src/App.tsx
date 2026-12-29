@@ -1507,14 +1507,6 @@ function LessonView({
             </button>
 
             <header className="p2-lesson-head">
-                <img
-                    className="p2-lesson-av"
-                    src={avatarArt(avatar || AVATARS[0].id, stage)}
-                    alt=""
-                    width={48}
-                    height={48}
-                    decoding="async"
-                />
                 <p className="p2-kicker">
                     {lang === 'ar' ? subject.nameAr : subject.name} · {t.unit} {unit.n} · {lessonNo(lesson.n, lang)}
                 </p>
