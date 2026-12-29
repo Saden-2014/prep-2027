@@ -207,3 +207,9 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - Card radius/shadow/transition tokens; hero glow toned down.
 - Verified locally and live at 360/390/430/834/1280 for all four stages, AR+EN, routes
   (home, subject, lesson, exams) with no page errors and no horizontal overflow.
+
+## Layer 4 — 2026-12-29 (live bundle index-DA_fl_0Z.js)
+- Subject page: every unit opens by default (was first-unit-only), so EN and AR take the same taps.
+- Lesson header is a card: title + star button (gold when saved) + meta pills; 860px reading cap on desktop.
+- Exams list: card surface + hover lift + chip meta. Exam-taking screen and grading untouched.
+- .p2-empty is now a dashed card.
