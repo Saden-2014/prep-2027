@@ -313,3 +313,8 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - Removed `maximum-scale=1.0` from the viewport; pinch zoom works again.
 - Dynamic updates on language change were already in App.tsx (sets `documentElement.lang` and `dir`), so that part needed no change.
 - Verified without JS: raw HTML is lang=ar dir=rtl with no maximum-scale; with JS: ar/rtl for an Arabic student, en/ltr for an English one.
+
+## Language bug: the choice was per-tab, and the default disagreed with the document
+- `readLang`/`saveLang` used sessionStorage, so a switch to English held in that tab only; a new tab or a reopened browser fell back to the default. Now the choice lives in localStorage (sessionStorage still read for older sessions), and the default is Arabic, matching `<html lang="ar">` and the standing instruction. The pre-paint script reads localStorage too.
+- Verified: fresh visitor → Arabic UI and ar/rtl (before: UI defaulted to English while the document said Arabic). Switch to English → new tab opens in English. Switch back → new tab opens in Arabic.
+- Content mixing found while checking: term cards are stored as `{ t: English term, d: Arabic definition }`, so in Arabic mode a term reads "Matter — أي شيء له كتلة…". That is the data, not a rendering bug; the questions themselves render in the site language.

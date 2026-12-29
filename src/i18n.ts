@@ -924,17 +924,32 @@ export function lessonNo(n: string, lang: Lang): string {
 
 const KEY = 'p2-lang';
 
+/* The language belongs to the student, not to the tab: it is stored in
+   localStorage so switching to English on a laptop holds in every tab and after
+   the browser is reopened. sessionStorage is still read and written so an older
+   session keeps its choice. Arabic is the default. */
 export function readLang(): Lang {
+    try {
+        const saved = window.localStorage.getItem(KEY);
+        if (saved === 'ar' || saved === 'en') return saved;
+    } catch (e) {
+        /* storage blocked */
+    }
     try {
         const v = window.sessionStorage.getItem(KEY);
         if (v === 'ar' || v === 'en') return v;
     } catch (e) {
         /* storage blocked */
     }
-    return 'en';
+    return 'ar';
 }
 
 export function saveLang(l: Lang) {
+    try {
+        window.localStorage.setItem(KEY, l);
+    } catch (e) {
+        /* keep it in memory only */
+    }
     try {
         window.sessionStorage.setItem(KEY, l);
     } catch (e) {

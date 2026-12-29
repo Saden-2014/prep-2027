@@ -22,7 +22,8 @@
                        chose English gets it before the first paint, not after. */
                     var lang = 'ar';
                     try {
-                        lang = sessionStorage.getItem('p2-lang') === 'en' ? 'en' : 'ar';
+                        var saved = localStorage.getItem('p2-lang') || sessionStorage.getItem('p2-lang');
+                        if (saved === 'en') lang = 'en';
                     } catch (e) {}
                     document.documentElement.setAttribute('lang', lang);
                     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
