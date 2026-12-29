@@ -89,13 +89,35 @@ function heardLang(text: string): 'ar' | 'en' | null {
     return ar >= en ? 'ar' : 'en';
 }
 
+/* One dictation language for the whole page: every answer box shows the same
+   choice, so a page never shows ع in one field and EN in the next. */
+let sharedLang: 'ar' | 'en' | null = null;
+const langListeners = new Set<(v: 'ar' | 'en') => void>();
+
+function publishMicLang(v: 'ar' | 'en') {
+    sharedLang = v;
+    saveMicLang(v);
+    langListeners.forEach((fn) => fn(v));
+}
+
 export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onText: (t: string) => void; disabled?: boolean }) {
     const [on, setOn] = useState(false);
     /* Dictation language is the student's choice, not the site's: an answer can be
        Arabic with English terms in it. It follows the site language until the
        student switches it, and it switches itself when the words it hears are in
        the other language. */
-    const [micLang, setMicLang] = useState<'ar' | 'en'>(() => readMicLang(lang));
+    const [micLang, setMicLang] = useState<'ar' | 'en'>(() => {
+        const start = sharedLang ?? readMicLang(lang);
+        sharedLang = start;
+        return start;
+    });
+    useEffect(() => {
+        const fn = (v: 'ar' | 'en') => setMicLang(v);
+        langListeners.add(fn);
+        return () => {
+            langListeners.delete(fn);
+        };
+    }, []);
     const [msg, setMsg] = useState<string>('');
     const [code, setCode] = useState<string>('');
     const rec = useRef<SR | null>(null);
@@ -174,8 +196,7 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
                 setMsg('');
                 const spoken = heardLang(said);
                 if (spoken && spoken !== micLang) {
-                    setMicLang(spoken);
-                    saveMicLang(spoken);
+                    publishMicLang(spoken);
                     setMsg(spoken === 'ar' ? MSG.ar.switched : MSG.en.switched);
                 }
             }
@@ -202,11 +223,7 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
             <button
                 type="button"
                 className="p2-mic-lang"
-                onClick={() => {
-                    const next = micLang === 'ar' ? 'en' : 'ar';
-                    setMicLang(next);
-                    saveMicLang(next);
-                }}
+                onClick={() => publishMicLang(micLang === 'ar' ? 'en' : 'ar')}
                 disabled={disabled || on}
                 aria-label={lang === 'ar' ? 'لغة الكتابة بالكلام' : 'Dictation language'}
                 title={lang === 'ar' ? 'لغة الكتابة بالكلام' : 'Dictation language'}

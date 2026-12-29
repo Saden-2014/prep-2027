@@ -303,3 +303,7 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - `mic.tsx`: dictation language is now the student's choice per utterance, not the site language. A small chip beside the mic shows ع or EN and switches it; the choice is remembered (`p2-mic-lang:v1`).
 - After each final transcript the script is checked (Arabic letters vs Latin): if the student spoke the other language, the chip switches itself and a note says so, so the next sentence is recognised in the right language. Dictated text appends to the existing answer, so one answer can hold Arabic prose and English terms.
 - Verified at 390 in both languages: chip visible, toggles, persists across a reload, no page errors. The recognition itself cannot run in headless Chrome (no microphone), so the auto-switch path is code-reviewed, not exercised.
+
+## Dictation language is shared across the page
+- Each MicButton held its own state, so toggling one box left the others on the old language (a page could show ع and EN at once). The choice is now a module-level value with subscribers: every box re-renders together, and the stored preference still persists.
+- Verified at 390 in both languages: 5 chips on the lesson page, all agree before and after a toggle (unique set = one value), stored value follows.
