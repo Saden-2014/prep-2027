@@ -3,6 +3,7 @@ import { arabicUnitsP4 } from './content-p4-arabic';
 import { socialUnitsP4 } from './content-p4-social';
 import { mathUnitsP4 } from './content-p4-math';
 import { ictUnitsP4 } from './content-p4-ict';
+import { scienceUnitsP4 } from './content-p4-science';
 import { buildExamsP4 } from './exams-p4';
 
 /**
@@ -72,6 +73,20 @@ export const subjectsP4: Subject[] = [
         bookUrl: BOOK + '/ICT_ARABIC_Prim4_TR1.pdf',
         units: tag('p4-ict', ictUnitsP4),
     },
+    {
+        id: 'p4-sci',
+        name: 'Science',
+        nameAr: 'العلوم',
+        glyphEn: 'S',
+        glyphAr: 'ع',
+        accent: '#60a5fa',
+        accent2: '#22d3ee',
+        lang: 'ar',
+        blurb: 'الكائنات الحية ومواطنها، ونمو الحشرات والنباتات، وخصائص الضوء والصوت، وقوة الرياح والمطاط، وتربة مصر',
+        book: 'العلوم — الصف الرابع الابتدائي، الفصل الدراسي الأول',
+        bookUrl: BOOK + '/Science_Ar_prim4_t1.pdf',
+        units: tag('p4-sci', scienceUnitsP4),
+    },
 ];
 
 export function examsForP4() {
@@ -80,5 +95,6 @@ export function examsForP4() {
         { id: 'p4-ss', units: socialUnitsP4 },
         { id: 'p4-math', units: mathUnitsP4 },
         { id: 'p4-ict', units: ictUnitsP4 },
+        { id: 'p4-sci', units: scienceUnitsP4 },
     ]);
 }
