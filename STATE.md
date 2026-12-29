@@ -261,3 +261,12 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
   horizontal strips excluded, sheets/intro excluded, 24px edge exclusion, non-passive touchmove claims
   horizontal gestures so the browser back swipe no longer fires in Arabic.
 - Subjects stays a drawer and is tap-only, not in the swipe ring.
+
+## Five-tab bar fix — 2026-12-29 (live bundle index-95FeTMhe.js)
+- Bug: .p2-nav was grid-template-columns: repeat(4,...) so the 5th tab wrapped to a second
+  row and was clipped. Page-overflow checks did not catch it.
+- Fix: repeat(5, minmax(0,1fr)) + grid-auto-flow: column, .p2-nav-btn min-width:0 + overflow hidden,
+  labels ellipsis (never wrap), bar padding 8/10 + safe-area, tab min-height 52, label 10.5px
+  (9.8 under 380px), .p2-shell padding-bottom 104px.
+- Verified live: bar 71px, one row, five tabs fully inside viewport at 360/390/430 in AR and EN.
+- Lesson: measure the bar's own rects (rows, per-tab bottom) not just page scrollWidth.
