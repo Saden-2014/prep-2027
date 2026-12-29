@@ -966,7 +966,9 @@ function SubjectView({
     const st = subjectStats(subject, data);
     const primary = lang === 'ar' ? subject.nameAr : subject.name;
     const secondary = lang === 'ar' ? subject.name : subject.nameAr;
-    const [openUnits, setOpenUnits] = useState<number[]>(() => [subject.units[0]?.n].filter((n) => typeof n === 'number'));
+    const [openUnits, setOpenUnits] = useState<number[]>(() =>
+        subject.units.map((u) => u.n).filter((n) => typeof n === 'number'),
+    );
     const toggleUnit = (n: number) =>
         setOpenUnits((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
