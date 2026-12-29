@@ -6542,3 +6542,164 @@ textarea:focus:not(:focus-visible) {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--p2-line);
 }
+
+/* =======================================================================
+   Layer 7 — glass speech bubbles, stage-adaptive design personalities,
+   and the Settings preview switch.
+   ======================================================================= */
+
+/* --- the speech bubble: glass, readable, never a solid slab --- */
+.p2-bubble {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(17, 27, 43, 0.76);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    color: var(--p2-ink);
+    animation: p2-bub-in 0.34s var(--p2-ease) both;
+}
+@keyframes p2-bub-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .p2-bubble { animation: none; }
+}
+.p2-bubble-av {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 3px;
+}
+.p2-bubble-body { min-width: 0; }
+.p2-bubble-text {
+    margin: 0 0 10px;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--p2-ink);
+}
+.p2-bubble-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.p2-bubble-actions .p2-btn,
+.p2-bubble-actions .p2-btn-ghost { width: auto; flex: 1 1 auto; min-height: 42px; padding-inline: 16px; }
+.p2-bubble-guide { margin: 0 0 14px; }
+
+/* the intro asks its question in the same bubble, centred under the art */
+.p2-bubble-intro {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 16px;
+    text-align: center;
+    background: rgba(17, 27, 43, 0.72);
+}
+.p2-bubble-intro .p2-bubble-text { font-size: 1rem; }
+
+:root[data-theme='light'] .p2-bubble {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: rgba(16, 28, 40, 0.1);
+    box-shadow: 0 16px 34px rgba(16, 28, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    color: #14202c;
+}
+:root[data-theme='light'] .p2-bubble-text { color: #14202c; }
+
+/* --- Settings: look & feel preview --- */
+.p2-style-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--p2-ink2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--t-card), color var(--t-card), border-color var(--t-card);
+}
+.p2-style-pill.is-on {
+    color: #fff;
+    border-color: color-mix(in srgb, var(--p2-ac) 55%, transparent);
+    background: color-mix(in srgb, var(--p2-ac) 22%, transparent);
+}
+
+/* =======================================================================
+   Three design personalities. Same components, different temperament:
+   spacing, card treatment, illustration scale and animation intensity.
+   ======================================================================= */
+
+/* YOUNG — friendly, roomy, playful but controlled */
+:root[data-p2-style='young'] {
+    --r-card: 24px;
+    --sh-card: 0 20px 46px rgba(0, 0, 0, 0.34);
+    --t-card: 0.24s var(--p2-ease);
+}
+:root[data-p2-style='young'] .p2-hero-art { transform: scale(1.12); }
+:root[data-p2-style='young'] .p2-hero-glow { opacity: 0.8; }
+:root[data-p2-style='young'] .p2-card,
+:root[data-p2-style='young'] .p2-xq,
+:root[data-p2-style='young'] .p2-notes,
+:root[data-p2-style='young'] .p2-continue { padding: 20px; }
+:root[data-p2-style='young'] .p2-subj { padding: 18px; gap: 12px; }
+:root[data-p2-style='young'] .p2-subj:hover,
+:root[data-p2-style='young'] .p2-xcard:hover,
+:root[data-p2-style='young'] .p2-game-card:hover { transform: translateY(-3px) scale(1.008); }
+:root[data-p2-style='young'] .p2-btn,
+:root[data-p2-style='young'] .p2-btn-ghost { min-height: 52px; font-size: 1rem; }
+:root[data-p2-style='young'] .p2-opt { padding: 14px 14px; }
+:root[data-p2-style='young'] .p2-xr-icon { width: 44px; height: 44px; }
+:root[data-p2-style='young'] .p2-nav button { font-size: 0.72rem; }
+
+/* PREP — the current modern dashboard baseline (explicit for clarity) */
+:root[data-p2-style='prep'] {
+    --r-card: 20px;
+    --sh-card: 0 16px 40px rgba(0, 0, 0, 0.32);
+}
+
+/* SENIOR — calmer, denser, less decoration, fewer moving parts */
+:root[data-p2-style='senior'] {
+    --r-card: 14px;
+    --sh-card: 0 10px 24px rgba(0, 0, 0, 0.28);
+    --t-card: 0.14s var(--p2-ease);
+}
+:root[data-p2-style='senior'] .p2-hero-art { transform: scale(0.94); }
+:root[data-p2-style='senior'] .p2-hero-glow { display: none; }
+:root[data-p2-style='senior'] .p2-card,
+:root[data-p2-style='senior'] .p2-xq,
+:root[data-p2-style='senior'] .p2-notes,
+:root[data-p2-style='senior'] .p2-continue { padding: 15px 16px; }
+:root[data-p2-style='senior'] .p2-subj { padding: 12px 14px; gap: 8px; }
+:root[data-p2-style='senior'] .p2-subj:hover,
+:root[data-p2-style='senior'] .p2-xcard:hover,
+:root[data-p2-style='senior'] .p2-game-card:hover { transform: none; }
+:root[data-p2-style='senior'] .p2-hero,
+:root[data-p2-style='senior'] .p2-card,
+:root[data-p2-style='senior'] .p2-subj,
+:root[data-p2-style='senior'] .p2-xcard,
+:root[data-p2-style='senior'] .p2-continue,
+:root[data-p2-style='senior'] .p2-tile { animation: none; }
+:root[data-p2-style='senior'] .p2-btn,
+:root[data-p2-style='senior'] .p2-btn-ghost { min-height: 44px; font-size: 0.92rem; }
+:root[data-p2-style='senior'] .p2-h1 { letter-spacing: -0.01em; }
+:root[data-p2-style='senior'] .p2-bubble { animation-duration: 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+    :root[data-p2-style='young'] .p2-hero-art,
+    :root[data-p2-style='senior'] .p2-hero-art { transform: none; }
+}
+
+/* the decorative glow layer must never swallow a tap meant for the buttons */
+.p2-intro-bg,
+.p2-intro-bg span { pointer-events: none; }
+.p2-intro-card { z-index: 2; }
+
+/* the welcome greets the student before any sheet opens on top of it */
+.p2-intro { z-index: 500; }

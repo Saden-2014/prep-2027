@@ -5,9 +5,10 @@ import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
 import { THEMES, hasPickedTheme, readThemeId, saveThemeId, type ThemeId } from './themes';
+import { STYLE_MODES, readStyleMode, saveStyleMode, styleForStage, type StyleMode } from './style-mode';
 import { AVATARS, avatarArt, avatarFor, readAvatar, saveAvatar, type AvatarId } from './avatar';
 import { Cheer } from './cheer';
-import { Intro, StickerGallery, introSeen, Reaction } from './dahdohy';
+import { Intro, StickerGallery, introSeen, Reaction, readGuideMode, markGuideMode, type GuideMode } from './dahdohy';
 import { MicButton } from './mic';
 import { isSubmitted, markSubmitted } from './submit';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
@@ -537,6 +538,10 @@ function TopBar({
     avatarId,
     onAvatar,
     stage,
+    styleMode,
+    stylePicked,
+    onStyle,
+    onGuide,
     onRail,
     onGames,
     onMistakes,
@@ -556,6 +561,10 @@ function TopBar({
     avatarId: AvatarId | null;
     onAvatar: (id: AvatarId) => void;
     stage: string;
+    styleMode: StyleMode;
+    stylePicked: boolean;
+    onStyle: (m: StyleMode | null) => void;
+    onGuide: () => void;
     onRail: () => void;
     onGames: () => void;
     onMistakes: () => void;
@@ -687,6 +696,36 @@ function TopBar({
                                 ))}
                             </div>
                         </div>
+                        <div className="p2-menu-row p2-menu-style">
+                            <span>{lang === 'ar' ? 'شكل الموقع' : 'Look & feel'}</span>
+                            <div className="p2-sw-row" role="group" aria-label={lang === 'ar' ? 'شكل الموقع' : 'Look & feel'}>
+                                <button
+                                    type="button"
+                                    className={`p2-style-pill${!stylePicked ? ' is-on' : ''}`}
+                                    aria-pressed={!stylePicked}
+                                    onClick={() => onStyle(null)}
+                                >
+                                    {lang === 'ar' ? 'تلقائي' : 'Auto'}
+                                </button>
+                                {STYLE_MODES.map((m) => (
+                                    <button
+                                        key={m.id}
+                                        type="button"
+                                        className={`p2-style-pill${stylePicked && styleMode === m.id ? ' is-on' : ''}`}
+                                        aria-pressed={stylePicked && styleMode === m.id}
+                                        onClick={() => onStyle(m.id)}
+                                    >
+                                        {lang === 'ar' ? m.ar : m.en}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="p2-menu-row p2-menu-guide">
+                            <span>{lang === 'ar' ? 'المساعدة' : 'Help'}</span>
+                            <button type="button" className="p2-menu-pill" onClick={onGuide}>
+                                {lang === 'ar' ? 'ساعدني' : 'Guide me'}
+                            </button>
+                        </div>
                         <div className="p2-menu-row p2-menu-themes">
                             <span>{lang === 'ar' ? 'الثيم' : 'Theme'}</span>
                             <div className="p2-sw-row" role="group" aria-label={lang === 'ar' ? 'الثيم' : 'Theme'}>
@@ -751,6 +790,8 @@ function Home({
     onRail,
     onBooks,
     onDaily,
+    guide,
+    onGuideOff,
 }: {
     route: Route;
     lang: Lang;
@@ -764,6 +805,8 @@ function Home({
     onRail: () => void;
     onBooks: () => void;
     onDaily: () => void;
+    guide: boolean;
+    onGuideOff: () => void;
 }) {
     const { data } = useAnswers();
     const t = T[lang];
@@ -874,6 +917,50 @@ function Home({
                     </button>
                 </div>
             </header>
+
+            {guide && (
+                <div className="p2-bubble p2-bubble-guide" role="status">
+                    <img className="p2-bubble-av" src={avatarArt(avatar || AVATARS[0].id, stage)} alt="" width={56} height={56} />
+                    <div className="p2-bubble-body">
+                        <p className="p2-bubble-text">
+                            {!profile.grade
+                                ? lang === 'ar'
+                                    ? 'اختار صفك الأول عشان أجهّزلك موادك.'
+                                    : 'Pick your grade first so I can set up your subjects.'
+                                : answeredLessons === 0
+                                  ? lang === 'ar'
+                                      ? 'افتح مادة وابدأ أول درس — هقف معاك خطوة بخطوة.'
+                                      : 'Open a subject and start the first lesson — I will walk you through it.'
+                                  : lang === 'ar'
+                                    ? 'جاوب أول سؤال، وبعدها أوريك «حل» و«امتحانات» و«أخطائي».'
+                                    : 'Answer the first question, then I will show you Solve, Exams and Mistakes.'}
+                        </p>
+                        <div className="p2-bubble-actions">
+                            <button
+                                type="button"
+                                className="p2-btn"
+                                onClick={() => {
+                                    if (!profile.grade) onGrade();
+                                    else if (answeredLessons === 0) onOpen(subjects[0]?.id || '');
+                                    else if (last) onOpen(last.subject.id);
+                                    else onOpen(subjects[0]?.id || '');
+                                }}
+                            >
+                                {!profile.grade
+                                    ? lang === 'ar'
+                                        ? 'اختار الصف'
+                                        : 'Pick grade'
+                                    : lang === 'ar'
+                                      ? 'يلا نبدأ'
+                                      : "Let's go"}
+                            </button>
+                            <button type="button" className="p2-btn-ghost" onClick={onGuideOff}>
+                                {lang === 'ar' ? 'أنا عارف طريقي' : 'I know my way'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {last && (
                 <button
@@ -4333,6 +4420,21 @@ export function App() {
     useEffect(() => {
         document.documentElement.setAttribute('data-p2-stage', stageId);
     }, [stageId]);
+    /* Visual personality: the stage picks it, Settings can preview another
+       without touching the student's real grade. */
+    const [stylePick, setStylePick] = useState<StyleMode | null>(() => readStyleMode());
+    const styleMode: StyleMode = stylePick ?? styleForStage(stageId);
+    useEffect(() => {
+        document.documentElement.setAttribute('data-p2-style', styleMode);
+    }, [styleMode]);
+    const [guideMode, setGuideMode] = useState<GuideMode>(() => readGuideMode());
+    const [guideOff, setGuideOff] = useState<boolean>(() => {
+        try {
+            return localStorage.getItem('p2-guide-off:v1') === '1';
+        } catch (e) {
+            return false;
+        }
+    });
     const [gradeSheet, setGradeSheet] = useState(false);
     const [adminSheet, setAdminSheet] = useState(false);
     const wantsAdmin = () => {
@@ -4483,6 +4585,20 @@ export function App() {
                 }}
                 avatarId={avatarId}
                 stage={stageId}
+                styleMode={styleMode}
+                stylePicked={stylePick !== null}
+                onStyle={(m) => {
+                    setStylePick(m);
+                    saveStyleMode(m);
+                }}
+                onGuide={() => {
+                    setGuideOff(false);
+                    setGuideMode('guided');
+                    markGuideMode('guided');
+                    try {
+                        localStorage.removeItem('p2-guide-off:v1');
+                    } catch (e) {}
+                }}
                 onAvatar={(id) => {
                     setAvatarPick(id);
                     saveAvatar(id);
@@ -4511,7 +4627,15 @@ export function App() {
                     onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid, mode: route.mode })}
                 />
             )}
-            {intro && <Intro lang={lang} onDone={() => setIntro(false)} />}
+            {intro && (
+                <Intro
+                    lang={lang}
+                    onDone={() => {
+                        setIntro(false);
+                        setGuideMode(readGuideMode());
+                    }}
+                />
+            )}
             <div
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
@@ -4582,6 +4706,13 @@ export function App() {
                         lang={lang}
                         avatar={avatarId}
                         stage={stageId}
+                        guide={guideMode === 'guided' && !guideOff}
+                        onGuideOff={() => {
+                            setGuideOff(true);
+                            try {
+                                localStorage.setItem('p2-guide-off:v1', '1');
+                            } catch (e) {}
+                        }}
                         profile={profile}
                         onGrade={() => setGradeSheet(true)}
                         onRail={() => setRail(true)}

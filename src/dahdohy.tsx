@@ -15,6 +15,23 @@ const BASE = (import.meta as any).env?.BASE_URL || '/';
 const art = (file: string) => `${BASE}stickers/${file}`;
 
 const INTRO_KEY = 'p2-intro:v1';
+const GUIDE_KEY = 'p2-guide:v1';
+
+export type GuideMode = 'guided' | 'solo';
+
+export function readGuideMode(): GuideMode {
+    try {
+        return localStorage.getItem(GUIDE_KEY) === 'guided' ? 'guided' : 'solo';
+    } catch (e) {
+        return 'solo';
+    }
+}
+
+export function markGuideMode(mode: GuideMode) {
+    try {
+        localStorage.setItem(GUIDE_KEY, mode);
+    } catch (e) {}
+}
 
 export function introSeen(): boolean {
     try {
@@ -133,13 +150,19 @@ export function StickerGallery({ lang }: { lang: Lang }) {
 
 export function Intro({ lang, onDone }: { lang: Lang; onDone: () => void }) {
     const [phase, setPhase] = useState(0);
+    const [ask, setAsk] = useState(false);
     const calm = useMemo(reduced, []);
     useEffect(() => {
         const t = window.setTimeout(() => setPhase(1), calm ? 1500 : 2200);
-        return () => window.clearTimeout(t);
+        const a = window.setTimeout(() => setAsk(true), calm ? 1800 : 3000);
+        return () => {
+            window.clearTimeout(t);
+            window.clearTimeout(a);
+        };
     }, [calm]);
-    const finish = () => {
+    const finish = (mode: GuideMode) => {
         markIntroSeen();
+        markGuideMode(mode);
         onDone();
     };
     return (
@@ -155,14 +178,28 @@ export function Intro({ lang, onDone }: { lang: Lang; onDone: () => void }) {
                     <p className={`p2-intro-line${phase === 1 ? ' on' : ''}`}>يلا بينا نبدأ!</p>
                 </div>
                 <p className="p2-intro-sub">{lang === 'ar' ? 'دحيح صغير… يلا نخلّص حاجة النهاردة.' : 'A little study, a lot of progress.'}</p>
-                <div className="p2-intro-actions">
-                    <button type="button" className="p2-intro-start" onClick={finish}>
-                        {lang === 'ar' ? 'يلا بينا نبدأ' : 'Start learning'}
-                    </button>
-                    <button type="button" className="p2-intro-skip" onClick={finish}>
-                        {lang === 'ar' ? 'تخطي' : 'Skip'}
-                    </button>
-                </div>
+                {ask && (
+                    <div className="p2-bubble p2-bubble-intro">
+                        <p className="p2-bubble-text">
+                            {lang === 'ar' ? 'أنا دحدوحي. تحب أساعدك خطوة بخطوة؟' : "I'm DAHDOHY. Want me to walk you through it?"}
+                        </p>
+                        <div className="p2-bubble-actions">
+                            <button type="button" className="p2-btn" onClick={() => finish('guided')}>
+                                {lang === 'ar' ? 'ساعدني' : 'Help me'}
+                            </button>
+                            <button type="button" className="p2-btn-ghost" onClick={() => finish('solo')}>
+                                {lang === 'ar' ? 'هعمل لوحدي' : "I'll do it myself"}
+                            </button>
+                        </div>
+                    </div>
+                )}
+                {!ask && (
+                    <div className="p2-intro-actions">
+                        <button type="button" className="p2-intro-skip" onClick={() => finish('solo')}>
+                            {lang === 'ar' ? 'تخطي' : 'Skip'}
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     );
