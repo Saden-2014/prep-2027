@@ -270,3 +270,9 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
   (9.8 under 380px), .p2-shell padding-bottom 104px.
 - Verified live: bar 71px, one row, five tabs fully inside viewport at 360/390/430 in AR and EN.
 - Lesson: measure the bar's own rects (rows, per-tab bottom) not just page scrollWidth.
+
+## Light bar + AA contrast + self-hosted UI faces (bundle index-4c17a00I.js)
+- Bottom bar: light rule was `rgba(255,255,255,0.94)` with a backdrop blur, so page text showed through it and the safe-area strip read as page background. Now fully opaque (`#ffffff` light, `#1b2028` dark), no backdrop filter, top border kept, bottom padding `calc(10px + env(safe-area-inset-bottom))` so the bar paints its own surface to the bottom edge. Shell bottom padding `calc(96px + env(safe-area-inset-bottom))` so nothing hides under the bar at the end of a page.
+- Filled blue: `#1685F8` gave white small text 3.66:1 (fails AA). Light `.p2-btn` / `.p2-auth-go` now `#0f6fd1` = 4.98:1, hover `#0c60b6` = 6.24:1. Accent blue stays for non-text uses.
+- Fonts: added self-hosted Inter (latin + latin-ext) and Noto Sans Arabic (arabic + latin) as variable woff2 with `font-display: swap`; stacks are Inter → Noto Sans Arabic → system. IBM Plex files still ship as the older stack's fallback. No network font requests, no new dependency.
+- Verified live at 360 / 390 / 430 / tablet / desktop, both languages: no horizontal overflow, nav one row, nav bottom == viewport bottom. Desktop hides the bar (sidebar shell) as before.
