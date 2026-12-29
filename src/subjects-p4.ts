@@ -2,6 +2,7 @@ import type { Subject, Unit } from './types';
 import { arabicUnitsP4 } from './content-p4-arabic';
 import { socialUnitsP4 } from './content-p4-social';
 import { mathUnitsP4 } from './content-p4-math';
+import { ictUnitsP4 } from './content-p4-ict';
 import { buildExamsP4 } from './exams-p4';
 
 /**
@@ -57,6 +58,20 @@ export const subjectsP4: Subject[] = [
         bookUrl: BOOK + '/Math_EN_P4_T1.pdf',
         units: tag('p4-math', mathUnitsP4),
     },
+    {
+        id: 'p4-ict',
+        name: 'ICT',
+        nameAr: 'تكنولوجيا المعلومات والاتصالات',
+        glyphEn: 'I',
+        glyphAr: 'ت',
+        accent: '#a78bfa',
+        accent2: '#6366f1',
+        lang: 'ar',
+        blurb: 'أدوات الاستكشاف، ومكونات الحاسب، وأنظمة التشغيل، والتكنولوجيا المساعدة، والأمن الرقمي',
+        book: 'تكنولوجيا المعلومات والاتصالات — الصف الرابع الابتدائي، الفصل الدراسي الأول',
+        bookUrl: BOOK + '/ICT_ARABIC_Prim4_TR1.pdf',
+        units: tag('p4-ict', ictUnitsP4),
+    },
 ];
 
 export function examsForP4() {
@@ -64,5 +79,6 @@ export function examsForP4() {
         { id: 'p4-ar', units: arabicUnitsP4 },
         { id: 'p4-ss', units: socialUnitsP4 },
         { id: 'p4-math', units: mathUnitsP4 },
+        { id: 'p4-ict', units: ictUnitsP4 },
     ]);
 }
