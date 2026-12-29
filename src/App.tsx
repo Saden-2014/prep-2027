@@ -6,7 +6,7 @@ import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
 import { THEMES, readThemeId, saveThemeId, type ThemeId } from './themes';
 import { Cheer } from './cheer';
-import { Intro, StickerGallery, introSeen } from './dahdohy';
+import { Intro, StickerGallery, introSeen, Reaction } from './dahdohy';
 import { MicButton } from './mic';
 import { subjectKeyFromLesson } from './cheer';
 import { isSubmitted, markSubmitted } from './submit';
@@ -1144,8 +1144,13 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
             )}
 
             {submitted && isChoice && picked !== null && picked === correct && (
-                <Cheer moment="correct" lang={lang} subject={subjectKeyFromLesson(lessonId)} />
+                <div className="p2-react-row">
+                    <Cheer moment="correct" lang={lang} subject={subjectKeyFromLesson(lessonId)} />
+                    <Reaction kind="correct" />
+                </div>
             )}
+
+            {submitted && isChoice && picked !== null && picked !== correct && <Reaction kind="wrong" />}
 
             {!isChoice && (
                 <div className="p2-answer-box">
@@ -1480,6 +1485,7 @@ function LessonView({
                                 {t.scoreLabel(st.right, st.total)} · {Math.round((st.right / st.total) * 100)}%
                             </p>
                             <Cheer moment="lessonDone" lang={lang} grade={subject.id.startsWith('p4-') ? 'p4' : undefined} />
+                            <Reaction kind="done" />
                             <p className="p2-done-note">{t.lessonDoneNote}</p>
                             <div className="p2-done-actions">
                                 <button type="button" className="p2-btn-ghost" onClick={() => onMode('explain')}>
@@ -3159,6 +3165,7 @@ function DailyChallenge({ lang, onDone }: { lang: Lang; onDone: () => void }) {
                     <p className="p2-xres-score">{t.examResultScore(right, items.length)}</p>
                     <p className="p2-xres-pct">{t.examResultPercent(items.length ? Math.round((right / items.length) * 100) : 0)}</p>
                     <p className="p2-xres-note">{t.dailyChallengeAgain}</p>
+                    <Reaction kind="challenge" />
                     <div className="p2-done-actions">
                         <button type="button" className="p2-btn" onClick={onDone}>
                             {t.backLabel} <Ico />
