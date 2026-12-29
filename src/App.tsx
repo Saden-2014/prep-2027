@@ -510,8 +510,25 @@ function AuthBar({ lang }: { lang: Lang }) {
                     <p className="p2-auth-note">{t.authNote}</p>
                     {err && <p className="p2-auth-err">{err}</p>}
                     {ok && <p className="p2-auth-ok">{ok}</p>}
-                    <button type="button" className="p2-btn p2-auth-go" disabled={busy} onClick={go}>
-                        {busy ? '...' : mode === 'in' ? t.login : mode === 'up' ? t.signup : t.recover}
+                    <button
+                        type="button"
+                        className="p2-btn p2-auth-go"
+                        disabled={busy}
+                        aria-busy={busy}
+                        onClick={go}
+                    >
+                        {busy ? (
+                            <>
+                                <span className="p2-spin" aria-hidden="true" />
+                                {mode === 'in' ? t.login : mode === 'up' ? t.signup : t.recover}
+                            </>
+                        ) : mode === 'in' ? (
+                            t.login
+                        ) : mode === 'up' ? (
+                            t.signup
+                        ) : (
+                            t.recover
+                        )}
                     </button>
                     {mode === 'in' && (
                         <button type="button" className="p2-auth-link" onClick={() => { setMode('reset'); setErr(null); }}>

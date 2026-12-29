@@ -7049,3 +7049,52 @@ body,
     .p2-hero-avatar,
     .p2-hero-glow { animation: none; }
 }
+
+/* =======================================================================
+   Layer 12 — motion slice 3: overlays, results, notifications, and a real
+   loading state where the app actually waits on the network.
+   ======================================================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+    .p2-modal { animation: p2-fade-in 0.18s ease both; }
+    .p2-menu,
+    .p2-modal-in,
+    .p2-sheet-in {
+        animation: p2-overlay-in 0.24s var(--p2-ease) both;
+    }
+    .p2-zoom { animation: p2-fade-in 0.18s ease both; }
+    .p2-zoom img { animation: p2-overlay-in 0.24s var(--p2-ease) both; }
+    .p2-xres { animation: p2-result-in 0.32s var(--p2-ease) both; }
+    .p2-reaction .p2-stk { animation: p2-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.45) both; }
+}
+@keyframes p2-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes p2-overlay-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes p2-result-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+}
+
+/* the only honest loading state: while the account request is in flight */
+.p2-spin {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-inline-end: 8px;
+    vertical-align: -2px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: p2-spin 0.7s linear infinite;
+}
+@keyframes p2-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .p2-spin { animation-duration: 2.4s; }
+}
