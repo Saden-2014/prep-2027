@@ -5,6 +5,7 @@ import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
 import { THEMES, readThemeId, saveThemeId, type ThemeId } from './themes';
+import { Cheer } from './cheer';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
 import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
 import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
@@ -1082,6 +1083,8 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                 <p className="p2-q-text">{q.q}</p>
             </div>
 
+            {isChoice && picked !== null && picked === correct && <Cheer moment="correct" lang={lang} />}
+
             {q.k === 'mcq' && (
                 <div className="p2-opts">
                     {q.o.map((opt, i) => {
@@ -1433,6 +1436,7 @@ function LessonView({
                             <p className="p2-done-score">
                                 {t.scoreLabel(st.right, st.total)} · {Math.round((st.right / st.total) * 100)}%
                             </p>
+                            <Cheer moment="lessonDone" lang={lang} grade={subject.id.startsWith('p4-') ? 'p4' : undefined} />
                             <p className="p2-done-note">{t.lessonDoneNote}</p>
                             <div className="p2-done-actions">
                                 <button type="button" className="p2-btn-ghost" onClick={() => onMode('explain')}>
@@ -3699,6 +3703,7 @@ function Dashboard({
                     <p className="p2-kicker">{t.dashKicker}</p>
                     <h1 className="p2-h1">{t.dashTitle}</h1>
                 </div>
+                {streakN >= 3 && <Cheer moment="streak" lang={lang} />}
                 <span className={`p2-streak${streakN > 0 ? ' is-on' : ''}`}>
                     <span aria-hidden="true">☀</span>
                     {streakN > 0 ? t.dashStreak(streakN) : t.dashNoStreak}
@@ -4016,6 +4021,7 @@ function DailyGoal({ lang }: { lang: Lang }) {
                 <span className="p2-goal-n">{done >= goal ? t.dailyGoalHit : t.dailyGoalDone(done, goal)}</span>
             </div>
             <Bar done={Math.min(done, goal)} total={goal} />
+            {done >= goal && <Cheer moment="goal" lang={lang} />}
             <div className="p2-goal-chips">
                 {[10, 20, 30].map((n) => (
                     <button

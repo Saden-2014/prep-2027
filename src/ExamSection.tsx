@@ -5,6 +5,7 @@ import { setAnswer } from './store';
 import { activeStudent, queueWrite } from './auth';
 import { logActivity } from './activity';
 import { exams, GOVS, type Exam, type ExamStage } from './exams';
+import { Cheer } from './cheer';
 import { EXAM_KEYS } from './exam-keys';
 import { Bar, Ico, itemLetters } from './ui';
 
@@ -436,6 +437,7 @@ function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () =
                 <>
                     <section className="p2-card p2-xres">
                         <p className="p2-xres-kicker">{t.examResultTitle}</p>
+                        <Cheer moment="examDone" lang={lang} />
                         <p className="p2-xres-score">{t.examResultScore(right, mcqTotal)}</p>
                         <p className="p2-xres-pct">
                             {t.examResultPercent(mcqTotal ? Math.round((right / mcqTotal) * 100) : 0)}
