@@ -227,3 +227,15 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - Acceptance sweep: 6 routes x 360/390/430 x AR/EN + lesson page -> 0 overflow, 0 page errors,
   0 console errors on the live build. Source diff since layer 2: App.tsx, avatar.ts, style.css only;
   auth/submit/grade/exam-keys/content unchanged.
+
+## Layers 7-9 + three real study tools — 2026-12-29 (live bundle index-Dtw64ueA.js)
+- Layer 7: glass speech bubbles (.p2-bubble), welcome with «ساعدني» / «هعمل لوحدي» (p2-guide:v1),
+  guided bubble on home driven by real state, three design personalities via data-p2-style
+  (young/prep/senior; src/style-mode.ts, p2-style:v1, Settings row), intro z-index + pointer-events fix.
+- Bookmarks: question stars (p2-qmarks:v1) + «المحفوظات» page (?v=saved) listing lessons and questions.
+- Flashcards (?v=cards): generated from real terms and questions (1076 cards at prep2), known store
+  p2-cards-known:v1, subject filter.
+- Planner (?v=plan): real curriculum order minus finished lessons, pace 1/2/3 (p2-plan-pace:v1),
+  seven real dated day groups. No invented exam dates (exam data has stage only).
+- Avatar: explain tab header + settings menu top; av-1 is the default; solve/question screen untouched.
+- Question-screen avatar was briefly shipped then reverted on the user's correction.
