@@ -6,6 +6,7 @@ import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
 import { THEMES, readThemeId, saveThemeId, type ThemeId } from './themes';
 import { Cheer } from './cheer';
+import { Intro, StickerGallery, introSeen } from './dahdohy';
 import { MicButton } from './mic';
 import { subjectKeyFromLesson } from './cheer';
 import { isSubmitted, markSubmitted } from './submit';
@@ -2793,7 +2794,12 @@ function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack:
     if (game === 'spelling') return <SpellingGame lang={lang} onBack={() => setGame('hub')} />;
     if (game === 'logic') return <LogicGame lang={lang} onBack={() => setGame('hub')} />;
     if (game === 'geo') return <GeoGame lang={lang} onBack={() => setGame('hub')} />;
-    return <GamesHub lang={lang} onPlay={(id) => setGame(id)} />;
+    return (
+        <>
+            <GamesHub lang={lang} onPlay={(id) => setGame(id)} />
+            <StickerGallery lang={lang} />
+        </>
+    );
 }
 
 /* ---------- my mistakes ---------- */
@@ -4208,6 +4214,7 @@ function SearchBox({ lang, onLesson }: { lang: Lang; onLesson: (subject: string,
 
 export function App() {
     const [route, setRoute] = useState<Route>(() => parseRoute());
+    const [intro, setIntro] = useState(() => !introSeen());
     const [lang, setLang] = useState<Lang>(() => readLang());
     const t = T[lang];
     const [splash, setSplash] = useState(true);
@@ -4375,6 +4382,7 @@ export function App() {
                     onLesson={(sid, lid) => go({ dash: false, subject: sid, lesson: lid, mode: route.mode })}
                 />
             )}
+            {intro && <Intro lang={lang} onDone={() => setIntro(false)} />}
             <div
                 className="p2-wrap"
                 key={`${route.mode}-${route.subject || 'home'}-${route.lesson || ''}-${route.stage || ''}-${route.exam || ''}-${lang}`}
