@@ -371,7 +371,7 @@ function ExamView({ exam, lang, onBack }: { exam: Exam; lang: Lang; onBack: () =
                     <Bar done={answered} total={items.length} />
                     <p className="p2-xr-count">{t.examProgress(answered, items.length)}</p>
 
-                    <section className="p2-card p2-xq">
+                    <section className="p2-card p2-xq" key={idx}>
                         <p className="p2-xq-sec">{q.sec}</p>
                         <div className="p2-xq-head">
                             <span className="p2-q-num">{idx + 1}</span>

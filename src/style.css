@@ -6949,3 +6949,103 @@ body,
 .p2-nav {
     transition: background-color 0.28s var(--p2-ease), color 0.28s var(--p2-ease), border-color 0.28s var(--p2-ease);
 }
+
+/* =======================================================================
+   Layer 11 — motion slice 2: press feedback, question transitions,
+   planner completion, quiet avatar idle, ambient light.
+   ======================================================================= */
+
+/* press feedback: touch gets a small, quick squash; desktop keeps hover */
+@media (prefers-reduced-motion: no-preference) {
+    .p2-btn,
+    .p2-btn-ghost,
+    .p2-subj,
+    .p2-xcard,
+    .p2-game-card,
+    .p2-saved-item,
+    .p2-opt,
+    .p2-nav-btn,
+    .p2-menu-pill,
+    .p2-style-pill,
+    .p2-chip,
+    .p2-flash-card,
+    .p2-saved-star,
+    .p2-q-star {
+        transition:
+            transform 0.14s var(--p2-ease),
+            background-color var(--t-card),
+            border-color var(--t-card),
+            box-shadow var(--t-card),
+            color var(--t-card);
+    }
+    .p2-btn:active,
+    .p2-btn-ghost:active,
+    .p2-menu-pill:active,
+    .p2-style-pill:active,
+    .p2-chip:active,
+    .p2-saved-star:active,
+    .p2-q-star:active { transform: scale(0.97); }
+    .p2-subj:active,
+    .p2-xcard:active,
+    .p2-game-card:active,
+    .p2-saved-item:active,
+    .p2-opt:active,
+    .p2-flash-card:active { transform: scale(0.992); }
+    .p2-nav-btn:active .p2-nav-ico { transform: scale(0.92); }
+}
+
+/* disabled controls read as disabled and do not animate */
+.p2-btn:disabled,
+.p2-btn-ghost:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* exam: each question slides in, and a picked option lands with a tiny settle */
+@media (prefers-reduced-motion: no-preference) {
+    .p2-xq { animation: p2-q-in 0.24s var(--p2-ease) both; }
+    .p2-opt.is-picked { animation: p2-pick 0.2s var(--p2-ease); }
+    .p2-plan-dot.is-on { animation: p2-dot-pop 0.32s var(--p2-ease); }
+    .p2-badge.is-on .p2-badge-ico { animation: p2-dot-pop 0.32s var(--p2-ease); }
+}
+@keyframes p2-q-in {
+    from { opacity: 0; transform: translateX(6px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes p2-pick {
+    0% { transform: scale(0.985); }
+    60% { transform: scale(1.006); }
+    100% { transform: scale(1); }
+}
+@keyframes p2-dot-pop {
+    0% { transform: scale(0.4); opacity: 0.4; }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* the character breathes very slightly; only the hero, only transforms */
+@media (prefers-reduced-motion: no-preference) {
+    .p2-hero-avatar {
+        animation: p2-breathe 7s ease-in-out infinite;
+    }
+}
+@keyframes p2-breathe {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+/* ambient light: the hero glow breathes instead of any permanent repaint loop */
+@media (prefers-reduced-motion: no-preference) {
+    .p2-hero-glow { animation: p2-ambient 11s ease-in-out infinite; }
+}
+@keyframes p2-ambient {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 0.72; }
+}
+:root[data-p2-style='senior'] .p2-hero-avatar,
+:root[data-p2-style='senior'] .p2-hero-glow { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .p2-hero-avatar,
+    .p2-hero-glow { animation: none; }
+}
