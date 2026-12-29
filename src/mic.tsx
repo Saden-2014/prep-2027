@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * Dictation for written answers using the browser's own speech recognition.
- * The button is always visible: when the browser cannot dictate we say so
- * instead of leaving a dead button, and every failure gets a short message.
+ * The button is always visible and every failure says why in plain Arabic.
+ * We never pre-ask for the microphone with getUserMedia: on Android Chrome the
+ * recognition engine raises its own prompt, and an extra prompt was swallowing
+ * the whole flow when it was dismissed.
  */
 
-type SREvent = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+type SREvent = { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }>; resultIndex?: number };
 type SRError = { error?: string };
 
 type SR = {
@@ -31,32 +33,40 @@ function engine(): (new () => SR) | null {
 const MSG = {
     ar: {
         unsupported: 'الكتابة بالكلام مش متاحة في المتصفح ده. افتح الموقع من كروم أو اكتب الإجابة.',
+        inApp: 'أنت فاتح الموقع من جوه تطبيق. افتحه من كروم (أو سفاري على الآيفون) عشان المايك يشتغل.',
         insecure: 'المايك بيشتغل على https بس. افتح الموقع من كروم.',
         denied: 'لازم تسمح للموقع باستخدام المايك من إعدادات المتصفح، وبعدين جرّب تاني.',
         noMic: 'مفيش مايك متاح على الجهاز.',
         noSpeech: 'ماسمعتش حاجة — دوس على المايك واتكلم تاني.',
         network: 'التعرف على الكلام محتاج اتصال بالإنترنت.',
+        aborted: 'اتلغى التسجيل.',
         generic: 'حصلت مشكلة في المايك. جرّب تاني.',
         listening: 'بيسمع… اتكلم دلوقتي',
+        stopping: 'ثانية واحدة…',
     },
     en: {
         unsupported: 'Dictation is not available in this browser. Open the site in Chrome or type your answer.',
+        inApp: 'You opened this inside an app. Open it in Chrome (or Safari on iPhone) so the microphone works.',
         insecure: 'The microphone needs https. Open the site in Chrome.',
         denied: 'Allow the microphone for this site in your browser settings, then try again.',
         noMic: 'No microphone is available on this device.',
         noSpeech: 'I did not hear anything - tap the mic and speak again.',
         network: 'Speech recognition needs an internet connection.',
+        aborted: 'Recording was cancelled.',
         generic: 'Something went wrong with the microphone. Try again.',
         listening: 'Listening… speak now',
+        stopping: 'One moment…',
     },
 } as const;
 
 export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onText: (t: string) => void; disabled?: boolean }) {
     const [on, setOn] = useState(false);
     const [msg, setMsg] = useState<string>('');
+    const [code, setCode] = useState<string>('');
     const rec = useRef<SR | null>(null);
     const t = MSG[lang];
     const supported = typeof window !== 'undefined' && !!engine();
+    const inApp = typeof navigator !== 'undefined' && /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter/i.test(navigator.userAgent || '');
 
     useEffect(() => {
         return () => {
@@ -70,68 +80,62 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
 
     useEffect(() => {
         if (!msg || on) return;
-        const id = window.setTimeout(() => setMsg(''), 6000);
+        const id = window.setTimeout(() => setMsg(''), 7000);
         return () => window.clearTimeout(id);
     }, [msg, on]);
 
-    const fail = (code?: string) => {
+    const fail = (raw?: string) => {
         setOn(false);
-        if (code === 'not-allowed' || code === 'service-not-allowed') setMsg(t.denied);
-        else if (code === 'audio-capture') setMsg(t.noMic);
-        else if (code === 'no-speech') setMsg(t.noSpeech);
-        else if (code === 'network') setMsg(t.network);
+        setCode(raw || '');
+        if (raw === 'not-allowed' || raw === 'service-not-allowed') setMsg(t.denied);
+        else if (raw === 'audio-capture') setMsg(t.noMic);
+        else if (raw === 'no-speech') setMsg(t.noSpeech);
+        else if (raw === 'network') setMsg(t.network);
+        else if (raw === 'aborted') setMsg(t.aborted);
         else setMsg(t.generic);
     };
 
     const stop = () => {
+        setMsg(t.stopping);
         try {
             rec.current?.stop();
         } catch (e) {
             /* ignore */
         }
-        setOn(false);
     };
 
-    const start = async () => {
+    const start = () => {
         if (typeof window !== 'undefined' && !window.isSecureContext) {
             setMsg(t.insecure);
             return;
         }
         const Ctor = engine();
         if (!Ctor) {
-            setMsg(t.unsupported);
+            setMsg(inApp ? t.inApp : t.unsupported);
             return;
-        }
-        // Ask for the microphone first so the browser shows its permission prompt
-        // and we learn the real reason when it is blocked.
-        const md = navigator.mediaDevices;
-        if (md && md.getUserMedia) {
-            try {
-                const stream = await md.getUserMedia({ audio: true });
-                stream.getTracks().forEach((tr) => tr.stop());
-            } catch (e) {
-                const name = (e as { name?: string }).name || '';
-                setMsg(name === 'NotAllowedError' || name === 'SecurityError' ? t.denied : name === 'NotFoundError' ? t.noMic : t.generic);
-                return;
-            }
         }
         const r = new Ctor();
         r.lang = lang === 'ar' ? 'ar-EG' : 'en-US';
         r.continuous = false;
-        r.interimResults = false;
+        r.interimResults = true;
         r.maxAlternatives = 1;
         r.onstart = () => {
             setOn(true);
+            setCode('');
             setMsg(t.listening);
         };
         r.onresult = (e) => {
-            let text = '';
-            for (let i = 0; i < e.results.length; i += 1) text += e.results[i][0].transcript;
-            if (text.trim()) {
-                onText(text.trim());
+            let finalText = '';
+            let interim = '';
+            for (let i = 0; i < e.results.length; i += 1) {
+                const alt = e.results[i][0];
+                if (e.results[i].isFinal === false) interim += alt.transcript;
+                else finalText += alt.transcript;
+            }
+            if (interim.trim()) setMsg(interim.trim());
+            if (finalText.trim()) {
+                onText(finalText.trim());
                 setMsg('');
-            } else {
-                setMsg(t.noSpeech);
             }
         };
         r.onerror = (e) => fail(e?.error);
@@ -142,13 +146,13 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
             setOn(true);
             setMsg(t.listening);
         } catch (e) {
-            fail((e as { name?: string }).name === 'InvalidStateError' ? 'generic' : undefined);
+            fail((e as { name?: string }).name === 'InvalidStateError' ? 'busy' : undefined);
         }
     };
 
     const toggle = () => {
         if (on) stop();
-        else void start();
+        else start();
     };
 
     return (
@@ -161,8 +165,10 @@ export function MicButton({ lang, onText, disabled }: { lang: 'ar' | 'en'; onTex
                 aria-pressed={on}
                 aria-label={lang === 'ar' ? 'اكتب بالكلام' : 'Dictate your answer'}
                 title={lang === 'ar' ? 'اكتب بالكلام' : 'Dictate your answer'}
+                data-mic-state={on ? 'listening' : 'idle'}
+                data-mic-code={code}
             >
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                     <path
                         d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6"
                         fill="none"

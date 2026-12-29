@@ -1142,11 +1142,8 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
                 </p>
             )}
 
-            {submitted && isChoice && picked !== null && picked === correct && (
-                <Reaction kind="correct" />
-            )}
-
-            {submitted && isChoice && picked !== null && picked !== correct && <Reaction kind="wrong" />}
+            {isChoice && picked !== null && picked === correct && <Reaction kind="correct" />}
+            {isChoice && picked !== null && picked !== correct && <Reaction kind="wrong" />}
 
             {!isChoice && (
                 <div className="p2-answer-box">
@@ -1186,7 +1183,7 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
                 </button>
             )}
 
-            {submitted && !isChoice && (
+            {!isChoice && (locked || graded !== null) && (
                 <Reaction kind={graded !== null ? (graded >= 0.6 ? 'correct' : 'wrong') : 'done'} />
             )}
 

@@ -5752,3 +5752,7 @@ a.p2-auth-btn {
     border-color: color-mix(in srgb, var(--p2-cta1) 70%, transparent);
     color: var(--p2-cta1);
 }
+
+/* a finger-sized dictation button, always above the field */
+.p2-mic { width: 36px; height: 36px; inset-inline-end: 6px; bottom: 6px; z-index: 3; touch-action: manipulation; }
+.p2-input-answer { padding-inline-end: 48px; }
