@@ -4967,10 +4967,12 @@ function BottomNav({
     const t = T[lang];
     const items: { id: 'home' | 'subjects' | 'progress' | 'exams' | 'plan'; label: string; glyph: string; on: () => void }[] = [
         { id: 'home', label: t.navHome, glyph: '⌂', on: onHome },
-        { id: 'subjects', label: t.navSubjects, glyph: '▤', on: onSubjects },
         { id: 'plan', label: t.navPlan, glyph: '▦', on: onPlan },
         { id: 'progress', label: t.navProgress, glyph: '◧', on: onProgress },
         { id: 'exams', label: t.navExams, glyph: '◈', on: onExams },
+        /* المواد opens a menu, not a page, so it sits last: the swipe ring
+           walks the four page tabs in this same order. */
+        { id: 'subjects', label: t.navSubjects, glyph: '▤', on: onSubjects },
     ];
     return (
         <nav className="p2-nav" dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-label={t.navHome}>

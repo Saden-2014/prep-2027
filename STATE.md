@@ -276,3 +276,7 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - Filled blue: `#1685F8` gave white small text 3.66:1 (fails AA). Light `.p2-btn` / `.p2-auth-go` now `#0f6fd1` = 4.98:1, hover `#0c60b6` = 6.24:1. Accent blue stays for non-text uses.
 - Fonts: added self-hosted Inter (latin + latin-ext) and Noto Sans Arabic (arabic + latin) as variable woff2 with `font-display: swap`; stacks are Inter → Noto Sans Arabic → system. IBM Plex files still ship as the older stack's fallback. No network font requests, no new dependency.
 - Verified live at 360 / 390 / 430 / tablet / desktop, both languages: no horizontal overflow, nav one row, nav bottom == viewport bottom. Desktop hides the bar (sidebar shell) as before.
+
+## Bar order: المواد last
+- Subjects moves to the last slot because it opens a menu rather than a page; the swipe ring walks home → planner → progress → exams in that same order and skips the menu tab. Nothing deleted, the tab still opens «كل المواد / All subjects».
+- Desktop (>=980px) has no bottom bar at all: `.p2-nav` is display:none and the shell is a 272px rail fixed under the 65px top bar, inline-start (right in Arabic, left in English), holding the subject list with search, per-subject progress and expandable units/lessons.
