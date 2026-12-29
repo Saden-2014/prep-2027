@@ -284,3 +284,7 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 ## P1: desktop content width
 - `.p2-wrap` was capped at 760px inside a 1008px column at 1280, leaving dead margins. Now: no cap from 1100px with 28px inline padding (fills the column), and from 1560px a 1240px cap centred in the space left by the rail. Prose is capped at 78ch so lines stay readable.
 - Measured: 1280 → 1008px column used; 1440 → 1168; 1920 → 1240 centred at x=340. No horizontal overflow at any width.
+
+## Home search: duplicate removed on desktop
+- The home page renders its own `.p2-search` block (needed on phones, where the subject rail is a drawer). From 980px the rail is permanent and carries the same search, so the home block is hidden there.
+- Verified: one visible search input at 390 (home, y=1037), at 768 (home, y=836) and at 1280 (rail, x=42,y=123).

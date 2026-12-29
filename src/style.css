@@ -7419,3 +7419,11 @@ body,
     /* a lesson reads best in one column; keep the long prose measure in check */
     .p2-lesson-body, .p2-prose { max-width: 78ch; }
 }
+
+/* The home page carries its own search block, which is the only way into search
+   while the subject rail is a drawer. From 980px the rail is always on screen
+   with the same search, so the second one is a duplicate: keep it on phones and
+   tablets, hide it where the rail is permanent. */
+@media (min-width: 980px) {
+    .p2-search { display: none; }
+}
