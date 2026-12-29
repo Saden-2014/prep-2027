@@ -5734,9 +5734,10 @@ a.p2-auth-btn {
 .p2-mic.is-unsupported { opacity: .65; }
 .p2-mic-note {
     position: absolute;
-    inset-inline-end: 6px;
-    bottom: calc(100% + 8px);
-    max-width: min(268px, calc(100% - 12px));
+    position: static;
+    display: block;
+    margin: 6px 0 0;
+    max-width: 100%;
     padding: 7px 10px;
     border-radius: 12px;
     font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
