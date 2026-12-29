@@ -1225,7 +1225,7 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
                 )}
             </div>
 
-            {open && (
+            {submitted && open && (
                 <div className="p2-answer">
                     <p><span className="p2-answer-label">{t.answerLabel} </span>{answerText}</p>
                     {q.e && <p className="p2-answer-note">{q.e}</p>}
@@ -1393,8 +1393,8 @@ function LessonView({
                             <h2 className="p2-h2">{lang === 'ar' ? 'الأسئلة' : 'Questions'}</h2>
                             <p className="p2-notes-hint">
                                 {lang === 'ar'
-                                    ? 'ابدأ بالأسئلة: جاوب ثم اضغط على السؤال لترى الإجابة الصحيحة. الشرح بعدها.'
-                                    : 'Start with the questions: answer, then tap a question to see the answer. The explanation follows.'}
+                                    ? 'جاوب كل الأسئلة الأول، وبعدين دوس «سلّم» عشان تشوف المراجعة والسكور. الشرح بعد كده.'
+                                    : 'Answer every question first, then press Submit to see the review and your score. The explanation comes after.'}
                             </p>
                             <QuestionList lesson={lesson} qs={text.qs} lang={lang} onSubmitted={() => setSubmitted(true)} />
                         </section>
