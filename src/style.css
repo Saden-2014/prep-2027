@@ -5729,3 +5729,26 @@ a.p2-auth-btn {
         animation: none !important;
     }
 }
+
+/* mic feedback bubble + unsupported state */
+.p2-mic.is-unsupported { opacity: .65; }
+.p2-mic-note {
+    position: absolute;
+    inset-inline-end: 6px;
+    bottom: 44px;
+    max-width: min(268px, calc(100% - 12px));
+    padding: 7px 10px;
+    border-radius: 12px;
+    font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+    font-size: .74rem;
+    line-height: 1.35;
+    color: var(--p2-ink);
+    background: color-mix(in srgb, var(--p2-surface2) 92%, #000 8%);
+    border: 1px solid color-mix(in srgb, var(--p2-ac) 40%, transparent);
+    box-shadow: 0 8px 20px rgba(0,0,0,.35);
+    z-index: 4;
+}
+.p2-mic-note.is-live {
+    border-color: color-mix(in srgb, var(--p2-cta1) 70%, transparent);
+    color: var(--p2-cta1);
+}

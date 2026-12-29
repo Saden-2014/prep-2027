@@ -1186,6 +1186,10 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
                 </button>
             )}
 
+            {submitted && !isChoice && (
+                <Reaction kind={graded !== null ? (graded >= 0.6 ? 'correct' : 'wrong') : 'done'} />
+            )}
+
             {!isChoice && graded !== null && (
                 <p className={`p2-q-res ${graded >= 0.6 ? 'is-right' : 'is-wrong'}`}>
                     {t.gradeChip(Math.round(graded * 10) / 10)}
