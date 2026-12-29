@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +57,7 @@ fun LaunchScreen(onDone: () -> Unit) {
     val orbit = remember { Animatable(0f) }
     val bounce = remember { Animatable(0f) }
     val word = remember { Animatable(0f) }
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
 
     LaunchedEffect(Unit) { orbit.animateTo(1f, tween(durationMillis = 1100, easing = LinearEasing)) }
     LaunchedEffect(Unit) {
@@ -83,7 +85,7 @@ fun LaunchScreen(onDone: () -> Unit) {
                 // the dot
                 Box(
                     modifier = Modifier
-                        .offset { IntOffset(0, (-10 * bounce.value).dp.roundToPx()) }
+                        .offset { IntOffset(0, (-10f * bounce.value * density).roundToInt()) }
                         .size(46.dp)
                         .clip(CircleShape)
                         .background(Brush.linearGradient(listOf(Color(0xFF2FD6C4), primary)))
@@ -102,7 +104,7 @@ fun LaunchScreen(onDone: () -> Unit) {
                 }
                 Box(
                     modifier = Modifier
-                        .offset { IntOffset(x.dp.roundToPx(), y.dp.roundToPx()) }
+                        .offset { IntOffset((x * density).roundToInt(), (y * density).roundToInt()) }
                         .size(width = 7.dp, height = 26.dp)
                         .clip(RoundedCornerShape(4.dp))
                         .background(primary)

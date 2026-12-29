@@ -44,7 +44,7 @@ private val Dark = darkColorScheme(
 
 /** Follows the system light/dark setting; the app keeps its own palette in both. */
 @Composable
-fun DahdohyTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun DahdohyTheme(dark: Boolean = isSystemInDarkTheme(), body: @Composable () -> Unit) {
     val scheme = if (dark) Dark else Light
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -55,5 +55,5 @@ fun DahdohyTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () 
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !dark
         }
     }
-    MaterialTheme(colorScheme = scheme, content = content)
+    MaterialTheme(colorScheme = scheme) { body() }
 }

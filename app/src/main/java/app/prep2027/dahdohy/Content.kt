@@ -27,7 +27,7 @@ data class Lesson(
     fun titleFor(arabic: Boolean): String = if (arabic) (titleAr ?: title) else title
 }
 
-data class Unit(val n: Int, val title: String, val titleAr: String?, val lessons: List<Lesson>)
+data class CourseUnit(val n: Int, val title: String, val titleAr: String?, val lessons: List<Lesson>)
 
 data class Subject(
     val id: String,
@@ -36,7 +36,7 @@ data class Subject(
     val glyph: String,
     val accent: String,
     val accent2: String,
-    val units: List<Unit>
+    val units: List<CourseUnit>
 ) {
     fun nameFor(arabic: Boolean): String = if (arabic) nameAr else name
     val lessonCount: Int get() = units.sumOf { it.lessons.size }
@@ -58,7 +58,7 @@ object Content {
         val list = ArrayList<Subject>(arr.length())
         for (i in 0 until arr.length()) {
             val s = arr.getJSONObject(i)
-            val units = ArrayList<Unit>()
+            val units = ArrayList<CourseUnit>()
             val uArr = s.optJSONArray("units") ?: continue
             for (u in 0 until uArr.length()) {
                 val uo = uArr.getJSONObject(u)
@@ -107,7 +107,7 @@ object Content {
                     )
                 }
                 units.add(
-                    Unit(
+                    CourseUnit(
                         n = uo.optInt("n"),
                         title = uo.optString("title"),
                         titleAr = uo.optString("titleAr").ifEmpty { null },
