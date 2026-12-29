@@ -617,4 +617,203 @@ export const englishUnitsP4: Unit[] = [
             },
         ],
     },
+    {
+        n: 4,
+        title: 'Egypt, My Homeland',
+        blurb: 'Famous places in Egypt, a tour with Ali, places in our city, prepositions of place, numbers up to a billion, /p/ and /b/, a blog post and a travel leaflet',
+        lessons: [
+            {
+                id: 'u4l1',
+                n: 'Lesson 1',
+                title: 'Famous Places in Egypt',
+                titleAr: 'أماكن مشهورة في مصر',
+                terms: [
+                    { t: 'Pyramids', d: 'the giant stone buildings near Cairo that people built long ago' },
+                    { t: 'oasis', d: 'a place in the desert where there is water and trees' },
+                    { t: 'bazaar', d: 'a busy market where people buy gifts and things' },
+                ],
+                secs: [
+                    { h: 'Places to know', p: [
+                        'In which country can you find the Pyramids of Giza? In Egypt.',
+                        'The Siwa Oasis has lots of trees and water. The Nile River is a very long river in Egypt. The Cairo Tower is very tall and we can see Cairo from the top.',
+                        'We go to Khan Al-Khalili Bazaar to buy gifts, and the Egyptian Museum is full of history and treasures. People used giant stones to build the Pyramids.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'The Siwa ... has lots of trees and water.', o: ['Oasis', 'Tower', 'Museum', 'Bazaar'], a: 0, e: 'An oasis has water and trees in the desert.' },
+                    { k: 'mcq', q: 'The ... River is a very long river in Egypt.', o: ['Nile', 'Cairo', 'Siwa', 'Sinai'], a: 0, e: 'The Nile is the long river of Egypt.' },
+                    { k: 'mcq', q: 'The Cairo ... is very tall. We can see Cairo from the top.', o: ['Tower', 'Museum', 'Oasis', 'Bazaar'], a: 0, e: 'The Cairo Tower is tall.' },
+                    { k: 'mcq', q: 'We go to Khan Al-Khalili to ...', o: ['buy gifts', 'ride camels', 'see the sea', 'climb mountains'], a: 0, e: 'It is a busy bazaar.' },
+                    { k: 'mcq', q: 'Which place is a busy market?', o: ['Khan Al-Khalili Bazaar', 'The Pyramids', 'The Nile River', 'The Egyptian Museum'], a: 0, e: 'A bazaar is a market.' },
+                    { k: 'mcq', q: 'We get water from ...', o: ['the Nile River', 'the Egyptian Museum', 'the Cairo Tower', 'the bazaar'], a: 0, e: 'The Nile gives Egypt its water.' },
+                    { k: 'tf', q: 'The Egyptian Museum is full of history and treasures.', a: true, e: 'It has many treasures to see.' },
+                ],
+            },
+            {
+                id: 'u4l2',
+                n: 'Lesson 2',
+                title: 'Exploring Egypt with Ali',
+                titleAr: 'نستكشف مصر مع علي',
+                terms: [
+                    { t: 'tour guide', d: 'a person who shows visitors the famous places' },
+                    { t: 'tourists', d: 'people who travel to visit a place' },
+                    { t: 'treasures', d: 'valuable and beautiful old things' },
+                ],
+                secs: [
+                    { h: 'At the Pyramids', p: [
+                        'Ali works as a tour guide in Egypt and welcomes John, who is visiting Egypt for the first time.',
+                        'The Pyramids are very nice and tourists take many pictures there. John asks if he can ride a camel, and Ali says yes: many people ride camels near the Pyramids.',
+                        'After the Pyramids they can visit the Egyptian Museum, which has many treasures and history. Then they can go to Khan Al-Khalili to buy gifts.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Who is Ali?', o: ['A tour guide in Egypt', 'A tourist from England', 'A teacher', 'A doctor'], a: 0, e: 'He says: I work as a tour guide in Egypt.' },
+                    { k: 'mcq', q: 'What do tourists do at the Pyramids?', o: ['They take many pictures', 'They swim', 'They buy clothes', 'They sleep'], a: 0, e: 'Tourists take many pictures there.' },
+                    { k: 'mcq', q: 'What will Ali and John visit after the Pyramids?', o: ['The Egyptian Museum', 'The Cairo Tower', 'The Nile', 'Siwa Oasis'], a: 0, e: 'It has many treasures and history.' },
+                    { k: 'mcq', q: 'Where will they go to buy gifts?', o: ['Khan Al-Khalili', 'The museum', 'The Pyramids', 'The airport'], a: 0, e: 'Khan Al-Khalili is a bazaar for gifts.' },
+                    { k: 'mcq', q: 'Can John ride a camel near the Pyramids?', o: ['Yes, many people ride camels there', 'No, camels are not allowed', 'Only at night', 'Only in the museum'], a: 0, e: 'Ali says it is fun and many people do it.' },
+                    { k: 'tf', q: 'It is John\'s first time in Egypt.', a: true, e: 'He says so when they meet.' },
+                    { k: 'fill', q: 'The Egyptian Museum has many ... to see.', a: 'treasures', e: 'It has treasures and history.' },
+                ],
+            },
+            {
+                id: 'u4l3',
+                n: 'Lesson 3',
+                title: 'The Places We Go in Our City',
+                titleAr: 'أماكن في مدينتنا',
+                terms: [
+                    { t: 'borrow', d: 'to take a book from the library and return it later' },
+                    { t: 'post office', d: 'the place where people send letters and packages' },
+                    { t: 'museum', d: 'a place with treasures that teach us about history' },
+                ],
+                secs: [
+                    { h: 'Important places', p: [
+                        'Our city has many important places that help people every day. One important place is the school: students go there to learn and meet friends, and the library has many books to read or borrow.',
+                        'Another important place is the hospital, where doctors and nurses help sick people feel better. Next to the hospital is the post office, where people send letters and packages to stay connected.',
+                        'The shopping mall has many stores and restaurants, and people buy things and eat there. Behind it is a museum with treasures that teach us about our history. These places make our city a great place to live.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Why is the school important?', o: ['Students learn and meet friends there', 'People send letters there', 'Doctors work there', 'People buy food there'], a: 0, e: 'It is where students learn.' },
+                    { k: 'mcq', q: 'Where can we borrow a book?', o: ['The library', 'The museum', 'The post office', 'The mall'], a: 0, e: 'The library has books to read or borrow.' },
+                    { k: 'mcq', q: 'How do hospitals make people feel better?', o: ['Doctors and nurses help sick people', 'They sell medicine only', 'They send letters', 'They sell books'], a: 0, e: 'Doctors and nurses work there.' },
+                    { k: 'mcq', q: 'Where do people send letters and packages?', o: ['The post office', 'The library', 'The mall', 'The museum'], a: 0, e: 'The post office keeps people connected.' },
+                    { k: 'mcq', q: 'What is behind the shopping mall?', o: ['A museum', 'A school', 'A hospital', 'A post office'], a: 0, e: 'The museum is behind the mall.' },
+                    { k: 'tf', q: 'The shopping mall has stores and restaurants.', a: true, e: 'People buy things and eat there.' },
+                    { k: 'fill', q: 'Students can ... books from the library.', a: 'borrow', e: 'Borrow means take and return later.' },
+                ],
+            },
+            {
+                id: 'u4l4',
+                n: 'Lesson 4',
+                title: 'Language in use: Prepositions of Place',
+                titleAr: 'حروف الجر للمكان',
+                terms: [
+                    { t: 'in / on', d: 'the cat is in the box, the cat is on the box' },
+                    { t: 'behind / in front of', d: 'at the back of something or at its front' },
+                    { t: 'between / next to', d: 'in the middle of two things, or beside one thing' },
+                ],
+                secs: [
+                    { h: 'Where is it?', p: [
+                        'Prepositions of place show where things are: in, on, in front of, behind, next to, between.',
+                        'Examples from the book: the cat is in the box, the cat is on the box, the cat is in front of the box, the cat is behind the box, the cat is next to the box, the cat is between the boxes.',
+                        'We use them to describe rooms too: the picture is on the wall, the cat is next to the blue chair, the toy car is under the table, the lamp is in front of the TV.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'The cat is ... the box (inside it).', o: ['in', 'on', 'behind', 'between'], a: 0, e: 'In means inside.' },
+                    { k: 'mcq', q: 'The picture is ... the wall.', o: ['on', 'in', 'between', 'under'], a: 0, e: 'We say on the wall.' },
+                    { k: 'mcq', q: 'I couldn\'t see the cat because it was ... the boxes.', o: ['behind', 'on', 'next to', 'in front of'], a: 0, e: 'Behind hides it from you.' },
+                    { k: 'mcq', q: 'The cat is ... the two boxes.', o: ['between', 'in', 'on', 'under'], a: 0, e: 'Between is in the middle of two things.' },
+                    { k: 'mcq', q: 'The lamp is ... the TV.', o: ['in front of', 'between', 'on', 'in'], a: 0, e: 'In front of means before it.' },
+                    { k: 'fill', q: 'The cat is ... the box. (on top of it)', a: 'on', e: 'On means on top.' },
+                    { k: 'tf', q: 'Next to means beside something.', a: true, e: 'Next to and beside mean the same.' },
+                ],
+            },
+            {
+                id: 'u4l5',
+                n: 'Lesson 5',
+                title: 'Numbers up to a Billion',
+                titleAr: 'الأعداد حتى المليار',
+                terms: [
+                    { t: 'a billion', d: 'a thousand million: 1,000,000,000' },
+                    { t: 'a million', d: 'a thousand thousand: 1,000,000' },
+                ],
+                secs: [
+                    { h: 'Reading big numbers', p: [
+                        'A billion is a thousand million. In 1980 the population of China reached about 1,000,000,000, which means 1 billion people.',
+                        'If we need to say the number 8,199,590,341, we say: Eight billion, one hundred ninety-nine million, five hundred ninety thousand, three hundred and forty-one.',
+                        '4,000 is four thousand. 73,000,000 is seventy-three million. 7,000,000,000 is seven billion.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'A billion is ...', o: ['a thousand million', 'a hundred thousand', 'a thousand', 'ten million'], a: 0, e: 'A billion = 1,000 million.' },
+                    { k: 'mcq', q: '1,000,000 is ...', o: ['one million', 'one billion', 'one thousand', 'ten thousand'], a: 0, e: 'Six zeros make a million.' },
+                    { k: 'tf', q: '4,000 is four thousand.', a: true, e: 'That is how we read it.' },
+                    { k: 'tf', q: '7,000,000,000 is seven hundred billion.', a: false, e: 'It is seven billion.' },
+                    { k: 'mcq', q: 'How do we read 73,000,000?', o: ['Seventy-three million', 'Seventy-three billion', 'Seventy-three thousand', 'Seven million'], a: 0, e: 'Million comes after thousands.' },
+                    { k: 'fill', q: '8,199,590,341 starts with "Eight ...".', a: 'billion', e: 'The first group is billions.' },
+                    { k: 'mcq', q: 'The population of China in 1980 reached about ...', o: ['1 billion', '1 million', '1 thousand', '10 billion'], a: 0, e: 'About 1,000,000,000 people.' },
+                ],
+            },
+            {
+                id: 'u4l6',
+                n: 'Lesson 6',
+                title: 'Phonics: /p/ and /b/',
+                titleAr: 'صوتا p و b',
+                terms: [
+                    { t: '/p/', d: 'voiceless: press your lips together and blow out air, like pear' },
+                    { t: '/b/', d: 'voiced: press your lips together and use your voice, like bear' },
+                ],
+                secs: [
+                    { h: 'Voiceless and voiced', p: [
+                        'The letter p is voiceless. To say it, press your lips together and blow out air.',
+                        'The letter b is voiced. To say it, press your lips together and use your voice.',
+                        'Pairs in the book: bear and pear, pin and bin, pond and bond, beak and peak, ban and pan, bat and pat.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Which word starts with /b/?', o: ['bear', 'pear', 'pan', 'pond'], a: 0, e: 'Bear is voiced: /b/.' },
+                    { k: 'mcq', q: 'Which word starts with /p/?', o: ['pear', 'bear', 'bin', 'bat'], a: 0, e: 'Pear is voiceless: /p/.' },
+                    { k: 'mcq', q: 'The ducks swim in the ...', o: ['pond', 'bond', 'bin', 'peak'], a: 0, e: 'Pond starts with /p/.' },
+                    { k: 'mcq', q: 'We throw our trash in the ...', o: ['bin', 'pin', 'pan', 'pat'], a: 0, e: 'Bin starts with /b/.' },
+                    { k: 'tf', q: 'The letter b is voiced.', a: true, e: 'We use our voice for /b/.' },
+                    { k: 'tf', q: 'The letter p is voiced.', a: false, e: 'The letter p is voiceless.' },
+                    { k: 'fill', q: 'Mom cooks eggs in the ... .', a: 'pan', e: 'Pan starts with /p/.' },
+                ],
+            },
+            {
+                id: 'u4l7',
+                n: 'Lesson 7',
+                title: 'Writing: A Blog Post and a Leaflet',
+                titleAr: 'كتابة: تدوينة وبروشور',
+                terms: [
+                    { t: 'blog post', d: 'a short text on the internet about a place or an experience' },
+                    { t: 'leaflet', d: 'a small page that gives information and invites people to visit a place' },
+                    { t: 'call to action', d: 'an invitation at the end of a leaflet, like Book now' },
+                ],
+                secs: [
+                    { h: 'A good blog has', p: [
+                        'A good blog post has a clear title, the writer\'s name, a date, pictures or drawings, interesting details and descriptive words.',
+                        'Tarek\'s blog post is called A Visit to St. Catherine Mountain, dated March 15, 2024. Many tourists visit St. Catherine Mountain in South Sinai, Egypt. They wake up early to climb and wear warm clothes because it is cold.',
+                        'Along the way they see colourful rocks and small plants, and some take pictures. At the top they visit the old monastery and learn about its history. St. Catherine is a popular place for nature, adventure and fun with friends and family.',
+                    ] },
+                    { h: 'A leaflet', p: [
+                        'A leaflet has a main heading (the big title at the top), sub-headings (the smaller titles), images, a detailed description with reasons to visit and advice on what to expect, and a call to action such as Book now.',
+                        'The leaflet in the book is Welcome to the Siwa Oasis! Its sub-headings are Places to see (Salt Lake, Desert sunset), Local food (sweet dates, good olive oil) and What to wear (summer clothes in the day, a jacket at night).',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Where is St. Catherine Mountain?', o: ['South Sinai, Egypt', 'North Egypt', 'Cairo, Egypt', 'Siwa'], a: 0, e: 'The blog says South Sinai.' },
+                    { k: 'mcq', q: 'What do tourists do at the old monastery?', o: ['They learn about its history', 'They sleep', 'They play football', 'They swim'], a: 0, e: 'They learn about history there.' },
+                    { k: 'mcq', q: 'How is the weather in the morning?', o: ['Cold', 'Hot', 'Rainy', 'Windy and warm'], a: 0, e: 'Tourists wear warm clothes because it is cold.' },
+                    { k: 'mcq', q: 'What tells readers what the blog post is about?', o: ['The title', 'The date', 'The pictures', 'The name'], a: 0, e: 'The title names the topic.' },
+                    { k: 'mcq', q: 'What is a call to action in a leaflet?', o: ['An invitation like Book now', 'A sub-heading', 'A picture', 'A phone number only'], a: 0, e: 'It invites the reader to act.' },
+                    { k: 'mcq', q: 'In the Siwa leaflet, what should you wear at night?', o: ['A jacket', 'Summer clothes', 'A coat and boots', 'Nothing special'], a: 0, e: 'Summer clothes in the day, a jacket at night.' },
+                    { k: 'tf', q: 'A good blog post has a title, a writer\'s name and a date.', a: true, e: 'They are the first three points in the book.' },
+                    { k: 'why', q: 'Why do people visit places like St. Catherine Mountain?', a: 'Because they are popular places for nature, adventure and fun with friends and family, and people learn about history and enjoy the natural world.' },
+                ],
+            },
+        ],
+    },
 ];
