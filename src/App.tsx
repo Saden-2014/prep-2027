@@ -5009,6 +5009,53 @@ export function App() {
         window.scrollTo(0, 0);
     }, [route.subject, route.lesson, route.mode]);
 
+    /* Motion system: cards below the fold reveal once as they enter the
+       viewport, with a short stagger. One IntersectionObserver per screen,
+       disconnected on the next navigation, and skipped entirely when the
+       student asked for reduced motion. */
+    useEffect(() => {
+        try {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        } catch (e) {
+            return;
+        }
+        const selector =
+            '.p2-view .p2-card, .p2-view .p2-subj, .p2-view .p2-saved-item, .p2-view .p2-xcard, .p2-view .p2-plan-day, .p2-view .p2-game-card, .p2-view .p2-flash-card, .p2-view .p2-badge, .p2-view .p2-xq, .p2-view .p2-xrev-i, .p2-view .p2-mist';
+        const below = Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
+            (el) => el.getBoundingClientRect().top > window.innerHeight * 0.85,
+        );
+        if (!below.length) return;
+        below.forEach((el, i) => el.style.setProperty('--p2-stagger', `${Math.min(i, 8) * 45}ms`));
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('p2-inv');
+                        io.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.06, rootMargin: '0px 0px -6% 0px' },
+        );
+        below.forEach((el) => io.observe(el));
+        return () => io.disconnect();
+    }, [
+        route.subject,
+        route.lesson,
+        route.mode,
+        route.dash,
+        route.saved,
+        route.cards,
+        route.plan,
+        route.games,
+        route.mistakes,
+        route.report,
+        route.books,
+        route.quick,
+        route.daily,
+        lang,
+    ]);
+
     useEffect(() => {
         setSoundEnabled(sound);
     }, [sound]);

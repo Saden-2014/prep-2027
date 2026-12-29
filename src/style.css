@@ -6873,3 +6873,79 @@ textarea:focus:not(:focus-visible) {
     background: color-mix(in srgb, var(--p2-ac) 70%, transparent);
     border-color: color-mix(in srgb, var(--p2-ac) 60%, transparent);
 }
+
+/* =======================================================================
+   Layer 10 — one motion system. Short, transform/opacity only, and off
+   whenever the student asked for reduced motion.
+   ======================================================================= */
+
+/* page transition: a quiet fade + 8px slide on every route change */
+@media (prefers-reduced-motion: no-preference) {
+    .p2-view {
+        animation: p2-page-in 0.26s var(--p2-ease) both;
+    }
+}
+@keyframes p2-page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* scroll reveal, added once per element by the IntersectionObserver */
+@media (prefers-reduced-motion: no-preference) {
+    .p2-inv {
+        animation: p2-inv-in 0.42s var(--p2-ease) both;
+        animation-delay: var(--p2-stagger, 0ms);
+    }
+}
+@keyframes p2-inv-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* progress ring draws itself once instead of snapping to the value */
+@media (prefers-reduced-motion: no-preference) {
+    .p2-ring-fg {
+        animation: p2-ring-in 0.9s var(--p2-ease) both;
+    }
+}
+@keyframes p2-ring-in {
+    from { stroke-dasharray: 0 113; }
+}
+
+/* bottom nav: an indicator that slides between tabs instead of blinking */
+.p2-nav-btn {
+    position: relative;
+    transition: color var(--t-card), transform var(--t-card);
+}
+.p2-nav-btn::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 26px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--av-a, var(--p2-ac));
+    opacity: 0;
+    transform: translate(-50%, -4px) scaleX(0.4);
+    transition: opacity var(--t-card), transform var(--t-card);
+}
+.p2-nav-btn.is-on::before {
+    opacity: 1;
+    transform: translate(-50%, 0) scaleX(1);
+}
+.p2-nav-btn.is-on .p2-nav-ico { transform: translateY(-1px) scale(1.06); }
+.p2-nav-btn .p2-nav-ico { transition: transform var(--t-card); }
+.p2-nav {
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+}
+
+/* theme switch glides instead of snapping */
+html,
+body,
+.p2-view,
+.p2-card,
+.p2-subj,
+.p2-nav {
+    transition: background-color 0.28s var(--p2-ease), color 0.28s var(--p2-ease), border-color 0.28s var(--p2-ease);
+}
