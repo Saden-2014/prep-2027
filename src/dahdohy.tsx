@@ -120,7 +120,9 @@ export function StickerGallery({ lang }: { lang: Lang }) {
                     <h3 className="p2-stickgal-h">{lang === 'ar' ? g.ar : g.en}</h3>
                     <div className="p2-stickgal-row">
                         {g.rows.map((r) => (
-                            <StickerCard key={r.text} row={r} w={104} />
+                            <div key={r.text} className="p2-stickgal-cell">
+                                <StickerCard row={r} w={104} />
+                            </div>
                         ))}
                     </div>
                 </section>

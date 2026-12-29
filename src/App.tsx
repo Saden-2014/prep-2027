@@ -8,7 +8,6 @@ import { THEMES, readThemeId, saveThemeId, type ThemeId } from './themes';
 import { Cheer } from './cheer';
 import { Intro, StickerGallery, introSeen, Reaction } from './dahdohy';
 import { MicButton } from './mic';
-import { subjectKeyFromLesson } from './cheer';
 import { isSubmitted, markSubmitted } from './submit';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
 import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
@@ -1144,10 +1143,7 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
             )}
 
             {submitted && isChoice && picked !== null && picked === correct && (
-                <div className="p2-react-row">
-                    <Cheer moment="correct" lang={lang} subject={subjectKeyFromLesson(lessonId)} />
-                    <Reaction kind="correct" />
-                </div>
+                <Reaction kind="correct" />
             )}
 
             {submitted && isChoice && picked !== null && picked !== correct && <Reaction kind="wrong" />}
@@ -1484,7 +1480,6 @@ function LessonView({
                             <p className="p2-done-score">
                                 {t.scoreLabel(st.right, st.total)} · {Math.round((st.right / st.total) * 100)}%
                             </p>
-                            <Cheer moment="lessonDone" lang={lang} grade={subject.id.startsWith('p4-') ? 'p4' : undefined} />
                             <Reaction kind="done" />
                             <p className="p2-done-note">{t.lessonDoneNote}</p>
                             <div className="p2-done-actions">
