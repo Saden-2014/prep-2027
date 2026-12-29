@@ -177,7 +177,7 @@ fun WelcomeScreen(onHelp: () -> Unit, onAlone: () -> Unit) {
 /* ---------------- home ---------------- */
 
 @Composable
-fun HomeScreen(onSubject: (String) -> Unit) {
+fun HomeScreen(snapshot: Snapshot, onSubject: (String) -> Unit) {
     val context = LocalContext.current
     val subjects = remember { Content.subjects(context) }
     val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
@@ -204,13 +204,13 @@ fun HomeScreen(onSubject: (String) -> Unit) {
             )
         }
         items(subjects, key = { it.id }) { s ->
-            SubjectCard(s, arabic) { onSubject(s.id) }
+            SubjectCard(s, arabic, snapshot) { onSubject(s.id) }
         }
     }
 }
 
 @Composable
-private fun SubjectCard(s: Subject, arabic: Boolean, onClick: () -> Unit) {
+private fun SubjectCard(s: Subject, arabic: Boolean, snapshot: Snapshot, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
@@ -232,6 +232,9 @@ private fun SubjectCard(s: Subject, arabic: Boolean, onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
+                val total = s.questionCount
+                val done = snapshot.subjectAnswered(s)
+                val frac = if (total > 0) done.toFloat() / total else 0f
                 Text(
                     text = s.nameFor(arabic),
                     fontSize = 16.sp,
@@ -239,14 +242,14 @@ private fun SubjectCard(s: Subject, arabic: Boolean, onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${s.units.size} ${stringResource(R.string.units)} · ${s.lessonCount} ${stringResource(R.string.lessons)} · ${s.questionCount} ${stringResource(R.string.questions)}",
+                    text = "${s.units.size} ${stringResource(R.string.units)} · ${s.lessonCount} ${stringResource(R.string.lessons)} · $done / ${s.questionCount} ${stringResource(R.string.questions)}",
                     fontSize = 12.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                // real progress: nothing answered yet on this device, so 0 of the real total
+                // real progress: answered questions over the real total for this subject
                 LinearProgressIndicator(
-                    progress = { 0f },
+                    progress = { frac },
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
                     color = parseColor(s.accent),
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
@@ -259,7 +262,7 @@ private fun SubjectCard(s: Subject, arabic: Boolean, onClick: () -> Unit) {
 /* ---------------- subject ---------------- */
 
 @Composable
-fun SubjectScreen(id: String, onBack: () -> Unit) {
+fun SubjectScreen(id: String, onBack: () -> Unit, onLesson: (String, String) -> Unit) {
     val context = LocalContext.current
     val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
     val subject = remember(id) { Content.subjects(context).firstOrNull { it.id == id } }
@@ -308,6 +311,7 @@ fun SubjectScreen(id: String, onBack: () -> Unit) {
                 }
                 items(u.lessons, key = { it.id }) { l ->
                     Card(
+                        modifier = Modifier.fillMaxWidth().clickable { onLesson(subject.id, l.id) },
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)

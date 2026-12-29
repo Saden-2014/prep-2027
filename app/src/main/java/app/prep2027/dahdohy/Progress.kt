@@ -1,0 +1,97 @@
+package app.prep2027.dahdohy
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
+
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "dahdohy")
+
+data class Snapshot(
+    val answers: Map<String, String>,
+    val locked: Set<String>,
+    val grades: Map<String, Float>
+) {
+    fun answered(lessonId: String): Int = answers.keys.count { it.startsWith("$lessonId:") }
+    fun correct(lessonId: String, total: Int): Int {
+        var n = 0
+        for (i in 0 until total) {
+            val k = "$lessonId:$i"
+            if (!locked.contains(k)) continue
+            val g = grades[k] ?: 0f
+            if (g >= 1f) n++
+        }
+        return n
+    }
+    fun subjectAnswered(subject: Subject): Int =
+        subject.units.sumOf { u -> u.lessons.sumOf { answered(it.id) } }
+
+    companion object {
+        val Empty = Snapshot(emptyMap(), emptySet(), emptyMap())
+    }
+}
+
+/** Answers, locks and grades on this device. Survives a restart. */
+class ProgressRepo(private val context: Context) {
+    private val K_ANSWERS = stringPreferencesKey("answers")
+    private val K_LOCKED = stringPreferencesKey("locked")
+    private val K_GRADES = stringPreferencesKey("grades")
+
+    val state: Flow<Snapshot> = context.dataStore.data.map { p ->
+        Snapshot(
+            answers = parseObject(p[K_ANSWERS]),
+            locked = parseArray(p[K_LOCKED]),
+            grades = parseObject(p[K_GRADES]).mapValues { it.value.toFloatOrNull() ?: 0f }
+        )
+    }
+
+    suspend fun setAnswer(key: String, value: String) {
+        context.dataStore.edit { p ->
+            val obj = JSONObject(p[K_ANSWERS] ?: "{}")
+            obj.put(key, value)
+            p[K_ANSWERS] = obj.toString()
+        }
+    }
+
+    suspend fun lock(key: String, grade: Float) {
+        context.dataStore.edit { p ->
+            val arr = JSONArray(p[K_LOCKED] ?: "[]")
+            val set = (0 until arr.length()).map { arr.getString(it) }.toMutableSet()
+            set.add(key)
+            p[K_LOCKED] = JSONArray(set.toList()).toString()
+            val g = JSONObject(p[K_GRADES] ?: "{}")
+            g.put(key, grade)
+            p[K_GRADES] = g.toString()
+        }
+    }
+
+    suspend fun clearAll() {
+        context.dataStore.edit { it.clear() }
+    }
+
+    private fun parseObject(raw: String?): Map<String, String> {
+        if (raw.isNullOrEmpty()) return emptyMap()
+        return try {
+            val o = JSONObject(raw)
+            o.keys().asSequence().associateWith { o.optString(it) }
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun parseArray(raw: String?): Set<String> {
+        if (raw.isNullOrEmpty()) return emptySet()
+        return try {
+            val a = JSONArray(raw)
+            (0 until a.length()).map { a.getString(it) }.toSet()
+        } catch (e: Exception) {
+            emptySet()
+        }
+    }
+}
