@@ -7402,3 +7402,20 @@ body,
 }
 :root[data-theme='light'] .p2-btn:hover,
 :root[data-theme='light'] .p2-auth-go:hover { background: #0c60b6; }
+
+/* ---------- desktop content width ----------
+   With the 272px sidebar the old 760px cap left large dead margins on a laptop.
+   The column grows with the window, but the reading column stays comfortable. */
+@media (min-width: 1100px) {
+    /* fill the column beside the rail instead of leaving a 760px island in it */
+    .p2-wrap { max-width: none; padding-inline: 28px; }
+}
+@media (min-width: 1560px) {
+    /* very wide screens: cap the column and centre it in the space that is left */
+    .p2-wrap { max-width: 1240px; margin-inline: auto; padding-inline: 0; }
+    .p2-rail { inset-inline-start: 0; }
+}
+@media (min-width: 1100px) {
+    /* a lesson reads best in one column; keep the long prose measure in check */
+    .p2-lesson-body, .p2-prose { max-width: 78ch; }
+}

@@ -280,3 +280,7 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 ## Bar order: المواد last
 - Subjects moves to the last slot because it opens a menu rather than a page; the swipe ring walks home → planner → progress → exams in that same order and skips the menu tab. Nothing deleted, the tab still opens «كل المواد / All subjects».
 - Desktop (>=980px) has no bottom bar at all: `.p2-nav` is display:none and the shell is a 272px rail fixed under the 65px top bar, inline-start (right in Arabic, left in English), holding the subject list with search, per-subject progress and expandable units/lessons.
+
+## P1: desktop content width
+- `.p2-wrap` was capped at 760px inside a 1008px column at 1280, leaving dead margins. Now: no cap from 1100px with 28px inline padding (fills the column), and from 1560px a 1240px cap centred in the space left by the rail. Prose is capped at 78ch so lines stay readable.
+- Measured: 1280 → 1008px column used; 1440 → 1168; 1920 → 1240 centred at x=340. No horizontal overflow at any width.
