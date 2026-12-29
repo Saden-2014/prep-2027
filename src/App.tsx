@@ -1449,6 +1449,8 @@ function LessonView({
     lesson,
     route,
     lang,
+    avatar,
+    stage,
     onMode,
     onBack,
     onGo,
@@ -1458,6 +1460,8 @@ function LessonView({
     lesson: Lesson;
     route: Route;
     lang: Lang;
+    avatar: AvatarId | null;
+    stage: string;
     onMode: (m: Mode) => void;
     onBack: () => void;
     onGo: (lessonId: string) => void;
@@ -1503,6 +1507,14 @@ function LessonView({
             </button>
 
             <header className="p2-lesson-head">
+                <img
+                    className="p2-lesson-av"
+                    src={avatarArt(avatar || AVATARS[0].id, stage)}
+                    alt=""
+                    width={48}
+                    height={48}
+                    decoding="async"
+                />
                 <p className="p2-kicker">
                     {lang === 'ar' ? subject.nameAr : subject.name} · {t.unit} {unit.n} · {lessonNo(lesson.n, lang)}
                 </p>
@@ -4842,6 +4854,8 @@ export function App() {
                         lesson={found.lesson}
                         route={route}
                         lang={lang}
+                        avatar={avatarId}
+                        stage={stageId}
                         onMode={(m) => go({ mode: m })}
                         onBack={() => go({ lesson: null })}
                         onGo={(id) => go({ lesson: id })}

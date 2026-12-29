@@ -6755,3 +6755,20 @@ textarea:focus:not(:focus-visible) {
 }
 .p2-saved-title { font-weight: 600; font-size: 0.95rem; line-height: 1.45; }
 .p2-saved-meta { font-size: 0.78rem; color: var(--p2-ink3); }
+
+/* the student's character on the question screen: present, quiet, out of the way */
+.p2-lesson-av {
+    float: inline-end;
+    width: 48px;
+    height: 48px;
+    margin: 0 0 6px 10px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--p2-line);
+    padding: 2px;
+}
+.p2-rtl .p2-lesson-av { margin: 0 10px 6px 0; }
+@media (max-width: 430px) {
+    .p2-lesson-av { width: 42px; height: 42px; }
+}
