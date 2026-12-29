@@ -307,3 +307,9 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 ## Dictation language is shared across the page
 - Each MicButton held its own state, so toggling one box left the others on the old language (a page could show ع and EN at once). The choice is now a module-level value with subscribers: every box re-renders together, and the stored preference still persists.
 - Verified at 390 in both languages: 5 chips on the lesson page, all agree before and after a toggle (unique set = one value), stored value follows.
+
+## HTML: Arabic from the first byte, zoom allowed
+- `index.html` now ships `<html lang="ar" dir="rtl">`. A returning English student gets lang=en/dir=ltr from the pre-paint script (reads `p2-lang`), so direction is right before React runs.
+- Removed `maximum-scale=1.0` from the viewport; pinch zoom works again.
+- Dynamic updates on language change were already in App.tsx (sets `documentElement.lang` and `dir`), so that part needed no change.
+- Verified without JS: raw HTML is lang=ar dir=rtl with no maximum-scale; with JS: ar/rtl for an Arabic student, en/ltr for an English one.
