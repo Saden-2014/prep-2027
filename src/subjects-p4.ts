@@ -5,6 +5,7 @@ import { mathUnitsP4 } from './content-p4-math';
 import { ictUnitsP4 } from './content-p4-ict';
 import { scienceUnitsP4 } from './content-p4-science';
 import { englishUnitsP4 } from './content-p4-english';
+import { religionUnitsP4 } from './content-p4-religion';
 import { buildExamsP4 } from './exams-p4';
 
 /**
@@ -102,6 +103,20 @@ export const subjectsP4: Subject[] = [
         bookUrl: BOOK + '/English_language_prim4_t1.pdf',
         units: tag('p4-eng', englishUnitsP4),
     },
+    {
+        id: 'p4-rel',
+        name: 'Religion',
+        nameAr: 'التربية الدينية',
+        glyphEn: 'R',
+        glyphAr: 'د',
+        accent: '#34d399',
+        accent2: '#10b981',
+        lang: 'ar',
+        blurb: 'الإيمان بالرسل، وسور الانفطار والتكوير وعبس، وأحكام التلاوة، والزكاة، والمسجد النبوي، ووثيقة المدينة، وسير الصحابة، والأخلاق',
+        book: 'التربية الدينية الإسلامية — الصف الرابع الابتدائي، الفصل الدراسي الأول',
+        bookUrl: BOOK + '/Islamic_religion_prim4_t1.pdf',
+        units: tag('p4-rel', religionUnitsP4),
+    },
 ];
 
 export function examsForP4() {
@@ -112,5 +127,6 @@ export function examsForP4() {
         { id: 'p4-ict', units: ictUnitsP4 },
         { id: 'p4-sci', units: scienceUnitsP4 },
         { id: 'p4-eng', units: englishUnitsP4 },
+        { id: 'p4-rel', units: religionUnitsP4 },
     ]);
 }
