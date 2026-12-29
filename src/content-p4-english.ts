@@ -1013,4 +1013,197 @@ export const englishUnitsP4: Unit[] = [
             },
         ],
     },
+    {
+        n: 6,
+        title: 'The Hundred Dresses',
+        blurb: 'The story by Eleanor Estes: Wanda and her hundred dresses, the drawing competition, the apology, story elements and the moral',
+        lessons: [
+            {
+                id: 'u6l1',
+                n: 'Lesson 1',
+                title: 'Wanda and Her Hundred Dresses',
+                titleAr: 'واندا وفساتينها المئة',
+                terms: [
+                    { t: 'faded', d: 'light in colour because it is old or used' },
+                    { t: 'closet', d: 'a cupboard where you keep clothes' },
+                    { t: 'popular', d: 'known and liked by many people' },
+                ],
+                secs: [
+                    { h: 'A girl at the back', p: [
+                        'In a small school there was a girl named Wanda. She was a quiet girl who sat in the back of the classroom.',
+                        'Wanda always wore the same faded blue dress every day. Despite this, Wanda told everyone she had a hundred beautiful dresses at home, all lined up in her closet.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Where did Wanda sit in the classroom?', o: ['At the back', 'At the front', 'Next to the teacher', 'In another class'], a: 0, e: 'She was a quiet girl at the back.' },
+                    { k: 'mcq', q: 'What did Wanda wear every day?', o: ['The same faded blue dress', 'A new dress', 'A school uniform', 'A red coat'], a: 0, e: 'It was the same faded blue dress.' },
+                    { k: 'mcq', q: 'What does faded mean?', o: ['Light in colour because it is old', 'Very expensive', 'Very new', 'Very long'], a: 0, e: 'Faded means old and used.' },
+                    { k: 'mcq', q: 'How many dresses did Wanda say she had at home?', o: ['A hundred', 'Ten', 'Two', 'None'], a: 0, e: 'She said one hundred beautiful dresses.' },
+                    { k: 'mcq', q: 'A closet is a place where you keep ...', o: ['clothes', 'food', 'books', 'toys'], a: 0, e: 'The dresses were lined up in her closet.' },
+                    { k: 'tf', q: 'Wanda was a loud, talkative girl.', a: false, e: 'She was quiet.' },
+                    { k: 'tf', q: 'Wanda told everyone about her hundred dresses.', a: true, e: 'That is what the story says.' },
+                ],
+            },
+            {
+                id: 'u6l2',
+                n: 'Lesson 2',
+                title: 'Peggy, Maddie and the Playground',
+                titleAr: 'بيجي ومادي في الفناء',
+                terms: [
+                    { t: 'annoying', d: 'making you feel unhappy or a little angry' },
+                    { t: 'bullying', d: 'hurting or scaring other people' },
+                ],
+                secs: [
+                    { h: 'Every morning', p: [
+                        'The popular girls at school, especially Peggy and Maddie, annoyed Wanda every morning.',
+                        'One day in the playground Peggy said: Hey, Wanda, tell us about your hundred dresses! The other girls laughed.',
+                        'Maddie did not like how they were annoying Wanda, but she stayed quiet because she was afraid of losing Peggy\'s friendship. Soon most of the girls were annoying Wanda and laughing about her hundred dresses.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Who annoyed Wanda every morning?', o: ['Peggy and Maddie and other girls', 'The teacher', 'Her family', 'The boys in her class'], a: 0, e: 'The popular girls teased her.' },
+                    { k: 'mcq', q: 'What did Peggy say to Wanda in the playground?', o: ['Tell us about your hundred dresses!', 'Come and play with us', 'Where is your homework?', 'Do you like my dress?'], a: 0, e: 'She asked about the hundred dresses to make fun of her.' },
+                    { k: 'mcq', q: 'Why did Maddie stay quiet?', o: ['She was afraid of losing Peggy\'s friendship', 'She liked the teasing', 'She was not there', 'She was the teacher'], a: 0, e: 'Maddie did not like it but said nothing.' },
+                    { k: 'mcq', q: 'Bullying means ...', o: ['hurting or scaring other people', 'helping other people', 'playing with friends', 'studying hard'], a: 0, e: 'Teasing Wanda was bullying.' },
+                    { k: 'tf', q: 'Maddie liked how the girls annoyed Wanda.', a: false, e: 'She did not like it but stayed quiet.' },
+                    { k: 'fill', q: 'Peggy and Maddie were the ... girls at school.', a: 'popular', e: 'Popular means known by many people.' },
+                    { k: 'why', q: 'Why was staying quiet a problem for Maddie?', a: 'Because when she said nothing she let the bullying continue, and later she felt terrible about it.' },
+                ],
+            },
+            {
+                id: 'u6l3',
+                n: 'Lesson 3',
+                title: 'The Drawing Competition',
+                titleAr: 'مسابقة الرسم',
+                terms: [
+                    { t: 'competition', d: 'a contest where people try to win' },
+                    { t: 'annual', d: 'happening once every year' },
+                    { t: 'signed', d: 'wrote your name on your work' },
+                ],
+                secs: [
+                    { h: 'A hundred drawings', p: [
+                        'One day Miss Mason, the teacher, announced that it was time for the annual drawing competition. She said: I will choose one boy and one girl as winners.',
+                        'When it was time to announce the winners, to everyone\'s surprise the walls were covered with a hundred beautiful drawings of dresses of all colours and designs. Wanda drew and signed all the drawings.',
+                        'Wanda won the competition, but she was not there to receive her medal.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Who announced the drawing competition?', o: ['Miss Mason', 'Wanda', 'Peggy', 'Maddie'], a: 0, e: 'Miss Mason was the teacher.' },
+                    { k: 'mcq', q: 'How many winners did Miss Mason say she would choose?', o: ['One boy and one girl', 'Three girls', 'Two boys', 'One girl only'], a: 0, e: 'One boy and one girl.' },
+                    { k: 'mcq', q: 'What covered the walls?', o: ['A hundred drawings of dresses', 'Photos of the class', 'Maps of the city', 'Wanda\'s homework'], a: 0, e: 'Wanda drew a hundred dresses.' },
+                    { k: 'mcq', q: 'Who won the competition?', o: ['Wanda', 'Peggy', 'Maddie', 'Nobody'], a: 0, e: 'She won but was not there.' },
+                    { k: 'tf', q: 'Wanda was at school to receive her medal.', a: false, e: 'She was not there to receive it.' },
+                    { k: 'fill', q: 'Wanda drew and ... all the drawings.', a: 'signed', e: 'She wrote her name on them.' },
+                    { k: 'mcq', q: 'Annual means ...', o: ['once every year', 'every day', 'once a month', 'never'], a: 0, e: 'The competition happens every year.' },
+                ],
+            },
+            {
+                id: 'u6l4',
+                n: 'Lesson 4',
+                title: 'The Apology',
+                titleAr: 'الاعتذار',
+                terms: [
+                    { t: 'absent', d: 'not in a place' },
+                    { t: 'apologize', d: 'to say I am sorry when you do something wrong' },
+                    { t: 'notice', d: 'to see or hear something' },
+                ],
+                secs: [
+                    { h: 'Wanda moves away', p: [
+                        'Wanda was absent for several days, but no one noticed. Miss Mason read a letter from Wanda\'s dad saying that Wanda\'s family moved to the big city, where they would not face unkindness.',
+                        'Peggy and Maddie felt terrible. They realized that when Wanda talked about her hundred dresses she meant those drawings, her dreams on paper. Maddie said: We need to write to Wanda and apologize.',
+                        'They wrote: Wanda, your drawings are beautiful and amazing. It is very sad that you are not here to receive your medal. We are sorry for our behaviour and hope that you are happy at your new school.',
+                        'Wanda wrote back: Thank you for your letter. I am happy at my new school, and I want you to keep my drawings. This experience changed Peggy and Maddie forever. They learned that kindness matters more than expensive clothes, and they promised to always speak up if there was bullying.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Why did Wanda\'s family move to the big city?', o: ['They would not face unkindness there', 'Her father found a better job', 'They wanted a bigger house', 'Wanda wanted a new school'], a: 0, e: 'The letter says so.' },
+                    { k: 'mcq', q: 'What did Wanda mean by her hundred dresses?', o: ['Her drawings, her dreams on paper', 'Real dresses in her closet', 'Dresses she wanted to buy', 'Her mother\'s clothes'], a: 0, e: 'They were drawings.' },
+                    { k: 'mcq', q: 'What did Peggy and Maddie write to Wanda?', o: ['A letter to say sorry', 'An email about school', 'A poem', 'A drawing'], a: 0, e: 'They apologized for their behaviour.' },
+                    { k: 'mcq', q: 'What did Wanda ask them to do with her drawings?', o: ['Keep them', 'Throw them away', 'Send them back', 'Sell them'], a: 0, e: 'She wrote: I want you to keep my drawings.' },
+                    { k: 'mcq', q: 'What did Peggy and Maddie learn?', o: ['Kindness matters more than expensive clothes', 'Drawing is easy', 'School is boring', 'Never move house'], a: 0, e: 'That is the lesson they learned.' },
+                    { k: 'tf', q: 'Miss Mason read a letter from Wanda\'s dad.', a: true, e: 'It said the family moved away.' },
+                    { k: 'fill', q: 'Wanda was ... for several days, but no one noticed.', a: 'absent', e: 'Absent means not in school.' },
+                ],
+            },
+            {
+                id: 'u6l5',
+                n: 'Lesson 5',
+                title: 'Story Elements and Events',
+                titleAr: 'عناصر القصة وأحداثها',
+                terms: [
+                    { t: 'setting', d: 'the time and place of a story' },
+                    { t: 'characters', d: 'the people in a story' },
+                    { t: 'moral', d: 'the lesson a story teaches' },
+                ],
+                secs: [
+                    { h: 'The parts of the story', p: [
+                        'The characters are Wanda, Peggy, Maddie and Miss Mason. The setting is a small school and its playground.',
+                        'The order of events: Wanda told everyone about her one hundred dresses, Peggy and Maddie annoyed Wanda in the playground, Wanda won the drawing competition, Miss Mason read a letter from Wanda\'s dad, Peggy and Maddie wrote a letter to Wanda, and finally they promised to always speak up if there was bullying.',
+                        'The moral of the story is that we should not judge others by their appearance, and kindness matters more than expensive clothes.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'What is the setting of the story?', o: ['A small school and its playground', 'A big city hospital', 'A village in the desert', 'A farm'], a: 0, e: 'Most events happen at school.' },
+                    { k: 'mcq', q: 'Who are the characters?', o: ['Wanda, Peggy, Maddie and Miss Mason', 'Omar and Ali', 'Goha and the owner', 'Sami and the king'], a: 0, e: 'They are the people in this story.' },
+                    { k: 'mcq', q: 'What is the moral of the story?', o: ['We should not judge others by their appearance', 'Always win competitions', 'Never write letters', 'Move to a big city'], a: 0, e: 'The book gives this moral.' },
+                    { k: 'mcq', q: 'What happened first?', o: ['Wanda told everyone about her hundred dresses', 'Wanda won the competition', 'They wrote a letter', 'The family moved away'], a: 0, e: 'The claim comes at the start.' },
+                    { k: 'mcq', q: 'What happened after Miss Mason read the letter from Wanda\'s dad?', o: ['Peggy and Maddie wrote a letter to Wanda', 'Wanda came back to school', 'The competition started', 'They moved to the big city'], a: 0, e: 'They wrote to apologize.' },
+                    { k: 'tf', q: 'Peggy and Maddie promised to speak up if there was bullying.', a: true, e: 'That is the end of the story.' },
+                    { k: 'why', q: 'Why did Maddie feel terrible?', a: 'Because she had stayed quiet while Wanda was bullied, and she realized Wanda\'s hundred dresses were her drawings and dreams.' },
+                ],
+            },
+            {
+                id: 'u6l6',
+                n: 'Lesson 6',
+                title: 'Vocabulary from the Story',
+                titleAr: 'مفردات من القصة',
+                terms: [
+                    { t: 'expensive', d: 'costs a lot of money' },
+                    { t: 'behaviour', d: 'the way someone acts' },
+                    { t: 'notice', d: 'to see or hear something' },
+                ],
+                secs: [
+                    { h: 'Words to know', p: [
+                        'faded: light in colour because it is old or used. popular: known by many people. annoying: making you feel unhappy or a little angry.',
+                        'absent: not in a place. notice: to see or hear something. behaviour: the way someone acts. expensive: costs a lot of money.',
+                        'apologize: to say I am sorry when you do something wrong.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Something that costs a lot of money is ...', o: ['expensive', 'faded', 'absent', 'popular'], a: 0, e: 'Expensive means a high price.' },
+                    { k: 'mcq', q: 'The way someone acts is their ...', o: ['behaviour', 'closet', 'competition', 'medal'], a: 0, e: 'Behaviour is how you act.' },
+                    { k: 'mcq', q: 'To say I am sorry when you do something wrong is to ...', o: ['apologize', 'announce', 'notice', 'sign'], a: 0, e: 'That is the meaning of apologize.' },
+                    { k: 'mcq', q: 'If nobody ... Wanda was away, they did not see it.', o: ['noticed', 'apologized', 'announced', 'signed'], a: 0, e: 'Notice means to see something.' },
+                    { k: 'fill', q: 'Wanda wore a ... blue dress: it was old and its colour was light.', a: 'faded', e: 'Faded means old and light in colour.' },
+                    { k: 'fill', q: 'Peggy and Maddie were the ... girls at school, known by everyone.', a: 'popular', e: 'Popular means known by many people.' },
+                    { k: 'mcq', q: 'Something that makes you a little angry is ...', o: ['annoying', 'annual', 'absent', 'amazing'], a: 0, e: 'Annoying means it bothers you.' },
+                ],
+            },
+            {
+                id: 'u6l7',
+                n: 'Lesson 7',
+                title: 'Writing: A Reply and a New Ending',
+                titleAr: 'كتابة: رد ونهاية جديدة',
+                terms: [
+                    { t: 'reply', d: 'an answer to a letter or a message' },
+                    { t: 'ending', d: 'the last part of a story' },
+                ],
+                secs: [
+                    { h: 'Write as Wanda', p: [
+                        'The book asks you to write back to Peggy and Maddie as Wanda. In the story Wanda answered: Thank you for your letter. I am happy at my new school, and I want you to keep my drawings.',
+                        'It also asks you to write a new ending for the story. One idea in the book: Wanda\'s family did not move to the big city, so she stayed at the school and received her medal.',
+                        'When you answer a situation, choose the kind action: if you see a friend laughing at a classmate who wears old clothes, tell the teacher about the situation instead of laughing or walking away.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'What did Wanda say in her reply?', o: ['She is happy at her new school and wants them to keep her drawings', 'She is angry and wants her drawings back', 'She wants to come back', 'She does not answer'], a: 0, e: 'That is her reply in the story.' },
+                    { k: 'mcq', q: 'A reply is ...', o: ['an answer to a letter or message', 'a new story', 'a question', 'a drawing'], a: 0, e: 'A reply answers someone.' },
+                    { k: 'mcq', q: 'What should you do if you see someone laughing at a classmate\'s old clothes?', o: ['Tell the teacher about the situation', 'Laugh with your friend', 'Ignore it and walk away', 'Take a photo'], a: 0, e: 'The book marks telling the teacher as the right action.' },
+                    { k: 'mcq', q: 'Which is a possible new ending?', o: ['Wanda stays at the school and receives her medal', 'Wanda never draws again', 'Miss Mason cancels the competition', 'Peggy moves away'], a: 0, e: 'The book suggests Wanda\'s family did not move.' },
+                    { k: 'tf', q: 'When you write a reply you should think about how the other person feels.', a: true, e: 'That is why Peggy and Maddie apologized.' },
+                    { k: 'fill', q: 'The last part of a story is its ... .', a: 'ending', e: 'The ending closes the story.' },
+                ],
+            },
+        ],
+    },
 ];
