@@ -239,3 +239,14 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
   seven real dated day groups. No invented exam dates (exam data has stage only).
 - Avatar: explain tab header + settings menu top; av-1 is the default; solve/question screen untouched.
 - Question-screen avatar was briefly shipped then reverted on the user's correction.
+
+## Motion system — 2026-12-29 (live bundle index-GEYNMKZz.js)
+- Slice 1: .p2-view page transition (p2-page-in 260ms), IntersectionObserver scroll reveal
+  (.p2-inv, 45ms stagger capped at 8, only elements below 85% viewport, unobserved after playing),
+  bottom-nav active bar (26px, 180ms) + icon lift, progress ring draws (p2-ring-in), theme glide 280ms.
+- Slice 2: press feedback on every tappable (140ms scale), exam question transition (p2-q-in, key={idx}),
+  option settle, plan dot / badge pop, hero avatar breathe (7s) + glow ambient (11s) — off for senior
+  and reduced motion.
+- Slice 3: overlay entrances (backdrop fade 180ms, panel p2-overlay-in 240ms), result card p2-result-in,
+  shared pop for notifications, real spinner on the auth button (aria-busy) instead of «...».
+- All motion disabled under prefers-reduced-motion; no AI chat exists so none was built.
