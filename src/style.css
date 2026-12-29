@@ -1,3 +1,12 @@
+
+/* Self-hosted UI faces: Inter for Latin, Noto Sans Arabic for Arabic.
+   Both are OFL. Variable weight 400-700 in one file per subset, so only four
+   files ship and there is no extra request per weight. */
+@font-face{font-family:'Inter DAH';font-style:normal;font-weight:400 700;font-display:swap;src:url('./fonts/inter-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter DAH';font-style:normal;font-weight:400 700;font-display:swap;src:url('./fonts/inter-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Noto Sans Arabic DAH';font-style:normal;font-weight:400 700;font-display:swap;src:url('./fonts/noto-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Noto Sans Arabic DAH';font-style:normal;font-weight:400 700;font-display:swap;src:url('./fonts/noto-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122;}
+
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/plex-400-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/plex-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url('./fonts/plex-500-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
@@ -54,7 +63,7 @@ body,
 
 body {
     color: var(--p2-ink);
-    font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-family: 'Inter DAH', 'Noto Sans Arabic DAH', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     line-height: 1.5;
@@ -1255,7 +1264,7 @@ a {
 
 .p2-rtl,
 [dir='rtl'] {
-    font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', Tahoma, sans-serif;
+    font-family: 'Noto Sans Arabic DAH', 'Inter DAH', Tahoma, sans-serif;
 }
 
 .p2-rtl .p2-prose p,
@@ -7362,3 +7371,34 @@ body,
     border-color: color-mix(in srgb, var(--av-a) 16%, #ffffff);
     box-shadow: none;
 }
+
+/* ---------- the bottom bar is fully opaque and reaches the bottom edge ---------- */
+.p2-nav {
+    background: var(--p2-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-top: 1px solid var(--p2-line);
+}
+:root[data-theme='light'] .p2-nav {
+    background: #ffffff;
+    border-top-color: #e5e8ed;
+    box-shadow: 0 -6px 20px rgba(16, 24, 40, 0.08);
+}
+:root[data-theme='dark'] .p2-nav {
+    background: #1b2028;
+    border-top-color: #303945;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.4);
+}
+/* the bar covers the safe-area strip with its own background, and the shell
+   keeps content out of the bar's whole height */
+.p2-nav { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.p2-shell { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* AA for small text: the filled blue is darker than the accent blue */
+:root[data-theme='light'] .p2-btn,
+:root[data-theme='light'] .p2-auth-go {
+    background: #0f6fd1;
+    border-color: #0f6fd1;
+}
+:root[data-theme='light'] .p2-btn:hover,
+:root[data-theme='light'] .p2-auth-go:hover { background: #0c60b6; }
