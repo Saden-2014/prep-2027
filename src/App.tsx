@@ -20,12 +20,12 @@ const ExamScreen = React.lazy(() => import('./ExamSection'));
 import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 import { goalTarget, logActivity, recentActivity, saveGoal, streak, todayAnswers, touchDay } from './activity';
 import { Bar, Ico, clockText } from './ui';
-import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
+import { isMarked, loadMarks, readTheme, saveTheme, toggleMark, isQMarked, toggleQMark, qMarks } from './marks';
 import { getNote, listNotes, noteKey, setNote } from './notes';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean; daily: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean; daily: boolean; saved: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -69,6 +69,7 @@ function parseRoute(): Route {
             mistakes: p.get('v') === 'mistakes',
             report: p.get('v') === 'report',
             daily: p.get('v') === 'daily',
+            saved: p.get('v') === 'saved',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -76,7 +77,7 @@ function parseRoute(): Route {
             exam: ex,
         };
     } catch (e) {
-        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, daily: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, daily: false, saved: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -90,6 +91,7 @@ function writeRoute(r: Route) {
         if (r.mistakes) p.set('v', 'mistakes');
         if (r.report) p.set('v', 'report');
         if (r.daily) p.set('v', 'daily');
+        if (r.saved) p.set('v', 'saved');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -540,6 +542,7 @@ function TopBar({
     stage,
     styleMode,
     stylePicked,
+    onSaved,
     onStyle,
     onGuide,
     onRail,
@@ -563,6 +566,7 @@ function TopBar({
     stage: string;
     styleMode: StyleMode;
     stylePicked: boolean;
+    onSaved: () => void;
     onStyle: (m: StyleMode | null) => void;
     onGuide: () => void;
     onRail: () => void;
@@ -719,6 +723,12 @@ function TopBar({
                                     </button>
                                 ))}
                             </div>
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{lang === 'ar' ? 'المحفوظات' : 'Bookmarks'}</span>
+                            <button type="button" className="p2-menu-pill" onClick={onSaved}>
+                                ★
+                            </button>
                         </div>
                         <div className="p2-menu-row p2-menu-guide">
                             <span>{lang === 'ar' ? 'المساعدة' : 'Help'}</span>
@@ -1198,6 +1208,7 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
         return typeof g === 'number' ? g : null;
     });
     const [locked, setLocked] = useState<boolean>(() => !!loadLocked()[k]);
+    const [qMarked, setQMarked] = useState<boolean>(() => isQMarked(`${lessonId}:${index}`));
 
     const isChoice = q.k === 'mcq' || q.k === 'tf';
     const picked = isChoice && raw !== '' ? Number(raw) : null;
@@ -1210,6 +1221,16 @@ function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number
             <div className="p2-q-head">
                 <span className="p2-q-num">{index + 1}</span>
                 <p className="p2-q-text">{q.q}</p>
+                <button
+                    type="button"
+                    className={`p2-q-star${qMarked ? ' is-on' : ''}`}
+                    aria-pressed={qMarked}
+                    aria-label={lang === 'ar' ? 'احفظ السؤال' : 'Save this question'}
+                    title={lang === 'ar' ? 'احفظ السؤال' : 'Save this question'}
+                    onClick={() => setQMarked(toggleQMark(`${lessonId}:${index}`))}
+                >
+                    <span aria-hidden="true">★</span>
+                </button>
             </div>
 
             {q.k === 'mcq' && (
@@ -2930,6 +2951,132 @@ function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack:
     );
 }
 
+/* ---------- bookmarks: starred lessons and starred questions ---------- */
+
+function SavedView({
+    lang,
+    onOpen,
+    onBack,
+}: {
+    lang: Lang;
+    onOpen: (sid: string, lid: string) => void;
+    onBack: () => void;
+}) {
+    const t = T[lang];
+    const [, setTick] = useState(0);
+    const { data: ans } = useAnswers();
+
+    const lessonRows = loadMarks()
+        .map((mid) => {
+            const cut = mid.lastIndexOf(':');
+            const sid = mid.slice(0, cut);
+            const lid = mid.slice(cut + 1);
+            const s = subjects.find((x) => x.id === sid);
+            const l = s && s.units.flatMap((u) => u.lessons).find((x) => x.id === lid);
+            if (!s || !l) return null;
+            const st = lessonStats(l, ans);
+            return { s, l, title: lessonText(l, s, lang).t.title, done: st.done, total: st.total };
+        })
+        .filter((v): v is { s: Subject; l: Lesson; title: string; done: number; total: number } => !!v);
+
+    const questionRows = qMarks()
+        .map((m) => {
+            const s = subjects.find((x) => x.units.some((u) => u.lessons.some((l) => l.id === m.lesson)));
+            const l = s && s.units.flatMap((u) => u.lessons).find((x) => x.id === m.lesson);
+            if (!s || !l) return null;
+            const txt = lessonText(l, s, lang).t;
+            const q = txt.qs[m.index];
+            if (!q) return null;
+            return { s, l, q, n: m.index + 1, lessonTitle: txt.title };
+        })
+        .filter((v): v is { s: Subject; l: Lesson; q: Q; n: number; lessonTitle: string } => !!v);
+
+    const empty = lessonRows.length === 0 && questionRows.length === 0;
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {t.allSubjects}
+            </button>
+            <header className="p2-dash-head">
+                <div>
+                    <p className="p2-kicker">{lang === 'ar' ? 'محفوظاتك' : 'Your bookmarks'}</p>
+                    <h1 className="p2-h1">{lang === 'ar' ? 'المحفوظات' : 'Bookmarks'}</h1>
+                </div>
+            </header>
+
+            {empty ? (
+                <p className="p2-empty">
+                    {lang === 'ar'
+                        ? 'لسه مفيش حاجة محفوظة. دوس النجمة على أي درس أو سؤال وهو هيظهر هنا.'
+                        : 'Nothing saved yet. Tap the star on any lesson or question and it shows up here.'}
+                </p>
+            ) : (
+                <>
+                    {lessonRows.length > 0 && (
+                        <section className="p2-saved-sec">
+                            <h2 className="p2-h2">{lang === 'ar' ? 'دروس محفوظة' : 'Saved lessons'}</h2>
+                            <div className="p2-saved-list">
+                                {lessonRows.map((row) => (
+                                    <div className="p2-saved-item" key={`${row.s.id}:${row.l.id}`}>
+                                        <button type="button" className="p2-saved-main" onClick={() => onOpen(row.s.id, row.l.id)}>
+                                            <span className="p2-saved-title">{row.title}</span>
+                                            <span className="p2-saved-meta">
+                                                {lang === 'ar' ? row.s.nameAr : row.s.name} · {lessonNo(row.l.n, lang)} ·{' '}
+                                                <span dir="ltr">{row.done}/{row.total}</span>
+                                            </span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="p2-saved-star is-on"
+                                            aria-label={lang === 'ar' ? 'شيل من المحفوظات' : 'Remove bookmark'}
+                                            onClick={() => {
+                                                toggleMark(`${row.s.id}:${row.l.id}`);
+                                                setTick((n) => n + 1);
+                                            }}
+                                        >
+                                            <span aria-hidden="true">★</span>
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {questionRows.length > 0 && (
+                        <section className="p2-saved-sec">
+                            <h2 className="p2-h2">{lang === 'ar' ? 'أسئلة محفوظة' : 'Saved questions'}</h2>
+                            <div className="p2-saved-list">
+                                {questionRows.map((row) => (
+                                    <div className="p2-saved-item" key={`${row.l.id}:${row.n}`}>
+                                        <button type="button" className="p2-saved-main" onClick={() => onOpen(row.s.id, row.l.id)}>
+                                            <span className="p2-saved-title">{row.q.q}</span>
+                                            <span className="p2-saved-meta">
+                                                {row.lessonTitle} · {lang === 'ar' ? `سؤال ${row.n}` : `Question ${row.n}`}
+                                            </span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="p2-saved-star is-on"
+                                            aria-label={lang === 'ar' ? 'شيل من المحفوظات' : 'Remove bookmark'}
+                                            onClick={() => {
+                                                toggleQMark(`${row.l.id}:${row.n - 1}`);
+                                                setTick((n) => n + 1);
+                                            }}
+                                        >
+                                            <span aria-hidden="true">★</span>
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
+
 /* ---------- my mistakes ---------- */
 
 type Mistake = { subject: Subject; lesson: Lesson; q: Q; index: number; mine: string };
@@ -4587,6 +4734,7 @@ export function App() {
                 stage={stageId}
                 styleMode={styleMode}
                 stylePicked={stylePick !== null}
+                onSaved={() => go({ saved: true })}
                 onStyle={(m) => {
                     setStylePick(m);
                     saveStyleMode(m);
@@ -4644,6 +4792,12 @@ export function App() {
                     <DailyChallenge lang={lang} onDone={() => go({ daily: false })} />
                 ) : route.report ? (
                     <ReportView lang={lang} />
+                ) : route.saved ? (
+                    <SavedView
+                        lang={lang}
+                        onBack={() => go({ saved: false })}
+                        onOpen={(sid, lid) => go({ saved: false, subject: sid, lesson: lid, mode: 'explain' })}
+                    />
                 ) : route.mistakes ? (
                     <MistakesView
                         lang={lang}

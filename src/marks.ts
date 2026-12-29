@@ -55,3 +55,50 @@ export function saveTheme(v: 'dark' | 'light') {
         /* storage may be blocked */
     }
 }
+
+/* ---------- bookmarked questions ---------- */
+
+const QKEY = 'p2-qmarks:v1';
+
+export type QMark = { id: string; lesson: string; index: number };
+
+export function loadQMarkIds(): string[] {
+    try {
+        const raw = localStorage.getItem(QKEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function writeQ(list: string[]) {
+    try {
+        localStorage.setItem(QKEY, JSON.stringify(list));
+    } catch (e) {}
+}
+
+export function isQMarked(id: string): boolean {
+    return loadQMarkIds().includes(id);
+}
+
+/** Bookmark a single question: `<lessonId>:<index>`. */
+export function toggleQMark(id: string): boolean {
+    const list = loadQMarkIds();
+    const at = list.indexOf(id);
+    if (at >= 0) {
+        list.splice(at, 1);
+        writeQ(list);
+        return false;
+    }
+    list.unshift(id);
+    writeQ(list);
+    return true;
+}
+
+export function qMarks(): QMark[] {
+    return loadQMarkIds().map((id) => {
+        const cut = id.lastIndexOf(':');
+        return { id, lesson: id.slice(0, cut), index: Number(id.slice(cut + 1)) };
+    });
+}

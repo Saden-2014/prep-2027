@@ -6703,3 +6703,55 @@ textarea:focus:not(:focus-visible) {
 
 /* the welcome greets the student before any sheet opens on top of it */
 .p2-intro { z-index: 500; }
+
+/* ---------- bookmarks ---------- */
+.p2-q-star,
+.p2-saved-star {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.04);
+    color: #94a6ad;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color var(--t-card), background var(--t-card), border-color var(--t-card);
+}
+.p2-q-star.is-on,
+.p2-saved-star.is-on {
+    color: #ffd479;
+    border-color: rgba(255, 212, 121, 0.42);
+    background: rgba(255, 212, 121, 0.14);
+}
+.p2-q-star:hover { color: #d8e6ea; }
+.p2-saved-sec { margin-bottom: 18px; }
+.p2-saved-list { display: grid; gap: 10px; }
+.p2-saved-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r-card);
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.035);
+    transition: border-color var(--t-card), transform var(--t-card);
+}
+.p2-saved-item:hover { border-color: color-mix(in srgb, var(--p2-ac) 38%, transparent); transform: translateY(-1px); }
+.p2-saved-main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    text-align: start;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+.p2-saved-title { font-weight: 600; font-size: 0.95rem; line-height: 1.45; }
+.p2-saved-meta { font-size: 0.78rem; color: var(--p2-ink3); }
