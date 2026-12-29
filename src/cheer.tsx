@@ -1,79 +1,117 @@
-import { praiseFor, type Moment, type StickerId } from './praise';
+import { praiseFor, bandOf, type Moment } from './praise';
 import { readGrade } from './grade-store';
 
 /**
- * A sticker + one short line. The colour comes from the active theme
- * (--p2-ac / --p2-ac2), the size and roundness from the grade's stage, and the
- * wording from the grade itself, so KG, primary, prep and secondary each read
- * differently without any separate asset set.
+ * Illustrated praise stickers.
+ *
+ * Each sticker is a single lightweight SVG (no bitmaps, no network): a mascot
+ * drawn from simple shapes plus the Arabic/English line *inside* the sticker.
+ * The palette comes from the active theme, the mascot and type size from the
+ * student's stage, and the wording from the grade itself.
  */
 
-const PATHS: Record<StickerId, React.ReactNode> = {
-    star: <path d="M16 3.2l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8-7.2-3.8-7.2 3.8 1.4-8L4.3 11.8l8.1-1.2z" />,
-    sparkle: (
-        <>
-            <path d="M16 3l2.4 8.6L27 14l-8.6 2.4L16 25l-2.4-8.6L5 14l8.6-2.4z" />
-            <circle cx="24.5" cy="7.5" r="2" opacity="0.75" />
-        </>
-    ),
-    heart: <path d="M16 26.5S4.5 19.4 4.5 12.6A5.9 5.9 0 0116 9.2a5.9 5.9 0 0111.5 3.4C27.5 19.4 16 26.5 16 26.5z" />,
-    paw: (
-        <>
-            <ellipse cx="16" cy="20" rx="6.2" ry="5" />
-            <circle cx="8.6" cy="13.4" r="2.6" />
-            <circle cx="14" cy="10.2" r="2.6" />
-            <circle cx="19.6" cy="10.4" r="2.6" />
-            <circle cx="24" cy="14.2" r="2.4" />
-        </>
-    ),
-    rocket: (
-        <>
-            <path d="M16 3.5c4.2 3.1 6.4 7.6 6.4 12.4L16 22.2l-6.4-6.3c0-4.8 2.2-9.3 6.4-12.4z" />
-            <circle cx="16" cy="12.4" r="2.3" fill="var(--p2-bg)" />
-            <path d="M11.6 18.8l-2.4 6 5.2-2.1M20.4 18.8l2.4 6-5.2-2.1" opacity="0.8" />
-        </>
-    ),
-    leaf: <path d="M26 5.5C13.4 4.9 6 10.4 6 18.2c0 3.4 2.2 5.9 5.6 5.9 8 0 13.5-7.3 14.4-18.6zM8.5 27.5C11.4 20.6 16.4 15.6 23 12.6" />,
-    medal: (
-        <>
-            <path d="M11 3.5h4l1.6 8h-4zM21 3.5h-4l-1.6 8h4z" opacity="0.85" />
-            <circle cx="16" cy="20" r="8" />
-            <path d="M16 15.6l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="var(--p2-bg)" />
-        </>
-    ),
-    trophy: (
-        <>
-            <path d="M9.5 5h13v5.5a6.5 6.5 0 01-13 0z" />
-            <path d="M9.5 7H6a3.5 3.5 0 003.5 3.5M22.5 7H26a3.5 3.5 0 01-3.5 3.5" opacity="0.8" />
-            <path d="M14 17h4v4h-4zM11 21h10v3.5H11z" />
-        </>
-    ),
-    book: (
-        <>
-            <path d="M5 7.5c3.6-1.4 7.3-1.4 11 0v17c-3.7-1.4-7.4-1.4-11 0z" />
-            <path d="M27 7.5c-3.6-1.4-7.3-1.4-11 0v17c3.7-1.4 7.4-1.4 11 0z" opacity="0.75" />
-        </>
-    ),
-    flame: <path d="M16 3.5c1.2 5 5.6 6.4 5.6 11.2A5.6 5.6 0 0116 20.3a5.6 5.6 0 01-5.6-5.6c0-2.4 1.2-3.9 2.6-5.6.4 2 1.4 3 2.6 3.4C15.2 9.4 14.6 6.4 16 3.5z" />,
-};
+function wrap(text: string, max = 15): string[] {
+    const words = text.split(' ');
+    const lines: string[] = [];
+    let cur = '';
+    words.forEach((w) => {
+        if (!cur) cur = w;
+        else if ((cur + ' ' + w).length <= max) cur += ' ' + w;
+        else {
+            lines.push(cur);
+            cur = w;
+        }
+    });
+    if (cur) lines.push(cur);
+    return lines.slice(0, 2);
+}
 
-export function Sticker({ id }: { id: StickerId }) {
+function Mascot({ band }: { band: string }) {
+    if (band === 'kg' || band === 'early') {
+        return (
+            <g>
+                <circle cx="34" cy="32" r="21" fill="var(--p2-ac2)" opacity="0.35" />
+                <circle cx="34" cy="32" r="16" fill="var(--p2-ac)" />
+                <circle cx="28" cy="29" r="2.4" fill="var(--p2-cta-ink)" />
+                <circle cx="40" cy="29" r="2.4" fill="var(--p2-cta-ink)" />
+                <path d="M27 37c2.4 3.4 11.6 3.4 14 0" stroke="var(--p2-cta-ink)" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                <circle cx="22" cy="35" r="2" fill="var(--p2-cta-ink)" opacity="0.25" />
+                <circle cx="46" cy="35" r="2" fill="var(--p2-cta-ink)" opacity="0.25" />
+                <path d="M34 8l3 5.4 6 .8-4.4 4.2 1 5.9-5.6-3-5.6 3 1-5.9L25.6 14.2l6-.8z" fill="var(--p2-ac2)" opacity="0.9" />
+            </g>
+        );
+    }
+    if (band === 'mid') {
+        return (
+            <g>
+                <path d="M34 10l5.2 11.4 12.4 1.5-9 8.6 2.3 12.2L34 38.9 22.9 43.7l2.3-12.2-9-8.6 12.4-1.5z" fill="var(--p2-ac)" />
+                <circle cx="30" cy="28" r="2.2" fill="var(--p2-cta-ink)" />
+                <circle cx="38" cy="28" r="2.2" fill="var(--p2-cta-ink)" />
+                <path d="M29.5 34c1.9 2.6 7.1 2.6 9 0" stroke="var(--p2-cta-ink)" strokeWidth="2" strokeLinecap="round" fill="none" />
+            </g>
+        );
+    }
+    if (band === 'prep') {
+        return (
+            <g>
+                <circle cx="34" cy="32" r="16" fill="none" stroke="var(--p2-ac)" strokeWidth="3" />
+                <path d="M34 20v24M22 32h24" stroke="var(--p2-ac)" strokeWidth="2" opacity="0.5" />
+                <circle cx="34" cy="32" r="5" fill="var(--p2-ac)" />
+                <path d="M34 8l4 7h-8z" fill="var(--p2-ac2)" />
+            </g>
+        );
+    }
     return (
-        <span className="p2-sticker" aria-hidden="true">
-            <svg viewBox="0 0 32 32" focusable="false">
-                <g fill="var(--p2-ac)">{PATHS[id]}</g>
-            </svg>
-        </span>
+        <g>
+            <rect x="22" y="20" width="24" height="24" rx="4" fill="none" stroke="var(--p2-ac)" strokeWidth="2.5" />
+            <path d="M28 32l4.5 4.5L41 27" stroke="var(--p2-ac)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
     );
 }
 
 export function Cheer({ moment, lang, grade }: { moment: Moment; lang: 'ar' | 'en'; grade?: string }) {
     const g = grade || readGrade();
-    const { text, sticker } = praiseFor(g, moment, lang);
+    const band = bandOf(g);
+    const { text } = praiseFor(g, moment, lang);
+    const lines = wrap(text, band === 'kg' ? 11 : band === 'sec' ? 16 : 12);
+    const fs = band === 'kg' ? 17 : band === 'early' ? 15 : band === 'mid' ? 14 : band === 'prep' ? 13 : 12;
+    const w = band === 'kg' ? 200 : band === 'sec' ? 168 : 184;
+    const h = band === 'kg' ? 74 : 62;
+    const rtl = lang === 'ar';
+    /* text sits in the free half, centred, so RTL/LTR both stay clear of the mascot */
+    const tx = rtl ? (w - 54) / 2 : 54 + (w - 54) / 2;
+    const anchor = 'middle';
+    const baseY = lines.length === 1 ? h / 2 + fs / 3 : h / 2 - 2;
+
     return (
-        <div className={`p2-cheer p2-cheer-${moment}`} role="status" aria-live="polite">
-            <Sticker id={sticker} />
-            <span className="p2-cheer-txt">{text}</span>
+        <div className={`p2-sticker-card p2-sticker-${band}`} role="status" aria-live="polite">
+            <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-label={text} role="img">
+                <defs>
+                    <linearGradient id={`g-${moment}-${band}`} x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="var(--p2-ac)" stopOpacity="0.22" />
+                        <stop offset="100%" stopColor="var(--p2-ac2)" stopOpacity="0.3" />
+                    </linearGradient>
+                </defs>
+                <rect x="1" y="1" width={w - 2} height={h - 2} rx={band === 'sec' ? 6 : 18} fill={`url(#g-${moment}-${band})`} stroke="var(--p2-ac)" strokeWidth="1.5" />
+                <g transform={`translate(${rtl ? w - 54 : 8} ${(h - 60) / 2}) scale(0.92)`}>
+                    <Mascot band={band} />
+                </g>
+                {lines.map((ln, i) => (
+                    <text
+                        key={i}
+                        x={tx}
+                        y={baseY + i * (fs + 4)}
+                        textAnchor={anchor}
+                        direction={rtl ? 'rtl' : 'ltr'}
+                        fill="var(--p2-ink)"
+                        fontSize={fs}
+                        fontWeight="700"
+                        fontFamily="'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif"
+                    >
+                        {ln}
+                    </text>
+                ))}
+            </svg>
         </div>
     );
 }

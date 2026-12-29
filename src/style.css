@@ -5343,3 +5343,11 @@ a.p2-auth-btn {
 :root[data-p2-stage='sec'] .p2-sticker { width: 26px; height: 26px; }
 :root[data-p2-stage='sec'] .p2-cheer { background: transparent; border-inline-start-style: dashed; }
 :root[data-p2-stage='sec'] .p2-cheer-txt { font-weight: 600; font-size: 0.88rem; }
+
+
+/* illustrated sticker cards: the mascot and the line live inside one SVG */
+.p2-sticker-card { display: inline-block; margin: 10px 0 0; flex: 0 0 auto; justify-self: start; align-self: center; }
+.p2-sticker-card svg { display: block; width: auto; height: auto; max-width: 100%; flex: 0 0 auto; }
+.p2-sticker-kg { margin-block: 14px; }
+.p2-sticker-kg svg { filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--p2-ac) 30%, transparent)); }
+.p2-sticker-sec svg { opacity: 0.95; }
