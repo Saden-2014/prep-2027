@@ -7427,3 +7427,25 @@ body,
 @media (min-width: 980px) {
     .p2-search { display: none; }
 }
+
+/* Search lives in the top bar on phones: it opens the subject rail with its
+   search field focused. From 980px the rail is permanent, so the button hides. */
+.p2-search-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: none;
+    place-items: center;
+    border-radius: 13px;
+    border: 1px solid var(--p2-line2);
+    background: transparent;
+    color: var(--p2-ink);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+@media (max-width: 979px) {
+    .p2-search-btn { display: grid; }
+}
+.p2-search-btn:hover { background: color-mix(in srgb, var(--p2-ink) 6%, transparent); }
+:root[data-theme='light'] .p2-search-btn { background: #ffffff; border-color: #e5e8ed; }

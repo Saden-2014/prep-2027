@@ -637,6 +637,29 @@ function TopBar({
                 </div>
                 <button
                     type="button"
+                    className="p2-search-btn"
+                    onClick={() => {
+                        onRail();
+                        /* the rail mounts after this click; keep trying briefly until
+                           its search field exists, then put the caret in it */
+                        let tries = 0;
+                        const focusField = () => {
+                            const el = document.querySelector<HTMLInputElement>('.p2-rail-search input');
+                            if (el && el.getBoundingClientRect().width > 0) {
+                                el.focus();
+                                return;
+                            }
+                            if (tries++ < 20) window.setTimeout(focusField, 60);
+                        };
+                        window.setTimeout(focusField, 60);
+                    }}
+                    aria-label={t.searchPlaceholder}
+                    title={t.searchPlaceholder}
+                >
+                    <span aria-hidden="true">⌕</span>
+                </button>
+                <button
+                    type="button"
                     className="p2-menu-btn"
                     onClick={() => setMenu(true)}
                     aria-label={t.menuLabel}
@@ -1055,7 +1078,6 @@ function Home({
             <MyNotes lang={lang} onLesson={onLesson} />
             <Recommended lang={lang} data={data} onLesson={onLesson} />
 
-            <SearchBox lang={lang} onLesson={onLesson} />
 
             <h2 className="p2-section-title">{solve ? t.homeSolveTitle : t.homeExplainTitle}</h2>
 
@@ -4881,69 +4903,6 @@ function searchRows(lang: Lang) {
     });
     SEARCH_CACHE.set(lang, rows);
     return rows;
-}
-
-function SearchBox({ lang, onLesson }: { lang: Lang; onLesson: (subject: string, lesson: string) => void }) {
-    const t = T[lang];
-    const [q, setQ] = useState('');
-    const query = q.trim().toLowerCase();
-    const hits: Hit[] = [];
-    if (query.length >= 2) {
-        const rows = searchRows(lang);
-        rows.forEach((r) => {
-            const at = r.hay.indexOf(query);
-            if (at < 0) return;
-            const inTitle = r.hit.title.toLowerCase().includes(query);
-            hits.push({ ...r.hit, rank: inTitle ? 0 : 1 });
-        });
-        hits.sort((a, b) => a.rank - b.rank || a.title.length - b.title.length);
-    }
-    const shown = hits.slice(0, 8);
-
-    return (
-        <section className="p2-search">
-            <div className="p2-search-in">
-                <span className="p2-search-ico" aria-hidden="true">⌕</span>
-                <input
-                    className="p2-search-input"
-                    type="search"
-                    value={q}
-                    onChange={(ev) => setQ(ev.target.value)}
-                    placeholder={t.searchPlaceholder}
-                    aria-label={t.searchPlaceholder}
-                />
-                {q !== '' && (
-                    <button type="button" className="p2-search-x" onClick={() => setQ('')} aria-label={t.clear}>
-                        ✕
-                    </button>
-                )}
-            </div>
-
-            {query.length >= 2 &&
-                (shown.length === 0 ? (
-                    <p className="p2-empty">{t.searchEmpty}</p>
-                ) : (
-                    <ul className="p2-hits">
-                        {shown.map((h) => (
-                            <li key={h.key}>
-                                <button
-                                    type="button"
-                                    className="p2-hit"
-                                    style={{ '--ac': h.accent } as React.CSSProperties}
-                                    onClick={() => onLesson(h.subject, h.lesson)}
-                                >
-                                    <span className="p2-hit-glyph" aria-hidden="true">{h.glyph}</span>
-                                    <span className="p2-hit-main">
-                                        <span className="p2-hit-title">{h.title}</span>
-                                        <span className="p2-hit-sub">{h.subjectName} · {h.unitTitle}</span>
-                                    </span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                ))}
-        </section>
-    );
 }
 
 /* ---------- bottom nav (mobile) ---------- */

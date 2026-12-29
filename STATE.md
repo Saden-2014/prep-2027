@@ -288,3 +288,8 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 ## Home search: duplicate removed on desktop
 - The home page renders its own `.p2-search` block (needed on phones, where the subject rail is a drawer). From 980px the rail is permanent and carries the same search, so the home block is hidden there.
 - Verified: one visible search input at 390 (home, y=1037), at 768 (home, y=836) and at 1280 (rail, x=42,y=123).
+
+## Search moves to the top bar (phones)
+- New `.p2-search-btn` in the top bar, next to the three segment tabs, phones only (<980px). It opens the subject rail, which carries the search field.
+- The home `.p2-search` block and its `SearchBox` component are gone: one entry point in each layout (rail on desktop, top-bar button on phones).
+- Open defect: the caret does not land in the rail's search field yet (focus call runs but the field is not the active element). Next run: focus from inside SubjectRail on `open` instead of from the click handler.
