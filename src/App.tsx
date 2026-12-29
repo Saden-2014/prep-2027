@@ -25,7 +25,7 @@ import { getNote, listNotes, noteKey, setNote } from './notes';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean; daily: boolean; saved: boolean; cards: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean; daily: boolean; saved: boolean; cards: boolean; plan: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -71,6 +71,7 @@ function parseRoute(): Route {
             daily: p.get('v') === 'daily',
             saved: p.get('v') === 'saved',
             cards: p.get('v') === 'cards',
+            plan: p.get('v') === 'plan',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -78,7 +79,7 @@ function parseRoute(): Route {
             exam: ex,
         };
     } catch (e) {
-        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, daily: false, saved: false, cards: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, daily: false, saved: false, cards: false, plan: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -94,6 +95,7 @@ function writeRoute(r: Route) {
         if (r.daily) p.set('v', 'daily');
         if (r.saved) p.set('v', 'saved');
         if (r.cards) p.set('v', 'cards');
+        if (r.plan) p.set('v', 'plan');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -546,6 +548,7 @@ function TopBar({
     stylePicked,
     onSaved,
     onCards,
+    onPlan,
     onStyle,
     onGuide,
     onRail,
@@ -571,6 +574,7 @@ function TopBar({
     stylePicked: boolean;
     onSaved: () => void;
     onCards: () => void;
+    onPlan: () => void;
     onStyle: (m: StyleMode | null) => void;
     onGuide: () => void;
     onRail: () => void;
@@ -736,6 +740,12 @@ function TopBar({
                                     </button>
                                 ))}
                             </div>
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{lang === 'ar' ? 'المخطط' : 'Planner'}</span>
+                            <button type="button" className="p2-menu-pill" onClick={onPlan}>
+                                ▦
+                            </button>
                         </div>
                         <div className="p2-menu-row">
                             <span>{lang === 'ar' ? 'الفلاش كاردز' : 'Flashcards'}</span>
@@ -2984,6 +2994,138 @@ function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack:
     );
 }
 
+/* ---------- study planner: real curriculum order, real progress ---------- */
+
+const PLAN_KEY = 'p2-plan-pace:v1';
+
+function readPace(): number {
+    try {
+        const n = Number(localStorage.getItem(PLAN_KEY));
+        return n === 1 || n === 2 || n === 3 ? n : 2;
+    } catch (e) {
+        return 2;
+    }
+}
+
+function savePace(n: number) {
+    try {
+        localStorage.setItem(PLAN_KEY, String(n));
+    } catch (e) {}
+}
+
+function PlanView({ lang, onOpen, onBack }: { lang: Lang; onOpen: (sid: string, lid: string) => void; onBack: () => void }) {
+    const { data } = useAnswers();
+    const [pace, setPace] = useState<number>(() => readPace());
+
+    const all = useMemo(() => {
+        const rows: { sid: string; s: Subject; l: Lesson; title: string; done: number; total: number }[] = [];
+        subjects.forEach((s) =>
+            s.units.forEach((u) =>
+                u.lessons.forEach((l) => {
+                    const st = lessonStats(l, data);
+                    rows.push({ sid: s.id, s, l, title: lessonText(l, s, lang).t.title, done: st.done, total: st.total });
+                }),
+            ),
+        );
+        return rows;
+    }, [data, lang]);
+
+    const left = all.filter((r) => r.total === 0 || r.done < r.total);
+    const days = Math.ceil(left.length / pace);
+    const locale = lang === 'ar' ? 'ar-EG' : 'en-GB';
+    const dayLabel = (offset: number) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        if (offset === 0) return lang === 'ar' ? 'النهاردة' : 'Today';
+        if (offset === 1) return lang === 'ar' ? 'بكرة' : 'Tomorrow';
+        return d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short' });
+    };
+
+    const shown = Array.from({ length: Math.min(days, 7) }, (_, d) => ({
+        offset: d,
+        rows: left.slice(d * pace, d * pace + pace),
+    }));
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {T[lang].allSubjects}
+            </button>
+            <header className="p2-dash-head">
+                <div>
+                    <p className="p2-kicker">{lang === 'ar' ? 'خطتك' : 'Your plan'}</p>
+                    <h1 className="p2-h1">{lang === 'ar' ? 'المخطط' : 'Planner'}</h1>
+                </div>
+            </header>
+
+            {left.length === 0 ? (
+                <p className="p2-empty">
+                    {lang === 'ar'
+                        ? 'خلصت كل الدروس المتاحة في صفك — مفيش حاجة تتخطط دلوقتي.'
+                        : 'You have finished every available lesson in your grade — nothing left to plan.'}
+                </p>
+            ) : (
+                <>
+                    <p className="p2-plan-sum">
+                        {lang === 'ar'
+                            ? `فاضل ${left.length} درس · بمعدل ${pace} في اليوم تخلص في ${days} يوم`
+                            : `${left.length} lessons left · at ${pace} a day you finish in ${days} days`}
+                    </p>
+                    <div className="p2-plan-pace" role="group" aria-label={lang === 'ar' ? 'معدل يومي' : 'Daily pace'}>
+                        {[1, 2, 3].map((n) => (
+                            <button
+                                key={n}
+                                type="button"
+                                className={`p2-style-pill${pace === n ? ' is-on' : ''}`}
+                                aria-pressed={pace === n}
+                                onClick={() => {
+                                    setPace(n);
+                                    savePace(n);
+                                }}
+                            >
+                                {lang === 'ar' ? `${n} في اليوم` : `${n} a day`}
+                            </button>
+                        ))}
+                    </div>
+
+                    {shown.map((day) => (
+                        <section className="p2-plan-day" key={day.offset}>
+                            <h2 className="p2-plan-dayh">
+                                {dayLabel(day.offset)}
+                                <span className="p2-plan-dayn">{day.rows.length}</span>
+                            </h2>
+                            <div className="p2-saved-list">
+                                {day.rows.map((r) => (
+                                    <div className="p2-saved-item" key={`${r.sid}:${r.l.id}`}>
+                                        <button type="button" className="p2-saved-main" onClick={() => onOpen(r.sid, r.l.id)}>
+                                            <span className="p2-saved-title">{r.title}</span>
+                                            <span className="p2-saved-meta">
+                                                {lang === 'ar' ? r.s.nameAr : r.s.name} · {lessonNo(r.l.n, lang)}
+                                                {r.done > 0 && (
+                                                    <>
+                                                        {' · '}
+                                                        <span dir="ltr">{r.done}/{r.total}</span>
+                                                    </>
+                                                )}
+                                            </span>
+                                        </button>
+                                        <span className={`p2-plan-dot${r.done > 0 ? ' is-on' : ''}`} aria-hidden="true" />
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    ))}
+                    {days > 7 && (
+                        <p className="p2-flash-hint">
+                            {lang === 'ar' ? `و${days - 7} يوم كمان بعد كده` : `and ${days - 7} more days after that`}
+                        </p>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
+
 /* ---------- flashcards built from the real lesson content ---------- */
 
 const CARDS_KEY = 'p2-cards-known:v1';
@@ -4939,6 +5081,7 @@ export function App() {
                 stylePicked={stylePick !== null}
                 onSaved={() => go({ saved: true })}
                 onCards={() => go({ cards: true })}
+                onPlan={() => go({ plan: true })}
                 onStyle={(m) => {
                     setStylePick(m);
                     saveStyleMode(m);
@@ -4996,6 +5139,12 @@ export function App() {
                     <DailyChallenge lang={lang} onDone={() => go({ daily: false })} />
                 ) : route.report ? (
                     <ReportView lang={lang} />
+                ) : route.plan ? (
+                    <PlanView
+                        lang={lang}
+                        onBack={() => go({ plan: false })}
+                        onOpen={(sid, lid) => go({ plan: false, subject: sid, lesson: lid, mode: 'explain' })}
+                    />
                 ) : route.cards ? (
                     <FlashView lang={lang} onBack={() => go({ cards: false })} />
                 ) : route.saved ? (
