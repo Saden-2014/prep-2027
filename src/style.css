@@ -5380,3 +5380,95 @@ a.p2-auth-btn {
     background: linear-gradient(135deg, var(--p2-cta1), var(--p2-cta2));
     color: var(--p2-cta-ink);
 }
+
+
+/* ---------- written answers ----------
+   A compact box that grows with the writing, a dictation button, and a clear
+   locked state once the answer is submitted. */
+.p2-answer-box { position: relative; display: block; }
+.p2-input-answer {
+    min-height: 62px;
+    max-height: 180px;
+    padding: 10px 44px 10px 12px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    resize: vertical;
+    field-sizing: content;
+}
+:root[data-p2-stage='kg'] .p2-input-answer { min-height: 74px; font-size: 1.05rem; }
+:root[data-p2-stage='primary'] .p2-input-answer { min-height: 68px; font-size: 1rem; }
+.p2-input-answer:disabled {
+    opacity: 1;
+    background: color-mix(in srgb, var(--p2-ac) 8%, transparent);
+    border-color: color-mix(in srgb, var(--p2-ac) 40%, transparent);
+    color: var(--p2-ink);
+    cursor: default;
+}
+.p2-mic {
+    position: absolute;
+    inset-inline-end: 8px;
+    bottom: 8px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--p2-ink) 22%, transparent);
+    background: var(--p2-surface2);
+    color: var(--p2-ink);
+    cursor: pointer;
+}
+.p2-mic.is-on {
+    background: var(--p2-cta1);
+    color: var(--p2-cta-ink);
+    border-color: transparent;
+    animation: p2-mic-pulse 1.2s ease-in-out infinite;
+}
+@keyframes p2-mic-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--p2-cta1) 55%, transparent); }
+    50% { box-shadow: 0 0 0 7px transparent; }
+}
+.p2-lock-chip {
+    position: absolute;
+    inset-inline-end: 10px;
+    bottom: 8px;
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+
+/* the two lesson counters must read as different measures at a glance */
+.p2-lesson-meta-prog {
+    background: color-mix(in srgb, var(--p2-ink) 10%, transparent);
+    color: var(--p2-ink2);
+    border: 1px solid color-mix(in srgb, var(--p2-ink) 18%, transparent);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-weight: 600;
+}
+.p2-score-chip {
+    background: color-mix(in srgb, var(--p2-ac) 18%, transparent);
+    color: var(--p2-ink);
+    border: 1px solid color-mix(in srgb, var(--p2-ac) 45%, transparent);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-weight: 700;
+}
+
+
+/* submit + review */
+.p2-submit-row { margin: 16px 0 6px; }
+.p2-submit-row .p2-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+}
+.p2-submit-done {
+    margin: 14px 0 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--p2-ac) 12%, transparent);
+    border-inline-start: 3px solid var(--p2-ac);
+    font-weight: 600;
+    font-size: 0.9rem;
+}

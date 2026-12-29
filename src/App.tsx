@@ -6,6 +6,9 @@ import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
 import { THEMES, readThemeId, saveThemeId, type ThemeId } from './themes';
 import { Cheer } from './cheer';
+import { MicButton } from './mic';
+import { subjectKeyFromLesson } from './cheer';
+import { isSubmitted, markSubmitted } from './submit';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
 import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
 import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
@@ -1057,7 +1060,7 @@ function VideoCard({ v, lang }: { v: NonNullable<Lesson['video']>; lang: Lang })
 
 /* ---------- question ---------- */
 
-function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId: string; lang: Lang }) {
+function Question({ q, index, lessonId, lang, submitted }: { q: Q; index: number; lessonId: string; lang: Lang; submitted: boolean }) {
     const { data } = useAnswers();
     const t = T[lang];
     const k = key(lessonId, index);
@@ -1133,24 +1136,35 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
             )}
 
             {isChoice && picked !== null && (
-                <p className={`p2-q-res ${picked === correct ? 'is-right' : 'is-wrong'}`}>
-                    {picked === correct ? t.correctChip : t.wrongChip}
-                    <span className="p2-q-res-note">{t.lockedNote}</span>
+                <p className={`p2-q-res${submitted ? (picked === correct ? ' is-right' : ' is-wrong') : ''}`}>
+                    {submitted ? (picked === correct ? t.correctChip : t.wrongChip) : t.lockedNote}
+                    {submitted && <span className="p2-q-res-note">{t.lockedNote}</span>}
                 </p>
             )}
 
-            {isChoice && picked !== null && picked === correct && <Cheer moment="correct" lang={lang} />}
+            {submitted && isChoice && picked !== null && picked === correct && (
+                <Cheer moment="correct" lang={lang} subject={subjectKeyFromLesson(lessonId)} />
+            )}
 
             {!isChoice && (
-                <textarea
-                    className="p2-input"
-                    rows={3}
-                    value={raw}
-                    placeholder={t.placeholder}
-                    aria-label={t.placeholder}
-                    disabled={locked}
-                    onChange={(ev) => !locked && setAnswer(k, ev.target.value)}
-                />
+                <div className="p2-answer-box">
+                    <textarea
+                        className="p2-input p2-input-answer"
+                        rows={2}
+                        value={raw}
+                        placeholder={locked ? t.lockedNote : t.placeholder}
+                        aria-label={t.placeholder}
+                        disabled={locked}
+                        onChange={(ev) => !locked && setAnswer(k, ev.target.value)}
+                    />
+                    {!locked && (
+                        <MicButton
+                            lang={lang}
+                            onText={(txt) => setAnswer(k, raw ? `${raw} ${txt}` : txt)}
+                        />
+                    )}
+                    {locked && <span className="p2-lock-chip" aria-hidden="true">🔒</span>}
+                </div>
             )}
 
             {!isChoice && !locked && raw.trim().length > 0 && (
@@ -1193,6 +1207,7 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
             )}
 
             <div className="p2-q-foot">
+                {submitted && (
                 <button
                     type="button"
                     className={`p2-reveal${open ? ' is-open' : ''}`}
@@ -1202,6 +1217,7 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
                     {open ? t.hideAnswer : t.showAnswer}
                     <span className="p2-chev" aria-hidden="true">▾</span>
                 </button>
+                )}
                 {!isChoice && raw.length > 0 && (
                     <button type="button" className="p2-clear" onClick={() => clearAnswer(k)}>
                         {t.clear}
@@ -1219,8 +1235,18 @@ function Question({ q, index, lessonId, lang }: { q: Q; index: number; lessonId:
     );
 }
 
-function QuestionList({ lesson, qs, lang }: { lesson: Lesson; qs: Q[]; lang: Lang }) {
+function QuestionList({ lesson, qs, lang, onSubmitted }: { lesson: Lesson; qs: Q[]; lang: Lang; onSubmitted?: () => void }) {
     const groups = KIND_ORDER.map((kd) => ({ kd, items: qs.filter((q) => q.k === kd) })).filter((g) => g.items.length);
+    const { data } = useAnswers();
+    const [submitted, setSubmitted] = useState<boolean>(() => isSubmitted(lesson.id));
+    const t = T[lang];
+    const answered = qs.reduce((n, q, i) => n + ((data[key(lesson.id, i)] || '') !== '' ? 1 : 0), 0);
+    const left = qs.length - answered;
+    const submit = () => {
+        markSubmitted(lesson.id);
+        setSubmitted(true);
+        onSubmitted?.();
+    };
     let counter = 0;
     return (
         <div className="p2-qs">
@@ -1233,10 +1259,25 @@ function QuestionList({ lesson, qs, lang }: { lesson: Lesson; qs: Q[]; lang: Lan
                     {g.items.map((q) => {
                         const at = counter;
                         counter += 1;
-                        return <Question key={at} q={q} index={at} lessonId={lesson.id} lang={lang} />;
+                        return <Question key={at} q={q} index={at} lessonId={lesson.id} lang={lang} submitted={submitted} />;
                     })}
                 </div>
             ))}
+
+            {!submitted && (
+                <div className="p2-submit-row">
+                    <button type="button" className="p2-btn" disabled={left > 0} onClick={submit}>
+                        {left > 0
+                            ? (lang === 'ar' ? `سلّم — باقي ${left} سؤال` : `Submit — ${left} left`)
+                            : (lang === 'ar' ? 'سلّم واعرض المراجعة' : 'Submit and review')}
+                    </button>
+                </div>
+            )}
+            {submitted && (
+                <p className="p2-submit-done">
+                    {lang === 'ar' ? 'اتسلّمت — راجع الإجابات والسبب تحت كل سؤال' : 'Submitted — review the answers and reasons under each question'}
+                </p>
+            )}
         </div>
     );
 }
@@ -1283,6 +1324,7 @@ function LessonView({
     const unitTitle = unitText(unit, lang).title;
     /* Primary 4 lessons put the questions first and the explanation after them. */
     const isP4 = subject.id.startsWith('p4-');
+    const [submitted, setSubmitted] = useState<boolean>(() => isSubmitted(lesson.id));
     const markId = `${subject.id}:${lesson.id}`;
     const [marked, setMarked] = useState(() => isMarked(markId));
     const [note, setNoteText] = useState(() => getNote(markId));
@@ -1333,8 +1375,8 @@ function LessonView({
                 <div className="p2-lesson-meta">
                     <span>{text.terms.length} {t.terms}</span>
                     <span>{text.qs.length} {t.questions}</span>
-                    {solve && <span className="p2-lesson-meta-prog">{st.done} / {st.total} {t.answered}</span>}
-                    {solve && <span className="p2-score-chip">{t.scoreLabel(st.right, st.total)}</span>}
+                    {solve && <span className="p2-lesson-meta-prog">{t.answeredN(st.done, st.total)}</span>}
+                    {solve && submitted && <span className="p2-score-chip">{t.scoreN(st.right, st.total)}</span>}
                     {solve && (
                         <span className={`p2-save-chip${backend === 'memory' ? ' is-off' : ''}`}>
                             {backend === 'memory' ? t.saveOff : t.autoSaved}
@@ -1354,7 +1396,7 @@ function LessonView({
                                     ? 'ابدأ بالأسئلة: جاوب ثم اضغط على السؤال لترى الإجابة الصحيحة. الشرح بعدها.'
                                     : 'Start with the questions: answer, then tap a question to see the answer. The explanation follows.'}
                             </p>
-                            <QuestionList lesson={lesson} qs={text.qs} lang={lang} />
+                            <QuestionList lesson={lesson} qs={text.qs} lang={lang} onSubmitted={() => setSubmitted(true)} />
                         </section>
                     )}
 
@@ -1428,8 +1470,8 @@ function LessonView({
 
             {solve && (
                 <>
-                    <QuestionList lesson={lesson} qs={text.qs} lang={lang} />
-                    {st.total > 0 && st.done >= st.total && (
+                    <QuestionList lesson={lesson} qs={text.qs} lang={lang} onSubmitted={() => setSubmitted(true)} />
+                    {submitted && st.total > 0 && st.done >= st.total && (
                         <section className="p2-done-card">
                             <span className="p2-done-badge" aria-hidden="true">✓</span>
                             <h2 className="p2-done-title">{t.lessonDoneTitle}</h2>

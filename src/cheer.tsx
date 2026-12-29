@@ -26,6 +26,99 @@ function wrap(text: string, max = 15): string[] {
     return lines.slice(0, 2);
 }
 
+/** Subject mascots: a light caricature per subject, drawn from simple shapes. */
+export function subjectKeyFromLesson(id: string): string {
+    const parts = id.split('-');
+    return parts[0] === 'p4' ? parts[1] || '' : parts[0] || '';
+}
+
+const SUBJECT_AR: Record<string, string[]> = {
+    sci: ['عبقري! زي أينشتاين', 'يا عالم صغير', 'تجربة ناجحة'],
+    math: ['حساب صح!', 'يا عبقري رياضة', 'الرقم معاك'],
+    ar: ['لسانك حلو!', 'يا أديب', 'كلمة صح'],
+    ss: ['يا مستكشف', 'خريطة صح', 'عاش يا بطل'],
+    ict: ['برمجة صح!', 'يا روبوت', 'كمبيوتر شاطر'],
+    rel: ['بارك الله فيك', 'كلام طيب', 'أحسنت'],
+};
+
+const SUBJECT_EN: Record<string, string[]> = {
+    sci: ['Genius!', 'Little scientist', 'Experiment done'],
+    math: ['Maths on point!', 'Number genius', 'Correct sum'],
+    ar: ['Sweet words!', 'Young writer', 'Right word'],
+    ss: ['Explorer!', 'Map master', 'Well done'],
+    ict: ['Code correct!', 'Robot brain', 'Smart machine'],
+    rel: ['Well said', 'Kind words', 'Excellent'],
+};
+
+function SubjectMascot({ k }: { k: string }) {
+    if (k === 'sci') {
+        return (
+            <g>
+                <circle cx="34" cy="30" r="15" fill="var(--p2-ac)" />
+                <path d="M22 20c3-6 6 1 9-4s5 5 8 1 5 4 7 1" stroke="var(--p2-ac2)" strokeWidth="3" fill="none" strokeLinecap="round" />
+                <circle cx="29" cy="29" r="2" fill="var(--p2-cta-ink)" />
+                <circle cx="39" cy="29" r="2" fill="var(--p2-cta-ink)" />
+                <path d="M29 35c2 2.6 8 2.6 10 0" stroke="var(--p2-cta-ink)" strokeWidth="2" fill="none" strokeLinecap="round" />
+                <path d="M40 40h9l-4 10h-9z" fill="var(--p2-ac2)" opacity="0.9" />
+            </g>
+        );
+    }
+    if (k === 'math') {
+        return (
+            <g>
+                <rect x="20" y="14" width="28" height="36" rx="5" fill="var(--p2-ac)" />
+                <rect x="24" y="18" width="20" height="9" rx="2" fill="var(--p2-bg)" opacity="0.55" />
+                <circle cx="29" cy="33" r="2" fill="var(--p2-cta-ink)" />
+                <circle cx="39" cy="33" r="2" fill="var(--p2-cta-ink)" />
+                <path d="M29 39c2 2.4 8 2.4 10 0" stroke="var(--p2-cta-ink)" strokeWidth="2" fill="none" strokeLinecap="round" />
+            </g>
+        );
+    }
+    if (k === 'ar') {
+        return (
+            <g>
+                <path d="M18 18c6-3 11-3 16 0v26c-5-3-10-3-16 0z" fill="var(--p2-ac)" />
+                <path d="M50 18c-6-3-11-3-16 0v26c5-3 10-3 16 0z" fill="var(--p2-ac2)" opacity="0.85" />
+                <circle cx="26" cy="30" r="1.8" fill="var(--p2-cta-ink)" />
+                <circle cx="34" cy="30" r="1.8" fill="var(--p2-cta-ink)" />
+                <path d="M26 36c2 2 6 2 8 0" stroke="var(--p2-cta-ink)" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+            </g>
+        );
+    }
+    if (k === 'ss') {
+        return (
+            <g>
+                <path d="M16 22l12-6 12 6 12-6v28l-12 6-12-6-12 6z" fill="var(--p2-ac)" opacity="0.9" />
+                <path d="M28 16v34M40 22v28" stroke="var(--p2-bg)" strokeWidth="1.6" opacity="0.5" />
+                <circle cx="34" cy="32" r="6" fill="none" stroke="var(--p2-cta-ink)" strokeWidth="2" />
+                <path d="M34 26v2M34 36v2M28 32h2M38 32h2" stroke="var(--p2-cta-ink)" strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+        );
+    }
+    if (k === 'ict') {
+        return (
+            <g>
+                <rect x="18" y="18" width="32" height="26" rx="6" fill="var(--p2-ac)" />
+                <circle cx="28" cy="30" r="2.6" fill="var(--p2-cta-ink)" />
+                <circle cx="40" cy="30" r="2.6" fill="var(--p2-cta-ink)" />
+                <path d="M28 37c3 2.6 9 2.6 12 0" stroke="var(--p2-cta-ink)" strokeWidth="2" fill="none" strokeLinecap="round" />
+                <path d="M34 12v6M22 44h24" stroke="var(--p2-ac2)" strokeWidth="2.4" strokeLinecap="round" />
+            </g>
+        );
+    }
+    if (k === 'rel') {
+        return (
+            <g>
+                <path d="M38 14a18 18 0 100 36 14 14 0 010-36z" fill="var(--p2-ac)" />
+                <path d="M46 22l2.4 5.4 5.6.6-4.2 4 1.2 5.6-5-2.9-5 2.9 1.2-5.6-4.2-4 5.6-.6z" fill="var(--p2-ac2)" />
+                <circle cx="30" cy="30" r="1.8" fill="var(--p2-cta-ink)" />
+                <circle cx="34" cy="36" r="1.8" fill="var(--p2-cta-ink)" />
+            </g>
+        );
+    }
+    return null;
+}
+
 function Mascot({ band }: { band: string }) {
     if (band === 'kg' || band === 'early') {
         return (
@@ -69,10 +162,24 @@ function Mascot({ band }: { band: string }) {
     );
 }
 
-export function Cheer({ moment, lang, grade }: { moment: Moment; lang: 'ar' | 'en'; grade?: string }) {
+export function Cheer({
+    moment,
+    lang,
+    grade,
+    subject,
+}: {
+    moment: Moment;
+    lang: 'ar' | 'en';
+    grade?: string;
+    subject?: string;
+}) {
     const g = grade || readGrade();
     const band = bandOf(g);
-    const { text } = praiseFor(g, moment, lang);
+    const base = praiseFor(g, moment, lang);
+    const lines0 = subject && moment === 'correct' ? (lang === 'ar' ? SUBJECT_AR : SUBJECT_EN)[subject] : null;
+    const text = lines0 && lines0.length
+        ? lines0[g.split('').reduce((n, ch) => n + ch.charCodeAt(0), 0) % lines0.length]
+        : base.text;
     const lines = wrap(text, band === 'kg' ? 11 : band === 'sec' ? 16 : 12);
     const fs = band === 'kg' ? 17 : band === 'early' ? 15 : band === 'mid' ? 14 : band === 'prep' ? 13 : 12;
     const w = band === 'kg' ? 200 : band === 'sec' ? 168 : 184;
@@ -94,7 +201,11 @@ export function Cheer({ moment, lang, grade }: { moment: Moment; lang: 'ar' | 'e
                 </defs>
                 <rect x="1" y="1" width={w - 2} height={h - 2} rx={band === 'sec' ? 6 : 18} fill={`url(#g-${moment}-${band})`} stroke="var(--p2-ac)" strokeWidth="1.5" />
                 <g transform={`translate(${rtl ? w - 54 : 8} ${(h - 60) / 2}) scale(0.92)`}>
-                    <Mascot band={band} />
+                    {subject && moment === 'correct' && SubjectMascot({ k: subject }) ? (
+                        SubjectMascot({ k: subject })
+                    ) : (
+                        <Mascot band={band} />
+                    )}
                 </g>
                 {lines.map((ln, i) => (
                     <text

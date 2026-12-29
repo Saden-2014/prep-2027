@@ -24,6 +24,8 @@ type Dict = {
     terms: string;
     questions: string;
     answered: string;
+    answeredN: (done: number, total: number) => string;
+    scoreN: (right: number, total: number) => string;
     scoreLabel: (right: number, total: number) => string;
     correctChip: string;
     wrongChip: string;
@@ -319,6 +321,8 @@ const ar: Dict = {
     terms: 'مصطلح',
     questions: 'سؤال',
     answered: 'تمت الإجابة',
+    answeredN: (done, total) => `جاوبت ${done} من ${total}`,
+    scoreN: (right, total) => `صح ${right} من ${total}`,
     scoreLabel: (right, total) => `سكورك ${right} من ${total}`,
     correctChip: 'إجابة صحيحة',
     wrongChip: 'إجابة غلط',
@@ -614,6 +618,8 @@ const en: Dict = {
     terms: 'terms',
     questions: 'questions',
     answered: 'answered',
+    answeredN: (done, total) => `Answered ${done}/${total}`,
+    scoreN: (right, total) => `Correct ${right}/${total}`,
     scoreLabel: (right, total) => `Score ${right} of ${total}`,
     correctChip: 'Correct',
     wrongChip: 'Wrong',
