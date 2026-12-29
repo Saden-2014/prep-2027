@@ -816,4 +816,201 @@ export const englishUnitsP4: Unit[] = [
             },
         ],
     },
+    {
+        n: 5,
+        title: 'A Day at Work',
+        blurb: 'Jobs and uniforms, four amazing jobs, superlative adjectives, the story of the carpenter Sami, the silent e, and writing a non-fiction text about a real job',
+        lessons: [
+            {
+                id: 'u5l1',
+                n: 'Lesson 1',
+                title: 'Jobs and Uniforms',
+                titleAr: 'المهن والزي الرسمي',
+                terms: [
+                    { t: 'uniform', d: 'the special clothes people wear for their job' },
+                    { t: 'helmet', d: 'a hard hat that protects the head' },
+                    { t: 'vest', d: 'a short piece of clothing without sleeves, worn over other clothes' },
+                ],
+                secs: [
+                    { h: 'Who wears what?', p: [
+                        'A doctor wears a white coat. A nurse wears a white uniform and a cap.',
+                        'An engineer wears a yellow helmet and a vest. A firefighter wears a blue uniform and a red helmet.',
+                        'A police officer wears a blue uniform and a cap.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'A doctor wears a ...', o: ['white coat', 'red helmet', 'yellow vest', 'blue cap'], a: 0, e: 'The white coat is the doctor\'s uniform.' },
+                    { k: 'mcq', q: 'A nurse wears a white uniform and a ...', o: ['cap', 'helmet', 'vest', 'jacket'], a: 0, e: 'The nurse wears a white uniform and a cap.' },
+                    { k: 'mcq', q: 'Who wears a yellow helmet and a vest?', o: ['An engineer', 'A nurse', 'A doctor', 'A police officer'], a: 0, e: 'Engineers wear a yellow helmet and a vest.' },
+                    { k: 'mcq', q: 'Who wears a blue uniform and a red helmet?', o: ['A firefighter', 'A doctor', 'A teacher', 'A nurse'], a: 0, e: 'The firefighter wears a red helmet.' },
+                    { k: 'mcq', q: 'A police officer wears a blue uniform and a ...', o: ['cap', 'red helmet', 'white coat', 'vest'], a: 0, e: 'The police officer wears a blue cap.' },
+                    { k: 'tf', q: 'A helmet protects the head.', a: true, e: 'That is why firefighters wear one.' },
+                    { k: 'fill', q: 'People wear a special ... for their job.', a: 'uniform', e: 'The uniform shows the job.' },
+                ],
+            },
+            {
+                id: 'u5l2',
+                n: 'Lesson 2',
+                title: 'When I Grow Up...',
+                titleAr: 'لما أكبر…',
+                terms: [
+                    { t: 'engineer', d: 'a person who designs new buildings and machines' },
+                    { t: 'patients', d: 'the sick people a nurse or doctor cares for' },
+                ],
+                secs: [
+                    { h: 'Ms. Hala and her students', p: [
+                        'Ms. Hala talks to her students about what they want to be when they grow up.',
+                        'Sara is a doctor: she wears a white coat, helps sick people and checks their health. Ali is an engineer: he wears a yellow helmet and designs new buildings.',
+                        'Talia is a nurse: she wears a blue uniform, helps the doctors and cares for the patients. Omar is a firefighter: he wears a blue uniform, stops fires and saves people.',
+                        'Ms. Hala says all their jobs are really important.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'What are Ms. Hala and the students talking about?', o: ['The jobs they want to do when they grow up', 'Their homework', 'The weather', 'A school trip'], a: 0, e: 'The lesson is about future jobs.' },
+                    { k: 'mcq', q: 'What does a nurse do?', o: ['Helps the doctors and cares for the patients', 'Designs buildings', 'Stops fires', 'Drives a bus'], a: 0, e: 'That is Talia\'s answer.' },
+                    { k: 'mcq', q: 'What does an engineer wear?', o: ['A yellow helmet', 'A white coat', 'A red helmet', 'A cap'], a: 0, e: 'Ali wears a yellow helmet.' },
+                    { k: 'mcq', q: 'Why is the job of a firefighter important?', o: ['Because he stops fires and saves people', 'Because he wears a uniform', 'Because he is strong', 'Because he drives a truck'], a: 0, e: 'Saving people is the reason.' },
+                    { k: 'mcq', q: 'Who designs new buildings?', o: ['An engineer', 'A nurse', 'A doctor', 'A firefighter'], a: 0, e: 'Ali designs new buildings.' },
+                    { k: 'tf', q: 'Sara checks the health of sick people.', a: true, e: 'She is a doctor.' },
+                    { k: 'fill', q: 'A nurse cares for the ... .', a: 'patients', e: 'Patients are the sick people in hospital.' },
+                ],
+            },
+            {
+                id: 'u5l3',
+                n: 'Lesson 3',
+                title: 'Four Amazing Jobs',
+                titleAr: 'أربع مهن مدهشة',
+                terms: [
+                    { t: 'mentor', d: 'a person who helps other people learn and grow' },
+                    { t: 'wildlife photographer', d: 'a person who takes pictures of wild animals' },
+                    { t: 'voice-over actor', d: 'a person who makes the voices for cartoons' },
+                ],
+                secs: [
+                    { h: 'Noha, Amr, Salma and Adel', p: [
+                        'Noha is a mentor. She helps young students learn and grow, and she helps shy students become brave. When they get good marks, it makes her happy.',
+                        'Amr is a wildlife photographer. He takes pictures of wild animals: he finds the biggest lions and the smallest birds, and he takes great photos in faraway places. Sometimes he waits a long time to get the best picture.',
+                        'Salma works with puppets. She uses puppets to tell stories and does many shows for children. She loves seeing their big smiles and hearing their loud laughs.',
+                        'Adel is a voice-over actor. He makes voices for cartoons: high voices and low voices, fast and slow, little voices for small characters and loud voices for large ones.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'What does Noha do?', o: ['She helps young students learn and grow', 'She takes photos of animals', 'She makes puppets', 'She makes voices'], a: 0, e: 'She is a mentor.' },
+                    { k: 'mcq', q: 'Who takes pictures of wild animals?', o: ['Amr', 'Noha', 'Salma', 'Adel'], a: 0, e: 'Amr is a wildlife photographer.' },
+                    { k: 'mcq', q: 'What is Salma\'s job?', o: ['She works with puppets and tells stories', 'She is a doctor', 'She is a photographer', 'She is a teacher'], a: 0, e: 'She does puppet shows for children.' },
+                    { k: 'mcq', q: 'What does Adel do?', o: ['He makes voices for cartoons', 'He designs buildings', 'He stops fires', 'He takes photos'], a: 0, e: 'He is a voice-over actor.' },
+                    { k: 'tf', q: 'Noha helps shy students become brave.', a: true, e: 'She says so in the text.' },
+                    { k: 'tf', q: 'Amr needs a camera to do his job.', a: true, e: 'He takes pictures.' },
+                    { k: 'fill', q: 'Salma uses ... to tell stories.', a: 'puppets', e: 'Puppets are her tool.' },
+                    { k: 'why', q: 'Why do these people enjoy their jobs?', a: 'Because their work helps people and makes them happy: Noha sees students grow, Amr photographs animals, Salma sees children smile and Adel makes funny voices.' },
+                ],
+            },
+            {
+                id: 'u5l4',
+                n: 'Lesson 4',
+                title: 'Language in use: Superlative Adjectives',
+                titleAr: 'صفة التفضيل',
+                terms: [
+                    { t: 'superlative', d: 'the form that shows the greatest degree, usually the + -est' },
+                    { t: 'the biggest', d: 'big doubles its consonant before -est' },
+                ],
+                secs: [
+                    { h: 'How to make the superlative', p: [
+                        'Use superlative adjectives to show the greatest degree of something. We usually add -est and put the before it: tall becomes the tallest. This tree is the tallest tree in the park.',
+                        'If the adjective ends in a vowel and a consonant, double the consonant: big becomes the biggest. I find the biggest lions.',
+                        'If it ends in -e, add -st: nice becomes the nicest. If it ends in a consonant and -y, change y to i and add -est: happy becomes the happiest.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'fill', q: 'She is the ... (kind) mentor.', a: 'kindest', e: 'Kind takes -est with the.' },
+                    { k: 'fill', q: 'Omar takes the ... (great) photos.', a: 'greatest', e: 'Great takes -est.' },
+                    { k: 'fill', q: 'My bag is the ... (heavy) bag.', a: 'heaviest', e: 'Heavy changes to heaviest.' },
+                    { k: 'mcq', q: 'August is the ... month of the year.', o: ['hottest', 'hot', 'hotter', 'hotter than'], a: 0, e: 'Superlative of hot is hottest.' },
+                    { k: 'mcq', q: 'Ahmed told us the ... story at the party.', o: ['funniest', 'funny', 'funnier', 'fun'], a: 0, e: 'Superlative of funny is funniest.' },
+                    { k: 'mcq', q: 'My grandpa is the ... person I know.', o: ['wisest', 'wiser', 'wise', 'more wise'], a: 0, e: 'Superlative of wise is wisest.' },
+                    { k: 'fill', q: 'This is the ... (big) box in the room.', a: 'biggest', e: 'Big doubles the consonant: biggest.' },
+                ],
+            },
+            {
+                id: 'u5l5',
+                n: 'Lesson 5',
+                title: 'The Carpenter Sami',
+                titleAr: 'النجار سامي',
+                terms: [
+                    { t: 'carpenter', d: 'a person who builds things from wood' },
+                    { t: 'skilled', d: 'very good at doing something' },
+                    { t: 'regret', d: 'the sad feeling you have about something you did badly' },
+                ],
+                secs: [
+                    { h: 'The story', p: [
+                        'Sami was a skilled carpenter who lived in a quiet village. For many years he built strong houses and beautiful furniture, and people admired his work.',
+                        'After a lifetime of hard work Sami grew tired and decided to rest. But before he could retire, the village king asked him to build one last house as a final gift to the village.',
+                        'Sami agreed, but his heart was not in it. He used weak wood and did not check the windows or the doors. The windows did not fit and the doors were crooked. The house looked nothing like his usual careful work.',
+                        'When the house was finished Sami gave the keys to the king. The king smiled kindly and said: This house is for you, Sami. It is a gift for all your wonderful work over the years. Sami stood in shock: his own poor work was now his home. He promised to always give his best, and he slowly repaired the house until it was strong and beautiful again.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Sami was a ... carpenter.', o: ['skilled', 'poor', 'lazy', 'young'], a: 0, e: 'People admired his work.' },
+                    { k: 'mcq', q: 'The king asked Sami to build ...', o: ['his own house', 'a gift for the village', 'a school', 'a boat'], a: 0, e: 'The house turned out to be Sami\'s own.' },
+                    { k: 'mcq', q: 'Sami used ... wood to build the house.', o: ['weak', 'strong', 'new', 'heavy'], a: 0, e: 'His heart was not in the work.' },
+                    { k: 'mcq', q: 'How did Sami feel when he knew the house was for him?', o: ['Shocked', 'Happy', 'Proud', 'Bored'], a: 0, e: 'He stood in shock and felt regret.' },
+                    { k: 'mcq', q: 'The story teaches us to ...', o: ['do our best even when no one is watching', 'stop working when tired', 'build small houses', 'work only for the king'], a: 0, e: 'That is the moral of the story.' },
+                    { k: 'tf', q: 'The windows and doors of the last house were perfect.', a: false, e: 'They did not fit and the doors were crooked.' },
+                    { k: 'why', q: 'Why did Sami promise to always give his best?', a: 'Because he built his own house carelessly and had to live in it, so he learned that we should do our best even when no one is watching.' },
+                ],
+            },
+            {
+                id: 'u5l6',
+                n: 'Lesson 6',
+                title: 'Phonics: The Silent e',
+                titleAr: 'حرف e الصامت',
+                terms: [
+                    { t: 'silent e', d: 'an e at the end of a word that is not pronounced but makes the vowel before it long' },
+                ],
+                secs: [
+                    { h: 'Long vowels with silent e', p: [
+                        'When a silent -e comes at the end of a word after one consonant, it makes the vowel before it a long vowel. This is like rope and slide.',
+                        'Words in the book: cube, slide, stone, gate, face, rope, flute, nine.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'Which word has a silent e?', o: ['rope', 'rat', 'run', 'red'], a: 0, e: 'The e in rope is silent and makes the o long.' },
+                    { k: 'mcq', q: 'The silent e makes the vowel before it ...', o: ['long', 'short', 'silent', 'double'], a: 0, e: 'That is the rule in the book.' },
+                    { k: 'mcq', q: 'Which word rhymes with stone?', o: ['bone', 'sun', 'stun', 'sting'], a: 0, e: 'Bone and stone both have a long o and a silent e.' },
+                    { k: 'mcq', q: 'Which word has a long vowel sound?', o: ['flute', 'flute is short', 'flub', 'fluff'], a: 0, e: 'The silent e makes the u long.' },
+                    { k: 'tf', q: 'The e at the end of gate is pronounced.', a: false, e: 'It is silent and makes the a long.' },
+                    { k: 'fill', q: 'I play on the ... in the park. (a long vowel word)', a: 'slide', e: 'Slide has a silent e and a long i.' },
+                ],
+            },
+            {
+                id: 'u5l7',
+                n: 'Lesson 7',
+                title: 'Writing: A Non-Fiction Text',
+                titleAr: 'كتابة: نص واقعي',
+                terms: [
+                    { t: 'non-fiction', d: 'writing about real things, not made up' },
+                    { t: 'introductory sentence', d: 'the first sentence, which introduces the person and the job' },
+                    { t: 'closing sentence', d: 'the last sentence, which says why the job matters' },
+                ],
+                secs: [
+                    { h: 'Heroes Who Fight Fires', p: [
+                        'When you write a non-fiction text, ask yourself: is the information true? Did I make anything up?',
+                        'A non-fiction text includes an introductory sentence (My neighbour, Omar, is a firefighter at our local fire station), details that are all true, adjectives (thick protective uniform, special tools, big red fire truck) and a closing sentence (The work is dangerous, but he is proud to be a firefighter).',
+                        'The text in the book describes Omar: he checks his equipment, keeps the fire truck ready, puts on his equipment when the alarm rings, and uses water hoses, ladders and oxygen tanks to fight fires and save people. What he likes most is saving lives and protecting the community.',
+                    ] },
+                    { h: 'Origami', p: [
+                        'Origami is the Japanese art of folding paper to make shapes, animals or objects. To make origami art you need coloured paper squares, a ruler and markers, and you follow the folding instructions.',
+                    ] },
+                ],
+                qs: [
+                    { k: 'mcq', q: 'What does a non-fiction text start with?', o: ['An introductory sentence', 'A made-up story', 'A poem', 'A list of names'], a: 0, e: 'The introduction names the person and the job.' },
+                    { k: 'mcq', q: 'Which question should you ask when writing non-fiction?', o: ['Is the information true?', 'Is the story funny?', 'Are there dragons?', 'Is it long?'], a: 0, e: 'Non-fiction must be true.' },
+                    { k: 'mcq', q: 'What does Omar use to fight fires?', o: ['Water hoses, ladders and oxygen tanks', 'A camera and a ruler', 'Puppets', 'A white coat'], a: 0, e: 'These are his special tools.' },
+                    { k: 'mcq', q: 'What does Omar like most about his job?', o: ['Saving lives and protecting the community', 'Driving the truck', 'Wearing the helmet', 'The uniform'], a: 0, e: 'He says so in the text.' },
+                    { k: 'mcq', q: 'What is origami?', o: ['The Japanese art of folding paper', 'A kind of uniform', 'A type of fire truck', 'A story'], a: 0, e: 'Paper is folded into shapes.' },
+                    { k: 'tf', q: 'Adjectives like thick and big make a non-fiction text better.', a: true, e: 'The book asks for adjectives.' },
+                    { k: 'fill', q: 'A non-fiction text ends with a ... sentence.', a: 'closing', e: 'The closing sentence says why the job matters.' },
+                ],
+            },
+        ],
+    },
 ];

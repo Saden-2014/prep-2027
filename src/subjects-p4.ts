@@ -97,7 +97,7 @@ export const subjectsP4: Subject[] = [
         accent: '#f472b6',
         accent2: '#fb7185',
         lang: 'en',
-        blurb: 'Our senses and healthy habits, helping the community, animals in our world, and the stories and grammar of units 1-4',
+        blurb: 'Our senses and healthy habits, helping the community, animals in our world, and the stories and grammar of units 1-5',
         book: 'English — Grade 4, Term 1',
         bookUrl: BOOK + '/English_language_prim4_t1.pdf',
         units: tag('p4-eng', englishUnitsP4),
