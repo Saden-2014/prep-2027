@@ -53,7 +53,7 @@ export const subjectsP4: Subject[] = [
         accent: '#34d399',
         accent2: '#38bdf8',
         lang: 'en',
-        blurb: 'Place value, big numbers, comparing, ordering and rounding',
+        blurb: 'Place value, measurement, area and perimeter, multiplication, division, factors and the order of operations',
         book: 'Mathematics — Grade 4, Term 1 (English edition)',
         bookUrl: BOOK + '/Math_EN_P4_T1.pdf',
         units: tag('p4-math', mathUnitsP4),
