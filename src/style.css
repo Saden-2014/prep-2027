@@ -6012,7 +6012,7 @@ a:focus-visible,
         bottom: 0;
         z-index: 160;
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 4px;
         padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
         background: color-mix(in srgb, var(--p2-bg) 96%, transparent);
@@ -6027,9 +6027,11 @@ a:focus-visible,
 .p2-nav-btn {
     display: grid;
     justify-items: center;
+    align-content: center;
     gap: 2px;
+    min-width: 0;
     min-height: 50px;
-    padding: 6px 4px;
+    padding: 6px 2px;
     border: 0;
     border-radius: 14px;
     background: transparent;
@@ -7146,3 +7148,29 @@ body,
 }
 .p2-plan-apply { width: auto; min-height: 42px; padding-inline: 18px; }
 .p2-plan-custom-hint { flex: 1 1 100%; margin: 0; font-size: 0.74rem; color: var(--p2-ink3); }
+
+/* five tabs must sit on one row: the bar is a fixed five-column grid, and a
+   label that does not fit is ellipsised rather than allowed to wrap the row */
+.p2-nav { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.p2-nav-btn { min-width: 0; overflow: hidden; }
+.p2-nav-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* give the five tabs a full row of room: the bar grows to fit, the labels are
+   never clipped by the bottom edge or the safe area */
+.p2-nav {
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    align-items: stretch;
+    row-gap: 0;
+    height: auto;
+    min-height: 0;
+}
+.p2-nav-btn {
+    min-height: 52px;
+    padding: 6px 2px 7px;
+    align-content: center;
+}
+.p2-nav-lbl { font-size: 10.5px; line-height: 1.15; }
+@media (max-width: 380px) {
+    .p2-nav-lbl { font-size: 9.8px; }
+}
+.p2-shell { padding-bottom: 104px; }
