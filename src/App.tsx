@@ -4,6 +4,7 @@ import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAd
 import { CopyButton } from '@instinct/files';
 import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
+import { THEMES, readThemeId, saveThemeId, type ThemeId } from './themes';
 import type { Lesson, Q, QKind, Subject, Unit } from './types';
 import { clearAnswer, init, setAnswer, snapshot, subscribe } from './store';
 import { lessonNo, readLang, saveLang, T, type Lang } from './i18n';
@@ -526,6 +527,8 @@ function TopBar({
     onSound,
     theme,
     onTheme,
+    themeId,
+    onThemeId,
     onRail,
     onGames,
     onMistakes,
@@ -540,6 +543,8 @@ function TopBar({
     onSound: (v: boolean) => void;
     theme: 'dark' | 'light';
     onTheme: () => void;
+    themeId: ThemeId;
+    onThemeId: (id: ThemeId) => void;
     onRail: () => void;
     onGames: () => void;
     onMistakes: () => void;
@@ -652,6 +657,23 @@ function TopBar({
                             >
                                 {theme === 'light' ? '☀' : '☾'}
                             </button>
+                        </div>
+                        <div className="p2-menu-row p2-menu-themes">
+                            <span>{lang === 'ar' ? 'الثيم' : 'Theme'}</span>
+                            <div className="p2-sw-row" role="group" aria-label={lang === 'ar' ? 'الثيم' : 'Theme'}>
+                                {THEMES.map((th) => (
+                                    <button
+                                        key={th.id}
+                                        type="button"
+                                        className={`p2-sw${themeId === th.id ? ' is-on' : ''}`}
+                                        style={{ background: `linear-gradient(135deg, ${th.swatch[0]}, ${th.swatch[1]})` }}
+                                        aria-label={lang === 'ar' ? th.ar : th.en}
+                                        aria-pressed={themeId === th.id}
+                                        title={lang === 'ar' ? th.ar : th.en}
+                                        onClick={() => onThemeId(th.id)}
+                                    />
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -4144,6 +4166,7 @@ export function App() {
     const { data, backend } = useAnswers();
     const [sound, setSound] = useState<boolean>(() => readSound());
     const [theme, setTheme] = useState<'dark' | 'light'>(() => readTheme());
+    const [themeId, setThemeId] = useState<ThemeId>(() => readThemeId());
     const profile = parseProfile(data[PROFILE_KEY]);
     /* Grade-scoped content: swap the subject and exam lists before any screen reads them. */
     applyGrade(profile.grade);
@@ -4191,11 +4214,13 @@ export function App() {
     useEffect(() => {
         try {
             document.documentElement.dataset.theme = theme;
+            document.documentElement.dataset.p2Theme = themeId;
+            saveThemeId(themeId);
         } catch (e) {
             /* older browsers */
         }
         saveTheme(theme);
-    }, [theme]);
+    }, [theme, themeId]);
 
     useEffect(() => {
         try {
@@ -4276,6 +4301,8 @@ export function App() {
                 onHome={() => go({ dash: false, subject: null, lesson: null, exam: null })}
                 theme={theme}
                 onTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                themeId={themeId}
+                onThemeId={setThemeId}
                 onRail={() => setRail(true)}
                 onGames={() => go({ games: true })}
                 onMistakes={() => go({ mistakes: true })}

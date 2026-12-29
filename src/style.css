@@ -4982,6 +4982,11 @@ a.p2-auth-btn {
    KG: brighter, larger, rounder, roomier taps. Primary: a step down from KG.
    Prep: the default rhythm. Secondary: denser and tighter. */
 
+/* theme radius base x age scale */
+:root[data-p2-stage='kg'] { --p2-r-scale: 1.25; }
+:root[data-p2-stage='primary'] { --p2-r-scale: 1.12; }
+:root[data-p2-stage='sec'] { --p2-r-scale: 0.8; }
+
 :root[data-p2-stage='kg']:not([data-theme='light']) {
     --p2-bg: #0b1a2e;
     --p2-bg2: #10233c;
@@ -4990,7 +4995,6 @@ a.p2-auth-btn {
     --p2-ink: #f6fbff;
     --p2-ink2: #c3d6ea;
     --p2-line: rgba(255, 255, 255, 0.12);
-    --p2-r: 24px;
 }
 :root[data-p2-stage='kg'] .p2-view { font-size: 1.08rem; }
 :root[data-p2-stage='kg'] .p2-h1 { font-size: 1.9rem; }
@@ -5002,16 +5006,248 @@ a.p2-auth-btn {
 :root[data-p2-stage='kg'] .p2-act { padding-block: 14px; }
 :root[data-p2-stage='kg'] .p2-prose { font-size: 1.05rem; line-height: 1.85; }
 
-:root[data-p2-stage='primary'] { --p2-r: 20px; }
 :root[data-p2-stage='primary']:not([data-theme='light']) { --p2-ink: #eff7ff; }
 :root[data-p2-stage='primary'] .p2-view { font-size: 1.03rem; }
 :root[data-p2-stage='primary'] .p2-btn,
 :root[data-p2-stage='primary'] .p2-menu-row,
 :root[data-p2-stage='primary'] .p2-act { min-height: 50px; }
 
-:root[data-p2-stage='sec'] { --p2-r: 14px; }
 :root[data-p2-stage='sec'] .p2-view { font-size: 0.97rem; }
 :root[data-p2-stage='sec'] .p2-act { padding-block: 8px; }
 :root[data-p2-stage='sec'] .p2-menu-row { min-height: 40px; }
 :root[data-p2-stage='sec'] .p2-prose { line-height: 1.6; }
 :root[data-p2-stage='sec'] .p2-h1 { font-size: 1.5rem; }
+
+
+/* ---------- colour + shape themes ----------
+   data-p2-theme on <html> swaps the palette and the form language:
+   corner radius (composed with the age scale), button shape, border weight,
+   shadow depth. Works in dark and light, in Arabic and English. */
+
+:root {
+    --p2-r-base: 18px;
+    --p2-r-scale: 1;
+    --p2-r: calc(var(--p2-r-base) * var(--p2-r-scale));
+    --p2-btn-r: 12px;
+    --p2-line-w: 1px;
+    --p2-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+}
+
+/* teal (default) */
+:root[data-p2-theme='teal'] {
+    --p2-r-base: 18px;
+    --p2-btn-r: 12px;
+    --p2-line-w: 1px;
+    --p2-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+    --p2-ac: #2fd6c4;
+    --p2-ac2: #3b9cff;
+}
+
+/* violet: soft, pill buttons, glow */
+:root[data-p2-theme='violet'] {
+    --p2-bg: #0b0714;
+    --p2-bg2: #120b22;
+    --p2-surface: #180f2b;
+    --p2-surface2: #1f1436;
+    --p2-line: rgba(255, 255, 255, 0.09);
+    --p2-line2: rgba(255, 255, 255, 0.16);
+    --p2-ink: #f2ecff;
+    --p2-ink2: #bdb0d8;
+    --p2-ink3: #8d7fab;
+    --p2-ac: #a78bfa;
+    --p2-ac2: #7c3aed;
+    --p2-r-base: 26px;
+    --p2-btn-r: 999px;
+    --p2-line-w: 1px;
+    --p2-shadow: 0 20px 50px rgba(124, 58, 237, 0.3);
+}
+
+/* blue: crisp, tighter corners, deeper shadow */
+:root[data-p2-theme='blue'] {
+    --p2-bg: #050a14;
+    --p2-bg2: #081222;
+    --p2-surface: #0b1830;
+    --p2-surface2: #10203f;
+    --p2-line: rgba(147, 197, 253, 0.14);
+    --p2-line2: rgba(147, 197, 253, 0.24);
+    --p2-ink: #eaf2ff;
+    --p2-ink2: #9db6d8;
+    --p2-ink3: #6f89ad;
+    --p2-ac: #60a5fa;
+    --p2-ac2: #2563eb;
+    --p2-r-base: 12px;
+    --p2-btn-r: 8px;
+    --p2-line-w: 1.5px;
+    --p2-shadow: 0 12px 28px rgba(2, 32, 71, 0.45);
+}
+
+/* green: calm, no shadow, roomy corners */
+:root[data-p2-theme='green'] {
+    --p2-bg: #06120c;
+    --p2-bg2: #081a12;
+    --p2-surface: #0b2118;
+    --p2-surface2: #0f2b1f;
+    --p2-line: rgba(167, 243, 208, 0.13);
+    --p2-line2: rgba(167, 243, 208, 0.22);
+    --p2-ink: #eafff4;
+    --p2-ink2: #a5cbb9;
+    --p2-ink3: #77987f;
+    --p2-ac: #4ade80;
+    --p2-ac2: #16a34a;
+    --p2-r-base: 22px;
+    --p2-btn-r: 16px;
+    --p2-line-w: 1px;
+    --p2-shadow: none;
+}
+
+/* rose: warm, pill buttons, thicker border */
+:root[data-p2-theme='rose'] {
+    --p2-bg: #14070c;
+    --p2-bg2: #1c0a12;
+    --p2-surface: #24101a;
+    --p2-surface2: #2e1522;
+    --p2-line: rgba(254, 205, 211, 0.16);
+    --p2-line2: rgba(254, 205, 211, 0.28);
+    --p2-ink: #fff1f4;
+    --p2-ink2: #d8aab6;
+    --p2-ink3: #a87d89;
+    --p2-ac: #fb7185;
+    --p2-ac2: #e11d48;
+    --p2-r-base: 30px;
+    --p2-btn-r: 999px;
+    --p2-line-w: 2px;
+    --p2-shadow: 0 16px 40px rgba(225, 29, 72, 0.28);
+}
+
+/* slate: editorial, sharp, flat */
+:root[data-p2-theme='slate'] {
+    --p2-bg: #0b0d10;
+    --p2-bg2: #101318;
+    --p2-surface: #151a21;
+    --p2-surface2: #1b222b;
+    --p2-line: rgba(226, 232, 240, 0.14);
+    --p2-line2: rgba(226, 232, 240, 0.24);
+    --p2-ink: #f1f5f9;
+    --p2-ink2: #aab6c4;
+    --p2-ink3: #7d8b9a;
+    --p2-ac: #94a3b8;
+    --p2-ac2: #64748b;
+    --p2-r-base: 5px;
+    --p2-btn-r: 5px;
+    --p2-line-w: 2px;
+    --p2-shadow: none;
+}
+
+/* light mode: same hues on a light ground */
+:root[data-theme='light'][data-p2-theme='violet'] {
+    --p2-bg: #f6f4ff;
+    --p2-bg2: #eee9ff;
+    --p2-surface: #ffffff;
+    --p2-surface2: #f5f1ff;
+    --p2-line: rgba(60, 30, 110, 0.12);
+    --p2-line2: rgba(60, 30, 110, 0.2);
+    --p2-ink: #1b1230;
+    --p2-ink2: #4b3f6b;
+    --p2-ink3: #6f6490;
+    --p2-ac: #7c3aed;
+    --p2-ac2: #a78bfa;
+}
+:root[data-theme='light'][data-p2-theme='blue'] {
+    --p2-bg: #f2f7ff;
+    --p2-bg2: #e6efff;
+    --p2-surface: #ffffff;
+    --p2-surface2: #eff5ff;
+    --p2-line: rgba(15, 40, 90, 0.12);
+    --p2-line2: rgba(15, 40, 90, 0.2);
+    --p2-ink: #0a1a33;
+    --p2-ink2: #33507a;
+    --p2-ink3: #5c7799;
+    --p2-ac: #2563eb;
+    --p2-ac2: #60a5fa;
+}
+:root[data-theme='light'][data-p2-theme='green'] {
+    --p2-bg: #f2fbf5;
+    --p2-bg2: #e6f7ec;
+    --p2-surface: #ffffff;
+    --p2-surface2: #effaf3;
+    --p2-line: rgba(10, 60, 35, 0.12);
+    --p2-line2: rgba(10, 60, 35, 0.2);
+    --p2-ink: #08251a;
+    --p2-ink2: #2f5b45;
+    --p2-ink3: #557a66;
+    --p2-ac: #16a34a;
+    --p2-ac2: #4ade80;
+}
+:root[data-theme='light'][data-p2-theme='rose'] {
+    --p2-bg: #fff5f7;
+    --p2-bg2: #ffe9ee;
+    --p2-surface: #ffffff;
+    --p2-surface2: #fff1f4;
+    --p2-line: rgba(110, 20, 45, 0.12);
+    --p2-line2: rgba(110, 20, 45, 0.2);
+    --p2-ink: #2a0a13;
+    --p2-ink2: #6b2b3c;
+    --p2-ink3: #8f5566;
+    --p2-ac: #e11d48;
+    --p2-ac2: #fb7185;
+}
+:root[data-theme='light'][data-p2-theme='slate'] {
+    --p2-bg: #f5f6f8;
+    --p2-bg2: #e9ebef;
+    --p2-surface: #ffffff;
+    --p2-surface2: #f2f4f7;
+    --p2-line: rgba(20, 30, 45, 0.14);
+    --p2-line2: rgba(20, 30, 45, 0.24);
+    --p2-ink: #101720;
+    --p2-ink2: #3c4859;
+    --p2-ink3: #627082;
+    --p2-ac: #475569;
+    --p2-ac2: #94a3b8;
+}
+
+/* the shape language: cards, buttons, borders, shadows follow the theme */
+:root[data-p2-theme] .p2-card,
+:root[data-p2-theme] .p2-hero,
+:root[data-p2-theme] .p2-term,
+:root[data-p2-theme] .p2-tile,
+:root[data-p2-theme] .p2-done-card,
+:root[data-p2-theme] .p2-xcard,
+:root[data-p2-theme] .p2-dash-sub,
+:root[data-p2-theme] .p2-hit {
+    border-radius: var(--p2-r);
+    border-width: var(--p2-line-w);
+    box-shadow: var(--p2-shadow);
+}
+
+:root[data-p2-theme] .p2-btn,
+:root[data-p2-theme] .p2-btn-ghost,
+:root[data-p2-theme] .p2-menu-pill,
+:root[data-p2-theme] .p2-chip,
+:root[data-p2-theme] .p2-opt,
+:root[data-p2-theme] .p2-search-in,
+:root[data-p2-theme] .p2-act {
+    border-radius: var(--p2-btn-r);
+    border-width: var(--p2-line-w);
+}
+
+:root[data-p2-theme] .p2-menu-row {
+    border-radius: calc(var(--p2-r) * 0.7);
+}
+
+/* theme swatches in the menu */
+.p2-menu-themes { align-items: center; }
+.p2-sw-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.p2-sw {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+}
+.p2-sw.is-on {
+    border-color: var(--p2-ink);
+    box-shadow: 0 0 0 2px var(--p2-bg), 0 0 0 4px var(--p2-ac);
+}
+.p2-sw:focus-visible { outline: 2px solid var(--p2-ac); outline-offset: 3px; }
