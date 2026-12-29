@@ -912,8 +912,14 @@ function Splash({ lang, onDone }: { lang: Lang; onDone: () => void }) {
     return (
         <div className={`p2-splash${leaving ? ' is-leaving' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={() => onDone()}>
             <div className="p2-splash-glow" aria-hidden="true" />
-            <div className="p2-splash-mark" aria-hidden="true">{lang === 'ar' ? 'د' : 'D'}</div>
-            <h1 className="p2-splash-name">{t.brandName}</h1>
+            {/* launch animation: the bar traces a square around the dot, the dot
+                bounces, then the wordmark lands. Plays once, never loops. */}
+            <div className="p2-launch" aria-hidden="true">
+                <span className="p2-launch-dot" />
+                <span className="p2-launch-bar" />
+            </div>
+            <h1 className="p2-splash-name p2-launch-word">DAHDOHY</h1>
+            <p className="p2-splash-sub p2-launch-word p2-launch-word-2">{t.brandName}</p>
             <p className="p2-splash-sub">{t.brandSub}</p>
             <p className="p2-splash-line">{t.splashLine}</p>
             <div className="p2-splash-bar" aria-hidden="true"><span /></div>

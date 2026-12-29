@@ -326,3 +326,9 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
 - `sw.js` shell cache now includes the manifest and the icons, so an installed app opens offline.
 - Verified: manifest 200 and parseable, all three icons 200 with the declared sizes, service worker active with the /prep-2027/ scope, and Chrome's own installability check returns zero errors.
 - No APK: this environment has no Android SDK, no gradle, no signing tools, so a signed APK cannot be produced here.
+
+## Motion: launch animation, flashcard flip, loops removed
+- Launch: on the splash the bar traces a square path around the dot (1100ms, linear, 4 corners, rotating 90° per side), the dot bounces as the bar completes the loop (1100ms, peak at 814ms), and the DAHDOHY wordmark snaps in on that bounce (120ms, scale 0.92→1) with the Arabic name a beat later (80ms after). Splash fades out at 1400ms and unmounts at 2000ms. Transform and opacity only; reduced motion shows the final state with zero running animations (measured).
+- Flashcards: the cross-fade is now a real flip — perspective(1400px) rotateY(180deg) over 460ms, back face pre-rotated and backface hidden so the answer stays readable; reduced motion flips instantly.
+- Removed the three permanent loops that the brief forbids: the hero avatar's 6.5s float, the hero glow's 11s ambient breathe and the intro blobs' 7s float. Measured after the change: zero animations with infinite iterations, during the splash and on the home screen. The avatar still reacts on answers and stickers (event-driven).
+- Already in place before this slice, not re-done: page transition (.p2-view, 260ms fade+8px), scroll-in stagger (IntersectionObserver, 45ms per item, 420ms each), question entrance, chip pop, ring entrance, button :active scale, sticker reactions.
