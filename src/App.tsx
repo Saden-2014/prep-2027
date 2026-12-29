@@ -536,6 +536,7 @@ function TopBar({
     onThemeId,
     avatarId,
     onAvatar,
+    stage,
     onRail,
     onGames,
     onMistakes,
@@ -554,6 +555,7 @@ function TopBar({
     onThemeId: (id: ThemeId) => void;
     avatarId: AvatarId | null;
     onAvatar: (id: AvatarId) => void;
+    stage: string;
     onRail: () => void;
     onGames: () => void;
     onMistakes: () => void;
@@ -680,7 +682,7 @@ function TopBar({
                                         title={lang === 'ar' ? av.ar : av.en}
                                         onClick={() => onAvatar(av.id)}
                                     >
-                                        <img src={avatarArt(av.id)} alt="" width={44} height={44} loading="lazy" />
+                                        <img src={avatarArt(av.id, stage)} alt="" width={44} height={44} loading="lazy" />
                                     </button>
                                 ))}
                             </div>
@@ -740,6 +742,7 @@ function Home({
     route,
     lang,
     avatar,
+    stage,
     onOpen,
     onDash,
     onLesson,
@@ -752,6 +755,7 @@ function Home({
     route: Route;
     lang: Lang;
     avatar: AvatarId | null;
+    stage: string;
     onOpen: (id: string) => void;
     onDash: () => void;
     onLesson: (subject: string, lesson: string) => void;
@@ -765,7 +769,18 @@ function Home({
     const t = T[lang];
     const solve = route.mode === 'solve';
     const [me] = useState<string | null>(() => rememberedUsername());
-    const [last, setLast] = useState<{ subject: Subject; lesson: Lesson } | null>(null);
+    const last = useMemo<{ subject: Subject; lesson: Lesson } | null>(() => {
+        try {
+            const raw = localStorage.getItem('p2-last:v1');
+            if (!raw) return null;
+            const [sid, lid] = raw.split(':');
+            const sub = subjects.find((x) => x.id === sid);
+            const les = sub && sub.units.flatMap((u) => u.lessons).find((l) => l.id === lid);
+            return sub && les ? { subject: sub, lesson: les } : null;
+        } catch (e) {
+            return null;
+        }
+    }, [subjects]);
 
     const lessonCount = subjects.reduce((n, s) => n + s.units.reduce((m, u) => m + u.lessons.length, 0), 0);
     const qCount = subjects.reduce(
@@ -792,19 +807,6 @@ function Home({
     );
     const pct = total ? Math.round((points / total) * 100) : 0;
 
-    useEffect(() => {
-        try {
-            const raw = localStorage.getItem('p2-last:v1');
-            if (!raw) return;
-            const [sid, lid] = raw.split(':');
-            const sub = subjects.find((x) => x.id === sid);
-            const les = sub && sub.units.flatMap((u) => u.lessons).find((l) => l.id === lid);
-            if (sub && les) setLast({ subject: sub, lesson: les });
-        } catch (e) {
-            /* ignore */
-        }
-    }, []);
-
     return (
         <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
             <header className="p2-hero">
@@ -814,7 +816,7 @@ function Home({
                         {avatar ? (
                             <img
                                 className="p2-hero-avatar"
-                                src={avatarArt(avatar)}
+                                src={avatarArt(avatar, stage)}
                                 alt=""
                                 width={512}
                                 height={512}
@@ -873,15 +875,6 @@ function Home({
                 </div>
             </header>
 
-            <DailyGoal lang={lang} />
-
-            <DailyChallengeCard lang={lang} onStart={onDaily} />
-
-            <MyNotes lang={lang} onLesson={onLesson} />
-            <Recommended lang={lang} data={data} onLesson={onLesson} />
-
-            <SearchBox lang={lang} onLesson={onLesson} />
-
             {last && (
                 <button
                     type="button"
@@ -897,6 +890,15 @@ function Home({
                     <Ico />
                 </button>
             )}
+
+            <DailyGoal lang={lang} />
+
+            <DailyChallengeCard lang={lang} onStart={onDaily} />
+
+            <MyNotes lang={lang} onLesson={onLesson} />
+            <Recommended lang={lang} data={data} onLesson={onLesson} />
+
+            <SearchBox lang={lang} onLesson={onLesson} />
 
             <h2 className="p2-section-title">{solve ? t.homeSolveTitle : t.homeExplainTitle}</h2>
 
@@ -3386,11 +3388,15 @@ function GradeSheet({
 function ComingSoon({
     lang,
     profile,
+    avatar,
+    stage,
     onOpenPrep2,
     onChange,
 }: {
     lang: Lang;
     profile: Profile;
+    avatar: AvatarId | null;
+    stage: string;
     onOpenPrep2: () => void;
     onChange: () => void;
 }) {
@@ -3399,7 +3405,17 @@ function ComingSoon({
     return (
         <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
             <section className="p2-card p2-soon">
-                <span className="p2-soon-badge" aria-hidden="true">✦</span>
+                {avatar ? (
+                    <img
+                        className="p2-soon-avatar"
+                        src={avatarArt(avatar, stage)}
+                        alt=""
+                        width={96}
+                        height={96}
+                    />
+                ) : (
+                    <span className="p2-soon-badge" aria-hidden="true">✦</span>
+                )}
                 <h1 className="p2-h1">{t.soonTitle}</h1>
                 <p className="p2-soon-grade">{t.soonGrade(lang === 'ar' ? g.ar : g.en)}</p>
                 <p className="p2-soon-note">{t.soonNote}</p>
@@ -4464,6 +4480,7 @@ export function App() {
                     saveThemeId(id);
                 }}
                 avatarId={avatarId}
+                stage={stageId}
                 onAvatar={(id) => {
                     setAvatarPick(id);
                     saveAvatar(id);
@@ -4562,6 +4579,7 @@ export function App() {
                         route={route}
                         lang={lang}
                         avatar={avatarId}
+                        stage={stageId}
                         profile={profile}
                         onGrade={() => setGradeSheet(true)}
                         onRail={() => setRail(true)}
@@ -4575,6 +4593,8 @@ export function App() {
                     <ComingSoon
                         lang={lang}
                         profile={profile}
+                        avatar={avatarId}
+                        stage={stageId}
                         onOpenPrep2={() => {
                             setAnswer(PROFILE_KEY, JSON.stringify({ ...profile, grade: 'prep2' }));
                             go({ dash: false, subject: null, lesson: null, mode: 'explain' });

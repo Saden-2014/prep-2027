@@ -6050,3 +6050,128 @@ a:focus-visible,
 
 :root[data-theme='light'] .p2-nav-btn { color: var(--p2-ink2); }
 :root[data-theme='light'] .p2-nav-btn.is-on { color: var(--av-a); }
+
+/* =======================================================================
+   Layer 3 — the character ages with the stage, clean touch/focus, one
+   consistent card language.
+   ======================================================================= */
+
+/* stage-sized character (the stage attribute already lives on <html>) */
+:root { --av-size: 104px; }
+:root[data-p2-stage='kg'] { --av-size: 120px; }
+:root[data-p2-stage='primary'] { --av-size: 104px; }
+:root[data-p2-stage='prep'] { --av-size: 88px; }
+:root[data-p2-stage='sec'] { --av-size: 76px; }
+
+.p2-hero-art {
+    width: var(--av-size);
+    height: var(--av-size);
+    display: grid;
+    place-items: center;
+    transition: width 0.35s var(--p2-ease), height 0.35s var(--p2-ease);
+}
+.p2-hero-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    transition: opacity 0.25s var(--p2-ease);
+}
+.p2-hero-mark {
+    width: calc(var(--av-size) * 0.7);
+    height: calc(var(--av-size) * 0.7);
+    border-radius: calc(var(--av-size) * 0.24);
+    font-size: calc(var(--av-size) * 0.26);
+}
+
+/* mobile keeps the same proportions, scaled down */
+@media (max-width: 430px) {
+    .p2-hero-art {
+        width: calc(var(--av-size) * 0.78);
+        height: calc(var(--av-size) * 0.78);
+    }
+}
+@media (min-width: 900px) {
+    .p2-hero-art {
+        width: var(--av-size);
+        height: var(--av-size);
+    }
+}
+
+/* no blue tap square, no mouse/touch focus ring — keyboard keeps a custom one */
+html,
+body,
+* {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role='tab']:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+:focus-visible {
+    outline: 2px solid var(--av-a);
+    outline-offset: 2px;
+}
+
+/* one card language: same radius, same shadow, same transition everywhere */
+:root {
+    --r-card: 20px;
+    --sh-card: 0 16px 40px rgba(0, 0, 0, 0.32);
+    --t-card: 0.18s var(--p2-ease);
+}
+.p2-hero,
+.p2-card,
+.p2-subj,
+.p2-subj-hero,
+.p2-continue,
+.p2-goal,
+.p2-tile,
+.p2-xcard,
+.p2-dash-sub,
+.p2-hit,
+.p2-term,
+.p2-done-card {
+    border-radius: var(--r-card);
+    transition: transform var(--t-card), box-shadow var(--t-card), border-color var(--t-card);
+}
+
+/* calmer decoration: the glow supports the character instead of shouting */
+.p2-hero-glow { opacity: 0.55; }
+
+/* Continue Learning sits right under the hero and reads as the main action */
+.p2-continue {
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    border-radius: var(--r-card);
+    border: 1px solid color-mix(in srgb, var(--ac) 52%, transparent);
+    background:
+        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ac) 26%, transparent), transparent 62%),
+        linear-gradient(120deg, color-mix(in srgb, var(--ac) 16%, transparent), rgba(255, 255, 255, 0.03));
+    box-shadow: 0 16px 36px color-mix(in srgb, var(--ac) 18%, transparent);
+}
+.p2-continue-label {
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    color: var(--ac2);
+}
+.p2-continue-title { font-size: 1.06rem; font-weight: 700; }
+.p2-continue-sub { font-size: 0.8rem; opacity: 0.72; }
+.p2-continue:hover { transform: translateY(-2px); }
+
+/* the student's own character (aged to their stage) also greets them on a
+   grade whose content is still being prepared */
+.p2-soon-avatar {
+    width: calc(var(--av-size) * 0.92);
+    height: calc(var(--av-size) * 0.92);
+    object-fit: contain;
+    margin: 0 auto 10px;
+    display: block;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35));
+}

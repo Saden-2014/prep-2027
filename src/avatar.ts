@@ -34,8 +34,14 @@ export const AVATARS: AvatarDef[] = [
 const BASE = (import.meta as any).env?.BASE_URL || '/';
 const KEY = 'p2-avatar:v1';
 
-export function avatarArt(id: AvatarId): string {
-    return `${BASE}avatars/${id}.webp`;
+/** The character ages with the school stage: the same student is drawn as a
+ *  child in KG and primary, a teenager in preparatory and a young adult in
+ *  secondary. Everything else about the character stays the same. */
+export type StageKey = 'kg' | 'primary' | 'prep' | 'sec';
+
+export function avatarArt(id: AvatarId, stage?: StageKey | string | null): string {
+    const suffix = stage === 'prep' ? '-prep' : stage === 'sec' ? '-sec' : '';
+    return `${BASE}avatars/${id}${suffix}.webp`;
 }
 
 export function avatarDef(id: AvatarId): AvatarDef {
