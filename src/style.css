@@ -6772,3 +6772,67 @@ textarea:focus:not(:focus-visible) {
 @media (max-width: 430px) {
     .p2-lesson-av { width: 42px; height: 42px; }
 }
+
+/* ---------- flashcards ---------- */
+.p2-flash-scope { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 4px; }
+.p2-flash-scope .p2-chip { flex: 0 0 auto; }
+.p2-flash-count { margin: 0 0 10px; font-size: 0.82rem; color: var(--p2-ink3); }
+.p2-flash-card {
+    position: relative;
+    display: grid;
+    width: 100%;
+    min-height: 220px;
+    padding: 22px 18px;
+    border-radius: var(--r-card);
+    border: 1px solid color-mix(in srgb, var(--p2-ac) 34%, transparent);
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    box-shadow: var(--sh-card);
+    cursor: pointer;
+    text-align: center;
+    color: var(--p2-ink);
+    transition: transform var(--t-card), border-color var(--t-card);
+}
+.p2-flash-card:hover { transform: translateY(-2px); }
+.p2-flash-side { grid-area: 1 / 1; display: grid; place-content: center; gap: 8px; }
+.p2-flash-front { font-size: 1.12rem; font-weight: 700; line-height: 1.5; }
+.p2-flash-back { opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.2s ease; }
+.p2-flash-card.is-flip .p2-flash-front { opacity: 0; }
+.p2-flash-card.is-flip .p2-flash-back { opacity: 1; transform: none; }
+.p2-flash-answer { font-size: 1.02rem; line-height: 1.7; }
+.p2-flash-src { font-size: 0.76rem; color: var(--p2-ink3); }
+.p2-flash-hint { margin: 10px 0 0; font-size: 0.78rem; color: var(--p2-ink3); text-align: center; }
+.p2-flash-actions { display: flex; gap: 9px; margin: 14px 0 10px; }
+.p2-flash-actions .p2-btn-ghost { flex: 1; }
+.p2-flash-known { margin-top: 2px; }
+
+/* the student's character greets them at the start of the explain tab and at
+   the top of the menu; quiet, no animation, never over the content */
+.p2-lesson-av {
+    float: inline-end;
+    width: 52px;
+    height: 52px;
+    margin: 0 0 8px 12px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--p2-line);
+    padding: 2px;
+}
+.p2-rtl .p2-lesson-av { margin: 0 12px 8px 0; }
+@media (max-width: 430px) {
+    .p2-lesson-av { width: 46px; height: 46px; }
+}
+.p2-menu-hero {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0 10px;
+}
+.p2-menu-hero-av {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--p2-line);
+    padding: 3px;
+}

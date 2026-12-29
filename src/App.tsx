@@ -25,7 +25,7 @@ import { getNote, listNotes, noteKey, setNote } from './notes';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
-type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean; daily: boolean; saved: boolean };
+type Route = { mode: Mode; subject: string | null; lesson: string | null; stage: ExamStage | null; exam: string | null; dash: boolean; books: boolean; quick: boolean; games: boolean; mistakes: boolean; report: boolean; daily: boolean; saved: boolean; cards: boolean };
 
 const KIND: Record<QKind, { en: string; ar: string }> = {
     mcq: { en: 'Multiple choice', ar: 'اختيار من متعدد' },
@@ -70,6 +70,7 @@ function parseRoute(): Route {
             report: p.get('v') === 'report',
             daily: p.get('v') === 'daily',
             saved: p.get('v') === 'saved',
+            cards: p.get('v') === 'cards',
             mode: m === 'solve' ? 'solve' : m === 'exam' ? 'exam' : 'explain',
             subject: s && subjects.some((x) => x.id === s) ? s : null,
             lesson: l || null,
@@ -77,7 +78,7 @@ function parseRoute(): Route {
             exam: ex,
         };
     } catch (e) {
-        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, daily: false, saved: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
+        return { dash: false, books: false, quick: false, games: false, mistakes: false, report: false, daily: false, saved: false, cards: false, mode: 'explain', subject: null, lesson: null, stage: null, exam: null };
     }
 }
 
@@ -92,6 +93,7 @@ function writeRoute(r: Route) {
         if (r.report) p.set('v', 'report');
         if (r.daily) p.set('v', 'daily');
         if (r.saved) p.set('v', 'saved');
+        if (r.cards) p.set('v', 'cards');
         if (r.mode === 'solve') p.set('m', 'solve');
         if (r.mode === 'exam') p.set('m', 'exam');
         if (r.subject) p.set('s', r.subject);
@@ -543,6 +545,7 @@ function TopBar({
     styleMode,
     stylePicked,
     onSaved,
+    onCards,
     onStyle,
     onGuide,
     onRail,
@@ -567,6 +570,7 @@ function TopBar({
     styleMode: StyleMode;
     stylePicked: boolean;
     onSaved: () => void;
+    onCards: () => void;
     onStyle: (m: StyleMode | null) => void;
     onGuide: () => void;
     onRail: () => void;
@@ -620,6 +624,15 @@ function TopBar({
             {menu && (
                 <div className="p2-modal p2-menu-wrap" role="dialog" aria-modal="true" onClick={() => setMenu(false)}>
                     <div className="p2-menu" dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={(ev) => ev.stopPropagation()}>
+                        <div className="p2-menu-hero">
+                            <img
+                                className="p2-menu-hero-av"
+                                src={avatarArt(avatarId || AVATARS[0].id, stage)}
+                                alt=""
+                                width={56}
+                                height={56}
+                            />
+                        </div>
                         <div className="p2-menu-top">
                             <strong>{t.menuTitle}</strong>
                             <button type="button" className="p2-icon-btn" onClick={() => setMenu(false)} aria-label={t.closeLabel}>
@@ -723,6 +736,12 @@ function TopBar({
                                     </button>
                                 ))}
                             </div>
+                        </div>
+                        <div className="p2-menu-row">
+                            <span>{lang === 'ar' ? 'الفلاش كاردز' : 'Flashcards'}</span>
+                            <button type="button" className="p2-menu-pill" onClick={onCards}>
+                                ▤
+                            </button>
                         </div>
                         <div className="p2-menu-row">
                             <span>{lang === 'ar' ? 'المحفوظات' : 'Bookmarks'}</span>
@@ -1507,6 +1526,16 @@ function LessonView({
             </button>
 
             <header className="p2-lesson-head">
+                {!solve && (
+                    <img
+                        className="p2-lesson-av"
+                        src={avatarArt(avatar || AVATARS[0].id, stage)}
+                        alt=""
+                        width={52}
+                        height={52}
+                        decoding="async"
+                    />
+                )}
                 <p className="p2-kicker">
                     {lang === 'ar' ? subject.nameAr : subject.name} · {t.unit} {unit.n} · {lessonNo(lesson.n, lang)}
                 </p>
@@ -2952,6 +2981,176 @@ function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack:
             <GamesHub lang={lang} onPlay={(id) => setGame(id)} />
             <StickerGallery lang={lang} />
         </>
+    );
+}
+
+/* ---------- flashcards built from the real lesson content ---------- */
+
+const CARDS_KEY = 'p2-cards-known:v1';
+
+function loadKnownCards(): Record<string, 1> {
+    try {
+        const raw = localStorage.getItem(CARDS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function saveKnownCards(v: Record<string, 1>) {
+    try {
+        localStorage.setItem(CARDS_KEY, JSON.stringify(v));
+    } catch (e) {}
+}
+
+type FlashCard = { id: string; front: string; back: string; src: string; sub: string };
+
+function buildCards(lang: Lang, subjectFilter: string): FlashCard[] {
+    const out: FlashCard[] = [];
+    subjects
+        .filter((s) => subjectFilter === 'all' || s.id === subjectFilter)
+        .forEach((s) => {
+            const subName = lang === 'ar' ? s.nameAr : s.name;
+            s.units.forEach((u) => {
+                u.lessons.forEach((l) => {
+                    const txt = lessonText(l, s, lang).t;
+                    txt.terms.forEach((tm, i) => {
+                        if (!tm.d) return;
+                        out.push({
+                            id: `${s.id}:${l.id}:t${i}`,
+                            front: tm.t,
+                            back: tm.d,
+                            src: txt.title,
+                            sub: subName,
+                        });
+                    });
+                    txt.qs.forEach((q, i) => {
+                        const ans =
+                            q.k === 'mcq' ? `${LETTERS[q.a]}. ${q.o[q.a]}` : q.k === 'tf' ? (q.a ? 'صح' : 'غلط') : q.a;
+                        out.push({ id: `${s.id}:${l.id}:q${i}`, front: q.q, back: ans, src: txt.title, sub: subName });
+                    });
+                });
+            });
+        });
+    return out;
+}
+
+function FlashView({ lang, onBack }: { lang: Lang; onBack: () => void }) {
+    const [scope, setScope] = useState<string>('all');
+    const [idx, setIdx] = useState(0);
+    const [flip, setFlip] = useState(false);
+    const [known, setKnown] = useState<Record<string, 1>>(() => loadKnownCards());
+
+    const cards = useMemo(() => buildCards(lang, scope), [lang, scope]);
+    const card = cards[Math.min(idx, Math.max(0, cards.length - 1))];
+    const knownCount = cards.filter((c) => known[c.id]).length;
+
+    const step = (d: number) => {
+        setFlip(false);
+        setIdx((n) => Math.min(Math.max(0, n + d), Math.max(0, cards.length - 1)));
+    };
+    const markKnown = () => {
+        if (!card) return;
+        const next = { ...known, [card.id]: 1 as const };
+        setKnown(next);
+        saveKnownCards(next);
+        step(1);
+    };
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p-rtl' : ''} p2-rtl`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}>
+                <Ico back /> {T[lang].allSubjects}
+            </button>
+            <header className="p2-dash-head">
+                <div>
+                    <p className="p2-kicker">{lang === 'ar' ? 'مراجعة سريعة' : 'Quick review'}</p>
+                    <h1 className="p2-h1">{lang === 'ar' ? 'الفلاش كاردز' : 'Flashcards'}</h1>
+                </div>
+            </header>
+
+            <div className="p2-flash-scope" role="tablist" aria-label={lang === 'ar' ? 'المادة' : 'Subject'}>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={scope === 'all'}
+                    className={`p2-chip${scope === 'all' ? ' is-on' : ''}`}
+                    onClick={() => {
+                        setScope('all');
+                        setIdx(0);
+                        setFlip(false);
+                    }}
+                >
+                    {lang === 'ar' ? 'كل المواد' : 'All subjects'}
+                </button>
+                {subjects.map((s) => (
+                    <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={scope === s.id}
+                        className={`p2-chip${scope === s.id ? ' is-on' : ''}`}
+                        style={{ '--ac': s.accent, '--ac2': s.accent2 } as React.CSSProperties}
+                        onClick={() => {
+                            setScope(s.id);
+                            setIdx(0);
+                            setFlip(false);
+                        }}
+                    >
+                        {lang === 'ar' ? s.nameAr : s.name}
+                    </button>
+                ))}
+            </div>
+
+            {!card ? (
+                <p className="p2-empty">
+                    {lang === 'ar' ? 'مفيش كروت في المادة دي لسه.' : 'No cards in this subject yet.'}
+                </p>
+            ) : (
+                <>
+                    <p className="p2-flash-count">
+                        {lang === 'ar'
+                            ? `كارت ${idx + 1} من ${cards.length} · عرفت ${knownCount}`
+                            : `Card ${idx + 1} of ${cards.length} · ${knownCount} known`}
+                    </p>
+                    <button
+                        type="button"
+                        className={`p2-flash-card${flip ? ' is-flip' : ''}`}
+                        aria-label={lang === 'ar' ? 'اقلب الكارت' : 'Flip the card'}
+                        onClick={() => setFlip((f) => !f)}
+                    >
+                        <span className="p2-flash-side p2-flash-front">{card.front}</span>
+                        <span className="p2-flash-side p2-flash-back">
+                            <span className="p2-flash-answer">{card.back}</span>
+                            <span className="p2-flash-src">
+                                {card.sub} · {card.src}
+                            </span>
+                        </span>
+                    </button>
+                    <p className="p2-flash-hint">
+                        {flip
+                            ? lang === 'ar'
+                                ? 'دوس الكارت تاني ترجع للسؤال'
+                                : 'Tap the card again to go back'
+                            : lang === 'ar'
+                              ? 'دوس الكارت تشوف الإجابة'
+                              : 'Tap the card to see the answer'}
+                    </p>
+                    <div className="p2-flash-actions">
+                        <button type="button" className="p2-btn-ghost" disabled={idx === 0} onClick={() => step(-1)}>
+                            {lang === 'ar' ? 'السابق' : 'Previous'}
+                        </button>
+                        <button type="button" className="p2-btn-ghost" disabled={idx >= cards.length - 1} onClick={() => step(1)}>
+                            {lang === 'ar' ? 'التالي' : 'Next'}
+                        </button>
+                    </div>
+                    <button type="button" className="p2-btn p2-flash-known" onClick={markKnown}>
+                        {lang === 'ar' ? 'عرفتها ✓' : 'I knew it ✓'}
+                    </button>
+                </>
+            )}
+        </div>
     );
 }
 
@@ -4739,6 +4938,7 @@ export function App() {
                 styleMode={styleMode}
                 stylePicked={stylePick !== null}
                 onSaved={() => go({ saved: true })}
+                onCards={() => go({ cards: true })}
                 onStyle={(m) => {
                     setStylePick(m);
                     saveStyleMode(m);
@@ -4796,6 +4996,8 @@ export function App() {
                     <DailyChallenge lang={lang} onDone={() => go({ daily: false })} />
                 ) : route.report ? (
                     <ReportView lang={lang} />
+                ) : route.cards ? (
+                    <FlashView lang={lang} onBack={() => go({ cards: false })} />
                 ) : route.saved ? (
                     <SavedView
                         lang={lang}
