@@ -7515,10 +7515,13 @@ body,
 /* dictation language chip: an answer can mix Arabic and English, so the student
    picks the language for the next thing they say */
 .p2-mic-lang {
-    flex: 0 0 auto;
-    min-width: 34px;
+    position: absolute;
+    inset-inline-start: 8px;
+    bottom: 8px;
+    z-index: 3;
+    min-width: 32px;
     height: 30px;
-    padding: 0 8px;
+    padding: 0 7px;
     border-radius: 10px;
     border: 1px solid var(--p2-line2);
     background: transparent;
