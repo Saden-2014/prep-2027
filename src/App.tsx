@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { gradeWritten, loadGrades, loadLocked, lockAnswer, saveGrade } from './grade';
 import { activeStudent, adminDeleteUser, adminListUsers, adminUserProgress, amAdmin, currentStudent, rememberUsername, rememberedUsername, makeRecoveryCode, pullProgress, queueWrite, resetPassword, saveRecoveryCode, setStudent, signIn, signOut, signUp, usernameExists, validUsername, type AdminRow, type AdminUser, type Student } from './auth';
 import { CopyButton } from '@instinct/files';
@@ -4145,6 +4145,7 @@ function SidebarTree({
     activeLesson,
     onSubject,
     onLesson,
+    focusWhen,
 }: {
     lang: Lang;
     data: Record<string, string>;
@@ -4152,8 +4153,28 @@ function SidebarTree({
     activeLesson: string | null;
     onSubject: (id: string) => void;
     onLesson: (subject: string, lesson: string) => void;
+    focusWhen?: boolean;
 }) {
     const t = T[lang];
+    const searchRef = useRef<HTMLInputElement | null>(null);
+    /* the top-bar search control opens the rail: put the caret in the field */
+    useEffect(() => {
+        if (!focusWhen) return;
+        /* The rail exists twice: a fixed copy for desktop and a drawer copy for
+           phones. Only the drawer's copy is on screen when it opens, so target
+           that one first and fall back to this instance's own field. */
+        let n = 0;
+        const tick = () => {
+            const el = (document.querySelector('.p2-drawer .p2-rail-search input') as HTMLInputElement | null) || searchRef.current;
+            if (el) {
+                el.focus();
+                if (document.activeElement === el) return;
+            }
+            if (n++ < 12) window.setTimeout(tick, 70);
+        };
+        const id = window.setTimeout(tick, 120);
+        return () => window.clearTimeout(id);
+    }, [focusWhen]);
     const [q, setQ] = useState('');
     const [openSub, setOpenSub] = useState<string | null>(activeSubject);
     const [openUnit, setOpenUnit] = useState<number | null>(null);
@@ -4198,6 +4219,8 @@ function SidebarTree({
             <div className="p2-rail-search">
                 <span aria-hidden="true">⌕</span>
                 <input
+                    ref={searchRef}
+                    autoFocus={!!focusWhen}
                     value={q}
                     onChange={(ev) => setQ(ev.target.value)}
                     placeholder={t.searchPlaceholder}
@@ -4389,6 +4412,7 @@ function SubjectRail({
                             data={data}
                             activeSubject={activeSubject}
                             activeLesson={activeLesson}
+                            focusWhen={open}
                             onSubject={(id) => {
                                 onSubject(id);
                                 onClose();
