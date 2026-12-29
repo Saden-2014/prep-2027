@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">دحدوحي</string>
+    <string name="welcome_back">أهلًا بيك في دحدوحي!</string>
+    <string name="welcome_question">ماذا تريد أن تفعل؟</string>
+    <string name="help_me">ساعدني</string>
+    <string name="on_my_own">هعمل لوحدي</string>
+    <string name="my_subjects">موادي الدراسية</string>
+    <string name="all_subjects">كل المواد</string>
+    <string name="lessons">دروس</string>
+    <string name="questions">سؤال</string>
+    <string name="units">وحدات</string>
+    <string name="back">رجوع</string>
+    <string name="grade_line">تانية إعدادي · المنهج الوزاري · الترم الأول</string>
+</resources>

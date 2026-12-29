@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DAHDOHY</string>
+    <string name="welcome_back">Welcome to DAHDOHY!</string>
+    <string name="welcome_question">What would you like to do?</string>
+    <string name="help_me">Help me</string>
+    <string name="on_my_own">I will study on my own</string>
+    <string name="my_subjects">My subjects</string>
+    <string name="all_subjects">All subjects</string>
+    <string name="lessons">lessons</string>
+    <string name="questions">questions</string>
+    <string name="units">units</string>
+    <string name="back">Back</string>
+    <string name="grade_line">Prep 2 · National curriculum · Term 1</string>
+</resources>

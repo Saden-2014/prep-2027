@@ -1,0 +1,337 @@
+package app.prep2027.dahdohy
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+/* ---------------- launch ---------------- */
+
+@Composable
+fun LaunchScreen(onDone: () -> Unit) {
+    val orbit = remember { Animatable(0f) }
+    val bounce = remember { Animatable(0f) }
+    val word = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) { orbit.animateTo(1f, tween(durationMillis = 1100, easing = LinearEasing)) }
+    LaunchedEffect(Unit) {
+        delay(700)
+        word.snapTo(1f)
+        bounce.animateTo(1f, keyframes {
+            durationMillis = 400
+            1f at 140
+            0f at 400
+        })
+    }
+    LaunchedEffect(Unit) { delay(2000); onDone() }
+
+    val bg = MaterialTheme.colorScheme.background
+    val primary = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(bg)
+            .clickable { onDone() },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(modifier = Modifier.size(128.dp), contentAlignment = Alignment.Center) {
+                // the dot
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(0, (-10 * bounce.value).dp.roundToPx()) }
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(Color(0xFF2FD6C4), primary)))
+                )
+                // the bar, travelling a square path around the dot
+                val t = orbit.value
+                val r = 44f
+                val side = (t * 4f)
+                val corner = side.toInt().coerceIn(0, 3)
+                val f = side - corner
+                val (x, y) = when (corner) {
+                    0 -> (-r + 2 * r * f) to -r
+                    1 -> r to (-r + 2 * r * f)
+                    2 -> (r - 2 * r * f) to r
+                    else -> -r to (r - 2 * r * f)
+                }
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(x.dp.roundToPx(), y.dp.roundToPx()) }
+                        .size(width = 7.dp, height = 26.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(primary)
+                )
+            }
+            Spacer(Modifier.height(18.dp))
+            if (word.value > 0f) {
+                Text(
+                    text = "DAHDOHY",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.app_name),
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/* ---------------- welcome ---------------- */
+
+@Composable
+fun WelcomeScreen(onHelp: () -> Unit, onAlone: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(R.string.welcome_back),
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.welcome_question),
+            fontSize = 16.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(24.dp))
+        Button(
+            onClick = onHelp,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        ) { Text(stringResource(R.string.help_me), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onAlone,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) { Text(stringResource(R.string.on_my_own), fontSize = 16.sp) }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            text = stringResource(R.string.grade_line),
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/* ---------------- home ---------------- */
+
+@Composable
+fun HomeScreen(onSubject: (String) -> Unit) {
+    val context = LocalContext.current
+    val subjects = remember { Content.subjects(context) }
+    val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text(
+                text = stringResource(R.string.my_subjects),
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = stringResource(R.string.grade_line),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+        items(subjects, key = { it.id }) { s ->
+            SubjectCard(s, arabic) { onSubject(s.id) }
+        }
+    }
+}
+
+@Composable
+private fun SubjectCard(s: Subject, arabic: Boolean, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Brush.linearGradient(listOf(parseColor(s.accent), parseColor(s.accent2)))),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = s.glyph, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = s.nameFor(arabic),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "${s.units.size} ${stringResource(R.string.units)} · ${s.lessonCount} ${stringResource(R.string.lessons)} · ${s.questionCount} ${stringResource(R.string.questions)}",
+                    fontSize = 12.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+                // real progress: nothing answered yet on this device, so 0 of the real total
+                LinearProgressIndicator(
+                    progress = { 0f },
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                    color = parseColor(s.accent),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/* ---------------- subject ---------------- */
+
+@Composable
+fun SubjectScreen(id: String, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
+    val subject = remember(id) { Content.subjects(context).firstOrNull { it.id == id } }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(onClick = onBack, shape = RoundedCornerShape(12.dp)) {
+                Text(stringResource(R.string.back))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = subject?.nameFor(arabic) ?: stringResource(R.string.all_subjects),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+        if (subject == null) {
+            Text(
+                text = stringResource(R.string.all_subjects),
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                textAlign = TextAlign.Center
+            )
+            return@Column
+        }
+        LazyColumn(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            subject.units.forEach { u ->
+                item(key = "u${u.n}") {
+                    Text(
+                        text = (if (arabic) u.titleAr else u.title) ?: u.title,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+                items(u.lessons, key = { it.id }) { l ->
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(
+                                text = l.titleFor(arabic),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${l.terms.size} · ${l.questions.size} ${stringResource(R.string.questions)}",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun parseColor(hex: String): Color = try {
+    Color(android.graphics.Color.parseColor(hex))
+} catch (e: Exception) {
+    Color(0xFF1685F8)
+}
