@@ -220,3 +220,10 @@ Existing pattern in App.tsx: `GamesHub` (~1995) lists cards from a local array a
   prev/next bar above the bottom nav, question-map tiles 44px with answered/current states,
   intro/result/review cards aligned. CSS only; no grading, timer or locking change.
 - Loading states skipped on purpose: content ships in the bundle, there is no real gap.
+
+## Layer 6 + acceptance — 2026-12-29 (live bundle index-mmcr7cyp.js)
+- Study tools restyled: notes, daily challenge, mistakes review, games, badges, streak, activity rows.
+  Missing from the product (not built, nothing faked): study planner, flashcards, bookmarks.
+- Acceptance sweep: 6 routes x 360/390/430 x AR/EN + lesson page -> 0 overflow, 0 page errors,
+  0 console errors on the live build. Source diff since layer 2: App.tsx, avatar.ts, style.css only;
+  auth/submit/grade/exam-keys/content unchanged.
