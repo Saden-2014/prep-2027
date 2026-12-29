@@ -6266,3 +6266,154 @@ textarea:focus:not(:focus-visible) {
 }
 .p2-view .p2-xcard,
 .p2-xcards .p2-xcard { border-radius: var(--r-card); }
+
+/* =======================================================================
+   Layer 5 — exam-taking screen in the same card language.
+   ======================================================================= */
+
+/* segmented Run / Paper control */
+.p2-xseg {
+    padding: 4px;
+    gap: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.035);
+}
+.p2-xseg-b { border-radius: 10px; transition: background var(--t-card), color var(--t-card); }
+
+/* intro card */
+.p2-xintro { border-radius: var(--r-card); box-shadow: var(--sh-card); padding: 22px 18px; }
+.p2-xintro-facts li {
+    border-radius: 14px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.035);
+}
+
+/* top bar: close · timer · question map */
+.p2-xr-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 12px;
+    margin: 0 0 12px;
+    border-radius: 16px;
+    border: 1px solid var(--p2-line);
+    background: color-mix(in srgb, var(--p2-bg, #0a1220) 78%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+.p2-xr-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    transition: transform var(--t-card), background var(--t-card), border-color var(--t-card);
+}
+.p2-xr-icon:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--ac) 40%, transparent);
+    background: rgba(255, 255, 255, 0.07);
+}
+.p2-xr-timer { font-size: 18px; padding: 8px 18px; }
+
+/* question card */
+.p2-xq {
+    padding: 18px;
+    border-radius: var(--r-card);
+    border: 1px solid var(--p2-line);
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    box-shadow: var(--sh-card);
+}
+.p2-xq-sec {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ac) 32%, transparent);
+    background: color-mix(in srgb, var(--ac) 12%, transparent);
+    letter-spacing: 0.2px;
+}
+.p2-xq-marks {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.045);
+}
+
+/* answer options */
+.p2-opt {
+    border-radius: 14px;
+    transition: transform var(--t-card), border-color var(--t-card), background var(--t-card);
+}
+.p2-opt:hover { transform: translateY(-1px); }
+.p2-opt.is-picked {
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--ac) 22%, transparent);
+}
+
+/* bottom actions: reachable with the thumb, same height as the rest */
+.p2-xr-foot {
+    position: sticky;
+    bottom: 84px;
+    z-index: 15;
+    gap: 10px;
+    padding: 10px;
+    margin: 16px 0 0;
+    border-radius: 16px;
+    border: 1px solid var(--p2-line);
+    background: color-mix(in srgb, var(--p2-bg, #0a1220) 80%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+.p2-xr-foot .p2-btn,
+.p2-xr-foot .p2-btn-ghost { min-height: 46px; }
+.p2-xr-submit {
+    margin: 10px 0 0;
+    padding: 12px;
+    border-radius: 14px;
+    border-style: solid;
+    transition: background var(--t-card), color var(--t-card);
+}
+.p2-xr-submit:hover { background: rgba(255, 255, 255, 0.05); color: var(--p2-ink); }
+
+/* question map */
+.p2-xnav { gap: 8px; }
+.p2-xnav-b {
+    border-radius: 12px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.04);
+    transition: transform var(--t-card), border-color var(--t-card), background var(--t-card);
+}
+.p2-xnav-b.is-done {
+    border-color: color-mix(in srgb, var(--ac) 45%, transparent);
+    background: color-mix(in srgb, var(--ac) 14%, transparent);
+    color: var(--p2-ink);
+}
+.p2-xnav-b.is-cur {
+    border-color: var(--ac);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac) 32%, transparent);
+}
+.p2-modal-in { border-radius: var(--r-card); }
+
+/* result + review */
+.p2-xres { padding: 24px 18px; border-radius: var(--r-card); box-shadow: var(--sh-card); }
+.p2-xres-pct {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ac) 35%, transparent);
+    background: color-mix(in srgb, var(--ac) 12%, transparent);
+}
+.p2-xrev-i {
+    border-radius: 14px;
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.03);
+}
+.p2-xrev-i.is-right { border-color: color-mix(in srgb, #3ddc97 40%, transparent); }
+.p2-xrev-i.is-wrong { border-color: color-mix(in srgb, #ff7a7a 40%, transparent); }
+
+@media (max-width: 430px) {
+    .p2-xr-foot { bottom: 78px; }
+    .p2-xnav-b { min-width: 42px; min-height: 42px; }
+}
