@@ -6,6 +6,7 @@ import { subjects, subjectGlyph } from './subjects';
 import { applyGrade } from './active-grade';
 import { THEMES, hasPickedTheme, readThemeId, saveThemeId, type ThemeId } from './themes';
 import { STYLE_MODES, readStyleMode, saveStyleMode, styleForStage, type StyleMode } from './style-mode';
+import { readMode, saveMode, resolveMode, type ColorMode } from './theme-mode';
 import { AVATARS, avatarArt, avatarFor, readAvatar, saveAvatar, type AvatarId } from './avatar';
 import { Cheer } from './cheer';
 import { Intro, StickerGallery, introSeen, Reaction, readGuideMode, markGuideMode, type GuideMode } from './dahdohy';
@@ -555,6 +556,8 @@ function TopBar({
     sound,
     onSound,
     theme,
+    mode,
+    onMode2,
     onTheme,
     themeId,
     onThemeId,
@@ -581,6 +584,8 @@ function TopBar({
     sound: boolean;
     onSound: (v: boolean) => void;
     theme: 'dark' | 'light';
+    mode: ColorMode;
+    onMode2: (m: ColorMode) => void;
     onTheme: () => void;
     themeId: ThemeId;
     onThemeId: (id: ThemeId) => void;
@@ -705,16 +710,25 @@ function TopBar({
                                 {sound ? '♪' : '×'}
                             </button>
                         </div>
-                        <div className="p2-menu-row">
-                            <span>{t.themeToggle}</span>
-                            <button
-                                type="button"
-                                className={`p2-menu-pill${theme === 'light' ? ' is-on' : ''}`}
-                                aria-pressed={theme === 'light'}
-                                onClick={onTheme}
-                            >
-                                {theme === 'light' ? '☀' : '☾'}
-                            </button>
+                        <div className="p2-menu-row p2-menu-mode">
+                            <span>{lang === 'ar' ? 'الوضع' : 'Appearance'}</span>
+                            <div className="p2-sw-row" role="group" aria-label={lang === 'ar' ? 'الوضع' : 'Appearance'}>
+                                {([
+                                    { id: 'light' as ColorMode, ar: 'فاتح', en: 'Light', glyph: '☀' },
+                                    { id: 'dark' as ColorMode, ar: 'غامق', en: 'Dark', glyph: '☾' },
+                                    { id: 'system' as ColorMode, ar: 'النظام', en: 'System', glyph: '⚙' },
+                                ]).map((m) => (
+                                    <button
+                                        key={m.id}
+                                        type="button"
+                                        className={`p2-style-pill${mode === m.id ? ' is-on' : ''}`}
+                                        aria-pressed={mode === m.id}
+                                        onClick={() => onMode2(m.id)}
+                                    >
+                                        <span aria-hidden="true">{m.glyph}</span> {lang === 'ar' ? m.ar : m.en}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                         <div className="p2-menu-row p2-menu-avatars">
                             <span>{lang === 'ar' ? 'الشخصية' : 'Character'}</span>
@@ -4986,7 +5000,27 @@ export function App() {
     const [splash, setSplash] = useState(true);
     const { data, backend } = useAnswers();
     const [sound, setSound] = useState<boolean>(() => readSound());
-    const [theme, setTheme] = useState<'dark' | 'light'>(() => readTheme());
+    const [mode, setMode] = useState<ColorMode>(() => readMode());
+    const [theme, setTheme] = useState<'dark' | 'light'>(() => resolveMode(readMode()));
+    /* "Follow system" keeps following: the phone switching to dark moves the
+       site with it, without touching the stored choice. */
+    useEffect(() => {
+        if (mode !== 'system') return;
+        let mq: MediaQueryList | null = null;
+        try {
+            mq = window.matchMedia('(prefers-color-scheme: dark)');
+        } catch (e) {
+            return;
+        }
+        const apply = () => setTheme(mq && mq.matches ? 'dark' : 'light');
+        apply();
+        try {
+            mq.addEventListener('change', apply);
+            return () => mq && mq.removeEventListener('change', apply);
+        } catch (e) {
+            return;
+        }
+    }, [mode]);
     const [themeId, setThemeId] = useState<ThemeId>(() => readThemeId());
     /* The hero character and the app's accent follow the signed-in student. */
     const [me, setMe] = useState<string | null>(() => rememberedUsername());
@@ -5054,13 +5088,14 @@ export function App() {
     useEffect(() => {
         try {
             document.documentElement.dataset.theme = theme;
+            document.documentElement.dataset.p2Mode = mode;
             document.documentElement.dataset.p2Theme = themeId;
             document.documentElement.dataset.p2ThemePicked = hasPickedTheme() ? '1' : '0';
         } catch (e) {
             /* older browsers */
         }
         saveTheme(theme);
-    }, [theme, themeId]);
+    }, [theme, themeId, mode]);
 
     /* Character + accent on the document root, so every screen picks them up. */
     useEffect(() => {
@@ -5281,7 +5316,18 @@ export function App() {
                 onLang={changeLang}
                 onHome={() => go({ dash: false, subject: null, lesson: null, exam: null })}
                 theme={theme}
-                onTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                mode={mode}
+                onMode2={(m) => {
+                    setMode(m);
+                    saveMode(m);
+                    setTheme(resolveMode(m));
+                }}
+                onTheme={() => {
+                    const next = theme === 'light' ? 'dark' : 'light';
+                    setMode(next);
+                    saveMode(next);
+                    setTheme(next);
+                }}
                 themeId={themeId}
                 onThemeId={(id) => {
                     setThemeId(id);

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+        <meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)" />
+        <script>
+            /* Resolve the theme before the first paint so a light-default
+               student never sees a dark flash. Mirrors theme-mode.ts. */
+            (function () {
+                try {
+                    var mode = localStorage.getItem('p2-mode:v1') || 'light';
+                    var dark =
+                        mode === 'dark' ||
+                        (mode === 'system' &&
+                            window.matchMedia &&
+                            window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+                    document.documentElement.setAttribute('data-p2-mode', mode);
+                } catch (e) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            })();
+        </script>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <title>دحدوحي — منصة تانية إعدادي</title>
+        <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+        <link rel="preconnect" href="https://xhppxbdmuojsthncxlbs.supabase.co" crossorigin />
+        <link rel="dns-prefetch" href="https://xhppxbdmuojsthncxlbs.supabase.co" />
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

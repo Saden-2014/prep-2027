@@ -7174,3 +7174,191 @@ body,
     .p2-nav-lbl { font-size: 9.8px; }
 }
 .p2-shell { padding-bottom: 104px; }
+
+/* =======================================================================
+   One UI inspired base: calm surfaces, white cards, comfortable contrast.
+   Light is the default for a new student; dark is a full companion, not a
+   filter over the old palette. Accents still come from the student's
+   character or their picked theme, so the personalities keep working.
+   ======================================================================= */
+
+:root[data-theme='light'] {
+    --p2-bg: #f5f6f8;
+    --p2-bg2: #edeff3;
+    --p2-surface: #ffffff;
+    --p2-surface2: #f0f2f6;
+    --p2-line: #e5e8ed;
+    --p2-line2: #d7dce4;
+    --p2-ink: #191b1f;
+    --p2-ink2: #666b73;
+    --p2-ink3: #8a9099;
+    --p2-good: #18875d;
+    --p2-bad: #d64545;
+}
+
+:root[data-theme='dark'] {
+    --p2-bg: #101318;
+    --p2-bg2: #141821;
+    --p2-surface: #1b2028;
+    --p2-surface2: #242b35;
+    --p2-line: #303945;
+    --p2-line2: #3b4553;
+    --p2-ink: #f4f6f8;
+    --p2-ink2: #aab2be;
+    --p2-ink3: #7c8794;
+    --p2-good: #3ddc97;
+    --p2-bad: #ff7a7a;
+}
+
+/* light surfaces stop being glass: solid cards with a hairline border */
+:root[data-theme='light'] .p2-card,
+:root[data-theme='light'] .p2-subj,
+:root[data-theme='light'] .p2-xcard,
+:root[data-theme='light'] .p2-game-card,
+:root[data-theme='light'] .p2-saved-item,
+:root[data-theme='light'] .p2-notes,
+:root[data-theme='light'] .p2-xq,
+:root[data-theme='light'] .p2-continue,
+:root[data-theme='light'] .p2-goal,
+:root[data-theme='light'] .p2-tile,
+:root[data-theme='light'] .p2-flash-card,
+:root[data-theme='light'] .p2-lesson-head,
+:root[data-theme='light'] .p2-plan-custom {
+    background: #ffffff;
+    border-color: #e5e8ed;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+:root[data-theme='light'] .p2-hero {
+    background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+    border-color: #e5e8ed;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px rgba(16, 24, 40, 0.06);
+}
+:root[data-theme='light'] .p2-hero-glow { display: none; }
+:root[data-theme='light'] .p2-nav {
+    background: rgba(255, 255, 255, 0.94);
+    border-top: 1px solid #e5e8ed;
+    box-shadow: 0 -8px 24px rgba(16, 24, 40, 0.06);
+}
+:root[data-theme='light'] .p2-top {
+    background: rgba(245, 246, 248, 0.92);
+    border-bottom-color: #e5e8ed;
+}
+:root[data-theme='light'] .p2-bubble {
+    background: rgba(255, 255, 255, 0.86);
+    border-color: #e5e8ed;
+    box-shadow: 0 12px 30px rgba(16, 24, 40, 0.1);
+    color: #191b1f;
+}
+:root[data-theme='light'] .p2-empty { background: #ffffff; border-color: #e5e8ed; }
+
+/* the mode control reads as one calm segmented row */
+.p2-menu-mode .p2-sw-row { gap: 6px; }
+.p2-menu-mode .p2-style-pill { padding: 6px 10px; }
+
+/* light mode: the controls stop shouting. Solid, calm, One UI-like. */
+:root[data-theme='light'] .p2-seg {
+    background: #ffffff;
+    border-color: #e5e8ed;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+:root[data-theme='light'] .p2-seg-pill {
+    background: #eaf3ff;
+    box-shadow: none;
+    border: 1px solid #d5e6ff;
+}
+:root[data-theme='light'] .p2-seg-btn.is-on { color: #1685f8; }
+:root[data-theme='light'] .p2-seg-btn { color: #666b73; }
+
+:root[data-theme='light'] .p2-btn,
+:root[data-theme='light'] .p2-auth-go {
+    background: #1685f8;
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 1px 2px rgba(22, 133, 248, 0.24);
+}
+:root[data-theme='light'] .p2-btn-ghost,
+:root[data-theme='light'] .p2-grade-chip,
+:root[data-theme='light'] .p2-hero-dash {
+    background: #ffffff;
+    color: #191b1f;
+    border-color: #e5e8ed;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+:root[data-theme='light'] .p2-ring-fg { stroke: #1685f8; }
+:root[data-theme='light'] .p2-ring span { color: #1685f8; }
+:root[data-theme='light'] .p2-ring-bg { stroke: #e5e8ed; }
+:root[data-theme='light'] .p2-continue {
+    background: #eaf3ff;
+    border-color: #d5e6ff;
+}
+:root[data-theme='light'] .p2-continue-label { color: #1685f8; }
+:root[data-theme='light'] .p2-nav-btn.is-on { color: #1685f8; background: #eaf3ff; }
+:root[data-theme='light'] .p2-nav-btn::before { background: #1685f8; }
+:root[data-theme='light'] .p2-badge-ico,
+:root[data-theme='light'] .p2-act-ico,
+:root[data-theme='light'] .p2-game-ico { background: #f0f2f6; border-color: #e5e8ed; }
+:root[data-theme='light'] .p2-lesson-meta span,
+:root[data-theme='light'] .p2-xq-marks,
+:root[data-theme='light'] .p2-plan-dayn {
+    background: #f0f2f6;
+    border-color: #e5e8ed;
+    color: #666b73;
+}
+:root[data-theme='light'] .p2-flash-card {
+    background: #ffffff;
+    border-color: #e5e8ed;
+}
+:root[data-theme='light'] .p2-opt {
+    background: #ffffff;
+    border-color: #e5e8ed;
+    color: #191b1f;
+}
+:root[data-theme='light'] .p2-opt.is-picked {
+    background: #eaf3ff;
+    border-color: #1685f8;
+    color: #191b1f;
+}
+
+/* in light mode the character's accent tints controls instead of flooding them */
+:root[data-theme='light'] .p2-seg .p2-seg-btn.is-on,
+:root[data-theme='light'] .p2-stage.is-on {
+    background: color-mix(in srgb, var(--av-a) 10%, #ffffff);
+    color: var(--av-a);
+    border-color: color-mix(in srgb, var(--av-a) 24%, #ffffff);
+    box-shadow: none;
+}
+:root[data-theme='light'] .p2-seg-pill {
+    background: color-mix(in srgb, var(--av-a) 9%, #ffffff);
+    border-color: color-mix(in srgb, var(--av-a) 18%, #ffffff);
+}
+:root[data-theme='light'] .p2-goal-chip.is-on,
+:root[data-theme='light'] .p2-plan-pace .p2-style-pill.is-on,
+:root[data-theme='light'] .p2-menu-pill.is-on {
+    background: color-mix(in srgb, var(--av-a) 12%, #ffffff);
+    color: var(--av-a);
+    border-color: color-mix(in srgb, var(--av-a) 26%, #ffffff);
+}
+:root[data-theme='light'] .p2-btn,
+:root[data-theme='light'] .p2-auth-go {
+    background: var(--av-a);
+    color: #ffffff;
+}
+:root[data-theme='light'] .p2-nav-btn.is-on { background: color-mix(in srgb, var(--av-a) 9%, #ffffff); color: var(--av-a); }
+:root[data-theme='light'] .p2-nav-btn::before { background: var(--av-a); }
+:root[data-theme='light'] .p2-ring-fg { stroke: var(--av-a); }
+:root[data-theme='light'] .p2-ring span { color: var(--av-a); }
+:root[data-theme='light'] .p2-continue-label { color: var(--av-a); }
+:root[data-theme='light'] .p2-continue { background: color-mix(in srgb, var(--av-a) 6%, #ffffff); border-color: color-mix(in srgb, var(--av-a) 16%, #ffffff); }
+
+/* the segmented tab in light mode: a tint, not a filled gradient */
+:root[data-theme='light'][data-p2-theme] .p2-seg button.is-on,
+:root[data-theme='light'][data-p2-theme] .p2-seg button[aria-selected='true'] {
+    background: color-mix(in srgb, var(--av-a) 10%, #ffffff);
+    color: var(--av-a);
+    border-color: color-mix(in srgb, var(--av-a) 22%, #ffffff);
+}
+:root[data-theme='light'][data-p2-theme] .p2-seg-pill {
+    background: color-mix(in srgb, var(--av-a) 8%, #ffffff);
+    border-color: color-mix(in srgb, var(--av-a) 16%, #ffffff);
+    box-shadow: none;
+}
