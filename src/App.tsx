@@ -13,6 +13,7 @@ import { pop, readSound, saveSound, setSoundEnabled } from './sound';
 import { goalTarget, logActivity, recentActivity, saveGoal, streak, todayAnswers, touchDay } from './activity';
 import { Bar, Ico, clockText } from './ui';
 import { isMarked, loadMarks, readTheme, saveTheme, toggleMark } from './marks';
+import { getNote, listNotes, noteKey, setNote } from './notes';
 import { COUNTRIES, CURRICULA, GRADES, PROFILE_KEY, STAGES, TRACKS, gradeById, hasContent, needsTrack, parseProfile, profileLabel, stageRank, type Profile } from './grades';
 
 type Mode = 'explain' | 'solve' | 'exam';
@@ -165,6 +166,24 @@ function subjectStats(s: Subject, data: Record<string, string>) {
 
 /* ---------- top bar ---------- */
 
+function exportUsers(users: AdminUser[]) {
+    const lines = ['username,answered,points,joined'];
+    users.forEach((u) => {
+        lines.push(`${u.username.replace(/,/g, ' ')},${u.answered},${Number(u.points).toFixed(1)},${u.created_at || ''}`);
+    });
+    try {
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'prep-2027-students.csv';
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) {
+        /* the browser may block downloads */
+    }
+}
+
 function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
     const t = T[lang];
     const [users, setUsers] = useState<AdminUser[] | null>(null);
@@ -173,6 +192,8 @@ function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
     const [err, setErr] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [confirmId, setConfirmId] = useState<string | null>(null);
+    const [q, setQ] = useState('');
+    const [sort, setSort] = useState<'answered' | 'name'>('answered');
 
     const load = () => {
         adminListUsers()
@@ -223,8 +244,38 @@ function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     ) : users.length === 0 ? (
                         <p className="p2-auth-note">{t.adminEmpty}</p>
                     ) : (
+                        <>
+                            <input
+                                className="p2-input"
+                                value={q}
+                                onChange={(ev) => setQ(ev.target.value)}
+                                placeholder={t.adminSearch}
+                                aria-label={t.adminSearch}
+                            />
+                            <div className="p2-admin-tools">
+                                <button
+                                    type="button"
+                                    className={`p2-admin-sort${sort === 'answered' ? ' is-on' : ''}`}
+                                    onClick={() => setSort('answered')}
+                                >
+                                    {t.adminSortAnswered}
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`p2-admin-sort${sort === 'name' ? ' is-on' : ''}`}
+                                    onClick={() => setSort('name')}
+                                >
+                                    {t.adminSortName}
+                                </button>
+                                <button type="button" className="p2-admin-sort" onClick={() => exportUsers(users)}>
+                                    {t.adminExport}
+                                </button>
+                            </div>
                         <ul className="p2-userlist">
-                            {users.map((u) => (
+                            {[...users]
+                                .filter((u) => u.username.toLowerCase().includes(q.trim().toLowerCase()))
+                                .sort((a, b) => (sort === 'name' ? a.username.localeCompare(b.username) : b.answered - a.answered))
+                                .map((u) => (
                                 <li key={u.user_id}>
                                     <span className="p2-user-name">{u.username}</span>
                                     <span className="p2-user-stat">{u.answered} {t.adminAnswered} · {Number(u.points).toFixed(1)} {t.adminPoints}</span>
@@ -240,7 +291,28 @@ function AdminSheet({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                                 </li>
                             ))}
                         </ul>
+                        </>
                     )
+                )}
+                {sel && rows !== null && rows.length > 0 && (
+                    <div className="p2-admin-sum">
+                        <p className="p2-admin-sum-t">{t.adminSummary}</p>
+                        <ul className="p2-admin-facts">
+                            <li><strong>{rows.filter((r) => !r.item_key.startsWith('g:') && !r.item_key.startsWith('x:') && !r.item_key.startsWith('p:')).length}</strong> {t.adminAnswered}</li>
+                            <li><strong>{rows.filter((r) => r.item_key.startsWith('x:')).length}</strong> {t.adminExams}</li>
+                            <li>
+                                <strong>
+                                    {new Set(rows.filter((r) => /^[a-z0-9]+:/.test(r.item_key) && !/^(x|p|q):/.test(r.item_key)).map((r) => r.item_key.split(':')[0])).size}
+                                </strong>{' '}
+                                {t.adminLessons}
+                            </li>
+                        </ul>
+                        {rows.length > 0 && (
+                            <p className="p2-admin-last">
+                                {t.adminLast}: {new Date(rows.map((r) => r.updated_at).sort().slice(-1)[0]).toLocaleString()}
+                            </p>
+                        )}
+                    </div>
                 )}
                 {sel && (
                     rows === null ? (
@@ -276,7 +348,6 @@ function AuthBar({ lang }: { lang: Lang }) {
     const [err, setErr] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [admin, setAdmin] = useState(false);
-    const [sheet, setSheet] = useState(false);
 
     useEffect(() => {
         currentStudent()
@@ -376,11 +447,10 @@ function AuthBar({ lang }: { lang: Lang }) {
             <span className="p2-auth is-in">
                 <span className="p2-auth-name" title={t.authSaved}>{me.username}</span>
                 {admin && (
-                    <button type="button" className="p2-auth-btn is-admin" onClick={() => setSheet(true)}>
+                    <a className="p2-auth-btn is-admin" href="?v=admin">
                         {t.admin}
-                    </button>
+                    </a>
                 )}
-                {sheet && <AdminSheet lang={lang} onClose={() => setSheet(false)} />}
                 <button
                     type="button"
                     className="p2-auth-btn"
@@ -737,6 +807,7 @@ function Home({
 
             <DailyChallengeCard lang={lang} onStart={onDaily} />
 
+            <MyNotes lang={lang} onLesson={onLesson} />
             <Recommended lang={lang} data={data} onLesson={onLesson} />
 
             <SearchBox lang={lang} onLesson={onLesson} />
@@ -1182,10 +1253,20 @@ function LessonView({
     const unitTitle = unitText(unit, lang).title;
     const markId = `${subject.id}:${lesson.id}`;
     const [marked, setMarked] = useState(() => isMarked(markId));
+    const [note, setNoteText] = useState(() => getNote(markId));
+    const [noteSaved, setNoteSaved] = useState(false);
     useEffect(() => {
         rememberLast(subject, lesson);
         setMarked(isMarked(markId));
+        setNoteText(getNote(markId));
+        setNoteSaved(false);
     }, [subject.id, lesson.id]);
+
+    const saveNote = (text: string) => {
+        setNoteText(text);
+        setNote(markId, text);
+        setNoteSaved(true);
+    };
 
     return (
         <div
@@ -1262,6 +1343,19 @@ function LessonView({
                             </div>
                         </section>
                     ))}
+
+                    <section className="p2-card p2-notes">
+                        <h2 className="p2-h2">{t.notesTitle}</h2>
+                        <textarea
+                            className="p2-notes-in"
+                            value={note}
+                            rows={4}
+                            placeholder={t.notesPh}
+                            onChange={(ev) => saveNote(ev.target.value)}
+                            aria-label={t.notesTitle}
+                        />
+                        <p className="p2-notes-hint">{noteSaved ? t.notesSaved : t.notesHint}</p>
+                    </section>
 
                     <div className="p2-cta">
                         <button type="button" className="p2-btn" onClick={() => onMode('solve')}>
@@ -1898,13 +1992,420 @@ function StarRow({ n }: { n: number }) {
     );
 }
 
-function GamesHub({ lang, onPlay }: { lang: Lang; onPlay: (id: 'memory' | 'vocab' | 'math') => void }) {
+function SpellingGame({ lang, onBack }: { lang: Lang; onBack: () => void }) {
+    const t = T[lang];
+    const [items, setItems] = useState<{ word: string; clue: string }[]>([]);
+    const [idx, setIdx] = useState(0);
+    const [pool, setPool] = useState<string[]>([]);
+    const [built, setBuilt] = useState<number[]>([]);
+    const [state, setState] = useState<'play' | 'right' | 'wrong'>('play');
+    const [score, setScore] = useState(0);
+    const [phase, setPhase] = useState<'play' | 'done'>('play');
+
+    const deal = (list: { word: string; clue: string }[], i: number) => {
+        const letters = shuffle(list[i].word.split(''));
+        setPool(letters);
+        setBuilt([]);
+        setState('play');
+    };
+
+    const start = () => {
+        const terms = termsOf('eng', lang).filter((x) => /^[A-Za-z][A-Za-z ]{2,13}$/.test(x.t));
+        const list = shuffle(terms).slice(0, 8).map((x) => ({ word: x.t.toLowerCase(), clue: x.d }));
+        setItems(list);
+        setIdx(0);
+        setScore(0);
+        setPhase('play');
+        if (list.length) deal(list, 0);
+    };
+
+    useEffect(() => {
+        start();
+        /* deal once when the game opens */
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const tap = (i: number) => {
+        if (state !== 'play' || built.includes(i)) return;
+        const next = [...built, i];
+        setBuilt(next);
+        const target = items[idx].word;
+        const guess = next.map((k) => pool[k]).join('');
+        if (guess.length < target.length) return;
+        const ok = guess === target;
+        if (ok) setScore((v) => v + 1);
+        setState(ok ? 'right' : 'wrong');
+    };
+
+    const next = () => {
+        const n = idx + 1;
+        if (n >= items.length) {
+            const stars = starsFor(Math.round((score / items.length) * 100));
+            const all = loadGameStars();
+            if ((all.spelling || 0) < stars) {
+                all.spelling = stars;
+                saveGameStars(all);
+            }
+            setPhase('done');
+            return;
+        }
+        setIdx(n);
+        deal(items, n);
+    };
+
+    if (!items.length) {
+        return (
+            <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <button type="button" className="p2-back" onClick={onBack}><Ico back /> {t.gamesTitle}</button>
+                <p className="p2-empty">{t.gamesSub}</p>
+            </div>
+        );
+    }
+
+    const target = items[idx].word;
+    const tileSize = target.length > 8 ? 30 : target.length > 6 ? 36 : 44;
+    const tile = (ch: string, key: string, onTap?: () => void, dim?: boolean) => (
+        <button
+            key={key}
+            type="button"
+            onClick={onTap}
+            disabled={!onTap || dim}
+            style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: tileSize,
+                minHeight: tileSize + 4,
+                margin: tileSize < 40 ? 3 : 4,
+                padding: tileSize < 40 ? '0 2px' : '0 8px',
+                fontSize: tileSize < 40 ? 16 : 20,
+                fontWeight: 700,
+                fontFamily: 'inherit',
+                color: dim ? 'var(--p2-ink3)' : 'var(--p2-ink)',
+                background: dim ? 'transparent' : 'var(--p2-surface2)',
+                border: `1px solid ${dim ? 'transparent' : 'var(--p2-line2)'}`,
+                borderRadius: 12,
+                cursor: onTap && !dim ? 'pointer' : 'default',
+                opacity: dim ? 0.35 : 1,
+            }}
+        >
+            {ch === ' ' ? '␣' : ch}
+        </button>
+    );
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}><Ico back /> {t.gamesTitle}</button>
+            <h1 className="p2-h1">{t.gameSpell}</h1>
+            {phase === 'done' ? (
+                <section className="p2-done-card">
+                    <span className="p2-done-badge" aria-hidden="true">✓</span>
+                    <h2 dir="ltr" className="p2-done-title">{score} / {items.length}</h2>
+                    <StarRow n={starsFor(Math.round((score / items.length) * 100))} />
+                    <div className="p2-done-actions">
+                        <button type="button" className="p2-btn" onClick={start}>{t.spellAgain}</button>
+                    </div>
+                </section>
+            ) : (
+                <>
+                    <p className="p2-kicker">{t.spellClue}</p>
+                    <p className="p2-prose" style={{ fontSize: '1.15rem', fontWeight: 600 }}>{items[idx].clue}</p>
+                    <div dir="ltr" style={{ display: 'flex', flexWrap: 'wrap', minHeight: 56, alignItems: 'center', justifyContent: 'center' }}>
+                        {built.map((k, i) => tile(pool[k], `b${i}`))}
+                        {Array.from({ length: Math.max(0, target.length - built.length) }).map((_, i) => (
+                            <span
+                                key={`e${i}`}
+                                aria-hidden="true"
+                                style={{
+                                    display: 'inline-block',
+                                    width: tileSize,
+                                    height: tileSize + 4,
+                                    margin: tileSize < 40 ? 3 : 4,
+                                    borderRadius: 12,
+                                    border: '1px dashed var(--p2-line2)',
+                                    opacity: 0.6,
+                                }}
+                            />
+                        ))}
+                    </div>
+                    <p className="p2-kicker">{t.spellBuild}</p>
+                    <div dir="ltr" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+                        {pool.map((ch, i) => tile(ch, `p${i}`, () => tap(i), built.includes(i)))}
+                    </div>
+                    {state === 'right' && <p className="p2-prose" style={{ color: 'var(--p2-good)' }}>{t.spellRight}</p>}
+                    {state === 'wrong' && (
+                        <p className="p2-prose" style={{ color: 'var(--p2-bad)' }}>{t.spellWrong(target)}</p>
+                    )}
+                    {state !== 'play' && (
+                        <button type="button" className="p2-btn" onClick={next}>
+                            {idx + 1 >= items.length ? t.spellAgain : t.spellNext}
+                        </button>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
+
+function LogicGame({ lang, onBack }: { lang: Lang; onBack: () => void }) {
+    const t = T[lang];
+    const [qs, setQs] = useState<{ seq: number[]; options: number[]; answer: number }[]>([]);
+    const [idx, setIdx] = useState(0);
+    const [picked, setPicked] = useState<number | null>(null);
+    const [score, setScore] = useState(0);
+    const [phase, setPhase] = useState<'play' | 'done'>('play');
+
+    const start = () => {
+        const list: { seq: number[]; options: number[]; answer: number }[] = [];
+        const kinds = ['add', 'mul', 'square'] as const;
+        for (let i = 0; i < 8; i++) {
+            const kind = kinds[i % kinds.length];
+            let seq: number[] = [];
+            if (kind === 'add') {
+                const a = 1 + Math.floor(Math.random() * 9);
+                const d = 2 + Math.floor(Math.random() * 8);
+                seq = [a, a + d, a + 2 * d, a + 3 * d];
+            } else if (kind === 'mul') {
+                const a = 1 + Math.floor(Math.random() * 4);
+                const r = 2 + Math.floor(Math.random() * 2);
+                seq = [a, a * r, a * r * r, a * r * r * r];
+            } else {
+                const a = 1 + Math.floor(Math.random() * 4);
+                seq = [a * a, (a + 1) * (a + 1), (a + 2) * (a + 2), (a + 3) * (a + 3)];
+            }
+            const step = seq[3] - seq[2] || seq[3];
+            const answer = kind === 'square' ? (Math.sqrt(seq[3]) + 1) ** 2 : seq[3] + step;
+            const pool = new Set<number>([answer]);
+            while (pool.size < 4) {
+                const delta = (1 + Math.floor(Math.random() * 4)) * (Math.random() < 0.5 ? -1 : 1);
+                const cand = answer + delta;
+                if (cand > 0 && cand !== answer) pool.add(cand);
+            }
+            const options = shuffle([...pool]);
+            list.push({ seq, options, answer: options.indexOf(answer) });
+        }
+        setQs(list);
+        setIdx(0);
+        setPicked(null);
+        setScore(0);
+        setPhase('play');
+    };
+
+    useEffect(() => {
+        start();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    if (!qs.length) return null;
+    const q = qs[idx];
+
+    const pick = (i: number) => {
+        if (picked !== null) return;
+        setPicked(i);
+        if (i === q.answer) setScore((v) => v + 1);
+    };
+
+    const next = () => {
+        if (idx + 1 >= qs.length) {
+            const stars = starsFor(Math.round((score / qs.length) * 100));
+            const all = loadGameStars();
+            if ((all.logic || 0) < stars) {
+                all.logic = stars;
+                saveGameStars(all);
+            }
+            setPhase('done');
+            return;
+        }
+        setIdx(idx + 1);
+        setPicked(null);
+    };
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}><Ico back /> {t.gamesTitle}</button>
+            <h1 className="p2-h1">{t.gameLogic}</h1>
+            {phase === 'done' ? (
+                <section className="p2-done-card">
+                    <span className="p2-done-badge" aria-hidden="true">✓</span>
+                    <h2 dir="ltr" className="p2-done-title">{score} / {qs.length}</h2>
+                    <StarRow n={starsFor(Math.round((score / qs.length) * 100))} />
+                    <div className="p2-done-actions">
+                        <button type="button" className="p2-btn" onClick={start}>{t.logicAgain}</button>
+                    </div>
+                </section>
+            ) : (
+                <>
+                    <p className="p2-kicker">{t.logicWhatNext}</p>
+                    <p dir="ltr" className="p2-prose" style={{ fontSize: '1.3rem', fontWeight: 700, letterSpacing: '0.04em', textAlign: 'center' }}>
+                        {q.seq.join(' , ')} , ?
+                    </p>
+                    <div className="p2-opts" style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+                        {q.options.map((o, i) => {
+                            const isAnswer = i === q.answer;
+                            const show = picked !== null;
+                            return (
+                                <button
+                                    key={i}
+                                    type="button"
+                                    className="p2-btn-ghost"
+                                    onClick={() => pick(i)}
+                                    style={{
+                                        minHeight: 48,
+                                        fontSize: 18,
+                                        fontWeight: 700,
+                                        borderColor: show && isAnswer ? 'var(--p2-good)' : undefined,
+                                        color: show ? (isAnswer ? 'var(--p2-good)' : picked === i ? 'var(--p2-bad)' : undefined) : undefined,
+                                    }}
+                                >
+                                    {o}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    {picked !== null && (
+                        <button type="button" className="p2-btn" onClick={next} style={{ marginTop: 12 }}>
+                            {idx + 1 >= qs.length ? t.logicAgain : t.spellNext}
+                        </button>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
+
+const GEO: { ar: [string, string]; en: [string, string] }[] = [
+    { ar: ['مصر', 'القاهرة'], en: ['Egypt', 'Cairo'] },
+    { ar: ['السعودية', 'الرياض'], en: ['Saudi Arabia', 'Riyadh'] },
+    { ar: ['الإمارات', 'أبو ظبي'], en: ['the UAE', 'Abu Dhabi'] },
+    { ar: ['الأردن', 'عمّان'], en: ['Jordan', 'Amman'] },
+    { ar: ['لبنان', 'بيروت'], en: ['Lebanon', 'Beirut'] },
+    { ar: ['سوريا', 'دمشق'], en: ['Syria', 'Damascus'] },
+    { ar: ['العراق', 'بغداد'], en: ['Iraq', 'Baghdad'] },
+    { ar: ['الكويت', 'الكويت'], en: ['Kuwait', 'Kuwait City'] },
+    { ar: ['قطر', 'الدوحة'], en: ['Qatar', 'Doha'] },
+    { ar: ['البحرين', 'المنامة'], en: ['Bahrain', 'Manama'] },
+    { ar: ['عُمان', 'مسقط'], en: ['Oman', 'Muscat'] },
+    { ar: ['اليمن', 'صنعاء'], en: ['Yemen', 'Sanaa'] },
+    { ar: ['السودان', 'الخرطوم'], en: ['Sudan', 'Khartoum'] },
+    { ar: ['ليبيا', 'طرابلس'], en: ['Libya', 'Tripoli'] },
+    { ar: ['تونس', 'تونس'], en: ['Tunisia', 'Tunis'] },
+    { ar: ['الجزائر', 'الجزائر'], en: ['Algeria', 'Algiers'] },
+    { ar: ['المغرب', 'الرباط'], en: ['Morocco', 'Rabat'] },
+    { ar: ['موريتانيا', 'نواكشوط'], en: ['Mauritania', 'Nouakchott'] },
+];
+
+function GeoGame({ lang, onBack }: { lang: Lang; onBack: () => void }) {
+    const t = T[lang];
+    const [qs, setQs] = useState<{ country: string; options: string[]; answer: number }[]>([]);
+    const [idx, setIdx] = useState(0);
+    const [picked, setPicked] = useState<number | null>(null);
+    const [score, setScore] = useState(0);
+    const [phase, setPhase] = useState<'play' | 'done'>('play');
+
+    const start = () => {
+        const pairs = GEO.map((g) => ({ country: (lang === 'ar' ? g.ar : g.en)[0], capital: (lang === 'ar' ? g.ar : g.en)[1] }));
+        const capitals = pairs.map((p) => p.capital);
+        const list = shuffle(pairs).slice(0, 8).map((p) => {
+            const others = shuffle(capitals.filter((c) => c !== p.capital)).slice(0, 3);
+            const options = shuffle([p.capital, ...others]);
+            return { country: p.country, options, answer: options.indexOf(p.capital) };
+        });
+        setQs(list);
+        setIdx(0);
+        setPicked(null);
+        setScore(0);
+        setPhase('play');
+    };
+
+    useEffect(() => {
+        start();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    if (!qs.length) return null;
+    const q = qs[idx];
+
+    const pick = (i: number) => {
+        if (picked !== null) return;
+        setPicked(i);
+        if (i === q.answer) setScore((v) => v + 1);
+    };
+
+    const next = () => {
+        if (idx + 1 >= qs.length) {
+            const stars = starsFor(Math.round((score / qs.length) * 100));
+            const all = loadGameStars();
+            if ((all.geo || 0) < stars) {
+                all.geo = stars;
+                saveGameStars(all);
+            }
+            setPhase('done');
+            return;
+        }
+        setIdx(idx + 1);
+        setPicked(null);
+    };
+
+    return (
+        <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <button type="button" className="p2-back" onClick={onBack}><Ico back /> {t.gamesTitle}</button>
+            <h1 className="p2-h1">{t.gameGeo}</h1>
+            {phase === 'done' ? (
+                <section className="p2-done-card">
+                    <span className="p2-done-badge" aria-hidden="true">✓</span>
+                    <h2 dir="ltr" className="p2-done-title">{score} / {qs.length}</h2>
+                    <StarRow n={starsFor(Math.round((score / qs.length) * 100))} />
+                    <div className="p2-done-actions">
+                        <button type="button" className="p2-btn" onClick={start}>{t.geoAgain}</button>
+                    </div>
+                </section>
+            ) : (
+                <>
+                    <p className="p2-prose" style={{ fontSize: '1.15rem', fontWeight: 700 }}>{t.geoCapitalOf(q.country)}</p>
+                    <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+                        {q.options.map((o, i) => {
+                            const isAnswer = i === q.answer;
+                            const show = picked !== null;
+                            return (
+                                <button
+                                    key={i}
+                                    type="button"
+                                    className="p2-btn-ghost"
+                                    onClick={() => pick(i)}
+                                    style={{
+                                        minHeight: 48,
+                                        fontSize: 17,
+                                        fontWeight: 600,
+                                        borderColor: show && isAnswer ? 'var(--p2-good)' : undefined,
+                                        color: show ? (isAnswer ? 'var(--p2-good)' : picked === i ? 'var(--p2-bad)' : undefined) : undefined,
+                                    }}
+                                >
+                                    {o}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    {picked !== null && (
+                        <button type="button" className="p2-btn" onClick={next} style={{ marginTop: 12 }}>
+                            {idx + 1 >= qs.length ? t.geoAgain : t.spellNext}
+                        </button>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
+
+function GamesHub({ lang, onPlay }: { lang: Lang; onPlay: (id: 'memory' | 'vocab' | 'math' | 'spelling' | 'logic' | 'geo') => void }) {
     const t = T[lang];
     const stars = loadGameStars();
-    const games: { id: 'memory' | 'vocab' | 'math'; title: string; sub: string; ico: string }[] = [
+    const games: { id: 'memory' | 'vocab' | 'math' | 'spelling' | 'logic' | 'geo'; title: string; sub: string; ico: string }[] = [
         { id: 'memory', title: t.gameMemory, sub: t.gameMemorySub, ico: '◈' },
         { id: 'vocab', title: t.gameVocab, sub: t.gameVocabSub, ico: '✎' },
         { id: 'math', title: t.gameMath, sub: t.gameMathSub, ico: '±' },
+        { id: 'spelling', title: t.gameSpell, sub: t.gameSpellSub, ico: 'A' },
+        { id: 'logic', title: t.gameLogic, sub: t.gameLogicSub, ico: '⟳' },
+        { id: 'geo', title: t.gameGeo, sub: t.gameGeoSub, ico: '◍' },
     ];
     return (
         <div className={`p2-view${lang === 'ar' ? ' p2-rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -2194,10 +2695,13 @@ function VocabGame({ lang, onBack }: { lang: Lang; onBack: () => void }) {
 }
 
 function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack: () => void }) {
-    const [game, setGame] = useState<'hub' | 'memory' | 'vocab' | 'math'>('hub');
+    const [game, setGame] = useState<'hub' | 'memory' | 'vocab' | 'math' | 'spelling' | 'logic' | 'geo'>('hub');
     if (game === 'memory') return <MemoryGame lang={lang} onBack={() => setGame('hub')} />;
     if (game === 'vocab') return <VocabGame lang={lang} onBack={() => setGame('hub')} />;
     if (game === 'math') return <MathGame lang={lang} level={level} onBack={() => setGame('hub')} />;
+    if (game === 'spelling') return <SpellingGame lang={lang} onBack={() => setGame('hub')} />;
+    if (game === 'logic') return <LogicGame lang={lang} onBack={() => setGame('hub')} />;
+    if (game === 'geo') return <GeoGame lang={lang} onBack={() => setGame('hub')} />;
     return <GamesHub lang={lang} onPlay={(id) => setGame(id)} />;
 }
 
@@ -3353,6 +3857,51 @@ function Dashboard({
     );
 }
 
+/* ---------- my notes ---------- */
+
+function MyNotes({ lang, onLesson }: { lang: Lang; onLesson: (s: string, l: string) => void }) {
+    const t = T[lang];
+    const notes = listNotes().slice(0, 3);
+    if (!notes.length) return null;
+    const find = (key: string) => {
+        const [sid, lid] = key.split(':');
+        const s = subjects.find((x) => x.id === sid);
+        if (!s) return null;
+        for (const u of s.units) {
+            const l = u.lessons.find((x) => x.id === lid);
+            if (l) return { s, l };
+        }
+        return null;
+    };
+    return (
+        <section className="p2-mynotes">
+            <div className="p2-rec-head">
+                <h2 className="p2-h2">{t.notesMine}</h2>
+                <p className="p2-rec-sub">{t.notesMineSub}</p>
+            </div>
+            <ul className="p2-mynotes-list">
+                {notes.map((n) => {
+                    const hit = find(n.k);
+                    if (!hit) return null;
+                    return (
+                        <li key={n.k}>
+                            <button
+                                type="button"
+                                className="p2-mynotes-card"
+                                style={{ '--ac': hit.s.accent, '--ac2': hit.s.accent2 } as React.CSSProperties}
+                                onClick={() => onLesson(hit.s.id, hit.l.id)}
+                            >
+                                <span className="p2-mynotes-t">{lessonText(hit.l, hit.s, lang).t.title}</span>
+                                <span className="p2-mynotes-x">{n.text.length > 90 ? `${n.text.slice(0, 90)}…` : n.text}</span>
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    );
+}
+
 /* ---------- recommended lessons ---------- */
 
 function Recommended({ lang, data, onLesson }: { lang: Lang; data: Record<string, string>; onLesson: (s: string, l: string) => void }) {
@@ -3573,7 +4122,21 @@ export function App() {
     const [sound, setSound] = useState<boolean>(() => readSound());
     const [theme, setTheme] = useState<'dark' | 'light'>(() => readTheme());
     const profile = parseProfile(data[PROFILE_KEY]);
+    /* Age-adaptive visual mode: the stage of the chosen grade drives type size,
+       tap size and density through a single attribute on the document root. */
+    const stageId = gradeById(profile.grade).stage;
+    useEffect(() => {
+        document.documentElement.setAttribute('data-p2-stage', stageId);
+    }, [stageId]);
     const [gradeSheet, setGradeSheet] = useState(false);
+    const [adminSheet, setAdminSheet] = useState(false);
+    const wantsAdmin = () => {
+        try {
+            return new URLSearchParams(window.location.search).get('v') === 'admin';
+        } catch (e) {
+            return false;
+        }
+    };
     const [booted, setBooted] = useState(false);
     const [rail, setRail] = useState(false);
 
@@ -3586,6 +4149,13 @@ export function App() {
         init();
         touchDay();
         setBooted(true);
+        if (wantsAdmin()) {
+            amAdmin()
+                .then((ok) => {
+                    if (ok) setAdminSheet(true);
+                })
+                .catch(() => undefined);
+        }
     }, []);
 
     // First visit: ask for the country, curriculum and grade once.
@@ -3667,6 +4237,7 @@ export function App() {
     return (
         <div className={`p2-shell${lang === 'ar' ? ' p2-shell-ar' : ''}`}>
             {splash && <Splash lang={lang} onDone={() => setSplash(false)} />}
+            {adminSheet && <AdminSheet lang={lang} onClose={() => setAdminSheet(false)} />}
             {backend === 'memory' && (
                 <div className="p2-save-banner" role="status">
                     <span aria-hidden="true">!</span> {T[lang].saveOff}

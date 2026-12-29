@@ -2221,7 +2221,7 @@ a {
 /* ---- admin sheet ---- */
 .p2-auth-btn.is-admin { border-color: rgba(52,211,153,0.5); color: #34d399; }
 .p2-auth-btn.is-danger { border-color: rgba(248,113,113,0.5); color: #f87171; }
-.p2-sheet { position: fixed; inset: 0; z-index: 200; background: rgba(3,8,14,0.75); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow: auto; }
+.p2-sheet { position: fixed; inset: 0; z-index: 400; background: rgba(3,8,14,0.75); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow: auto; }
 .p2-sheet-in { width: min(100%, 560px); background: #0f1a24; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
 .p2-sheet-top { display: flex; align-items: center; gap: 10px; }
 .p2-sheet-spacer { flex: 1; }
@@ -4814,3 +4814,204 @@ a {
 :root[data-theme='light'] .p2-chart {
     background: #ffffff;
 }
+
+/* ---------- admin: tools and student summary ---------- */
+
+.p2-admin-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.p2-admin-sort {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--p2-line2);
+    background: transparent;
+    color: var(--p2-ink2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.p2-admin-sort.is-on {
+    color: #04121a;
+    border-color: transparent;
+    background: linear-gradient(140deg, rgba(47, 214, 196, 0.92), rgba(59, 156, 255, 0.88));
+}
+
+.p2-admin-sum {
+    border: 1px solid var(--p2-line);
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.p2-admin-sum-t {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--p2-ink3);
+}
+
+.p2-admin-facts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.p2-admin-facts li {
+    border: 1px solid var(--p2-line);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    color: var(--p2-ink2);
+}
+
+.p2-admin-facts strong {
+    color: var(--p2-ink);
+    margin-inline-end: 3px;
+}
+
+.p2-admin-last {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--p2-ink3);
+}
+
+/* the admin entry is a link so it works even if a click handler does not run */
+a.p2-auth-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+/* the second-step delete confirm carries a full sentence: keep it inside the card */
+.p2-userlist .p2-auth-btn.is-armed {
+    white-space: normal;
+    line-height: 1.35;
+    font-size: 11.5px;
+    height: auto;
+    min-height: 44px;
+    padding: 8px 12px;
+    text-align: center;
+    max-width: 100%;
+}
+
+.p2-userlist li {
+    min-width: 0;
+}
+
+/* ---------- lesson notes ---------- */
+
+.p2-notes-in {
+    width: 100%;
+    min-height: 104px;
+    resize: vertical;
+    border-radius: 12px;
+    border: 1px solid var(--p2-line2);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--p2-ink);
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 1.6;
+    padding: 11px 12px;
+}
+
+.p2-notes-in::placeholder {
+    color: var(--p2-ink3);
+}
+
+.p2-notes-hint {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    color: var(--p2-ink3);
+}
+
+.p2-mynotes {
+    margin-top: 14px;
+}
+
+.p2-mynotes-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.p2-mynotes-card {
+    width: 100%;
+    min-height: 44px;
+    text-align: start;
+    display: grid;
+    gap: 3px;
+    border-radius: 13px;
+    border: 1px solid var(--p2-line);
+    border-inline-start: 3px solid var(--ac, #2fd6c4);
+    background: var(--p2-surface);
+    color: inherit;
+    padding: 10px 12px;
+    cursor: pointer;
+}
+
+.p2-mynotes-t {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.p2-mynotes-x {
+    font-size: 11.5px;
+    color: var(--p2-ink3);
+    line-height: 1.5;
+}
+
+
+/* ---------- age-adaptive visual modes ----------
+   One attribute on <html> (data-p2-stage) set from the chosen grade.
+   KG: brighter, larger, rounder, roomier taps. Primary: a step down from KG.
+   Prep: the default rhythm. Secondary: denser and tighter. */
+
+:root[data-p2-stage='kg']:not([data-theme='light']) {
+    --p2-bg: #0b1a2e;
+    --p2-bg2: #10233c;
+    --p2-surface: #17293f;
+    --p2-surface2: #1d3552;
+    --p2-ink: #f6fbff;
+    --p2-ink2: #c3d6ea;
+    --p2-line: rgba(255, 255, 255, 0.12);
+    --p2-r: 24px;
+}
+:root[data-p2-stage='kg'] .p2-view { font-size: 1.08rem; }
+:root[data-p2-stage='kg'] .p2-h1 { font-size: 1.9rem; }
+:root[data-p2-stage='kg'] .p2-btn,
+:root[data-p2-stage='kg'] .p2-menu-row,
+:root[data-p2-stage='kg'] .p2-act,
+:root[data-p2-stage='kg'] .p2-tile,
+:root[data-p2-stage='kg'] .p2-menu-pill { min-height: 56px; }
+:root[data-p2-stage='kg'] .p2-act { padding-block: 14px; }
+:root[data-p2-stage='kg'] .p2-prose { font-size: 1.05rem; line-height: 1.85; }
+
+:root[data-p2-stage='primary'] { --p2-r: 20px; }
+:root[data-p2-stage='primary']:not([data-theme='light']) { --p2-ink: #eff7ff; }
+:root[data-p2-stage='primary'] .p2-view { font-size: 1.03rem; }
+:root[data-p2-stage='primary'] .p2-btn,
+:root[data-p2-stage='primary'] .p2-menu-row,
+:root[data-p2-stage='primary'] .p2-act { min-height: 50px; }
+
+:root[data-p2-stage='sec'] { --p2-r: 14px; }
+:root[data-p2-stage='sec'] .p2-view { font-size: 0.97rem; }
+:root[data-p2-stage='sec'] .p2-act { padding-block: 8px; }
+:root[data-p2-stage='sec'] .p2-menu-row { min-height: 40px; }
+:root[data-p2-stage='sec'] .p2-prose { line-height: 1.6; }
+:root[data-p2-stage='sec'] .p2-h1 { font-size: 1.5rem; }

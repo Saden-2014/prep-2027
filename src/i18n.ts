@@ -232,6 +232,22 @@ type Dict = {
     gameWhichTerm: string;
     gameMath: string;
     gameMathSub: string;
+    gameSpell: string;
+    gameSpellSub: string;
+    spellClue: string;
+    spellBuild: string;
+    spellRight: string;
+    spellWrong: (w: string) => string;
+    spellNext: string;
+    spellAgain: string;
+    gameLogic: string;
+    gameLogicSub: string;
+    logicWhatNext: string;
+    logicAgain: string;
+    gameGeo: string;
+    gameGeoSub: string;
+    geoCapitalOf: (c: string) => string;
+    geoAgain: string;
     gameMathAsk: string;
     gameTimeLeft: (s: number) => string;
     mistakesTitle: string;
@@ -256,6 +272,22 @@ type Dict = {
     dailyChallengeGo: string;
     dailyChallengeDone: (r: number, total: number) => string;
     dailyChallengeAgain: string;
+    adminSearch: string;
+    adminSort: string;
+    adminSortAnswered: string;
+    adminSortName: string;
+    adminExport: string;
+    adminSummary: string;
+    adminExams: string;
+    adminLessons: string;
+    adminLast: string;
+    notesTitle: string;
+    notesPh: string;
+    notesHint: string;
+    notesSaved: string;
+    notesMine: string;
+    notesMineSub: string;
+    notesEmpty: string;
     recTitle: string;
     recSub: string;
     recStart: string;
@@ -497,6 +529,22 @@ const ar: Dict = {
     gameWhichTerm: 'اختار المصطلح اللي يطابق التعريف',
     gameMath: 'تحدي الرياضيات',
     gameMathSub: '١٠ مسائل في دقيقة — اختار الإجابة الصح',
+    gameSpell: 'تهجئة',
+    gameSpellSub: 'ركّب الكلمة الإنجليزية من حروفها — ٨ كلمات.',
+    spellClue: 'المعنى',
+    spellBuild: 'اضغط الحروف بالترتيب',
+    spellRight: 'صح ✓',
+    spellWrong: (w) => `غلط — الكلمة: ${w}`,
+    spellNext: 'التالي',
+    spellAgain: 'العب تاني',
+    gameLogic: 'منطق',
+    gameLogicSub: 'كمّل المتتابعة واختار الرقم اللي بعدها — ٨ أسئلة.',
+    logicWhatNext: 'إيه اللي بعدها؟',
+    logicAgain: 'العب تاني',
+    gameGeo: 'جغرافيا',
+    gameGeoSub: 'عواصم الدول العربية — ٨ أسئلة.',
+    geoCapitalOf: (c) => `إيه عاصمة ${c}؟`,
+    geoAgain: 'العب تاني',
     gameMathAsk: 'كام الناتج؟',
     gameTimeLeft: (s) => `فاضل ${s} ثانية`,
     mistakesTitle: 'أخطائي',
@@ -521,6 +569,22 @@ const ar: Dict = {
     dailyChallengeGo: 'ابدأ التحدي',
     dailyChallengeDone: (r, total) => `عملت ${r} من ${total} النهاردة`,
     dailyChallengeAgain: 'تعالى بكرة لتحدي جديد',
+    adminSearch: 'دوّر باسم الطالب',
+    adminSort: 'ترتيب',
+    adminSortAnswered: 'الأكتر إجابات',
+    adminSortName: 'الاسم',
+    adminExport: 'تصدير CSV',
+    adminSummary: 'ملخص الطالب',
+    adminExams: 'امتحانات',
+    adminLessons: 'دروس فيها إجابات',
+    adminLast: 'آخر نشاط',
+    notesTitle: 'ملاحظاتي على الدرس',
+    notesPh: 'اكتب هنا اللي عايز تفتكره من الدرس…',
+    notesHint: 'بتتحفظ على جهازك، وترجعلك كل مرة تفتح الدرس.',
+    notesSaved: 'اتحفظت ✓',
+    notesMine: 'ملاحظاتي',
+    notesMineSub: 'آخر الدروس اللي كتبت فيها.',
+    notesEmpty: 'لسه مفيش ملاحظات. افتح أي درس واكتب ملاحظتك.',
     recTitle: 'مرشح لك',
     recSub: 'الدروس اللي تبدأ بيها النهاردة — الأقل تقدمًا الأول.',
     recStart: 'ابدأ',
@@ -760,6 +824,22 @@ const en: Dict = {
     gameWhichTerm: 'Pick the term that matches the meaning',
     gameMath: 'Math challenge',
     gameMathSub: '10 sums in one minute — pick the right answer',
+    gameSpell: 'Spelling',
+    gameSpellSub: 'Build the English word from its letters — 8 words.',
+    spellClue: 'Meaning',
+    spellBuild: 'Tap the letters in order',
+    spellRight: 'Correct ✓',
+    spellWrong: (w) => `Not quite — the word is ${w}`,
+    spellNext: 'Next',
+    spellAgain: 'Play again',
+    gameLogic: 'Logic',
+    gameLogicSub: 'Continue the sequence and pick the next number — 8 rounds.',
+    logicWhatNext: 'What comes next?',
+    logicAgain: 'Play again',
+    gameGeo: 'Geography',
+    gameGeoSub: 'Capitals of the Arab world — 8 questions.',
+    geoCapitalOf: (c) => `What is the capital of ${c}?`,
+    geoAgain: 'Play again',
     gameMathAsk: 'What is the result?',
     gameTimeLeft: (s) => `${s}s left`,
     mistakesTitle: 'My mistakes',
@@ -784,6 +864,22 @@ const en: Dict = {
     dailyChallengeGo: 'Start the challenge',
     dailyChallengeDone: (r, total) => `You scored ${r} of ${total} today`,
     dailyChallengeAgain: 'Come back tomorrow for a new one',
+    adminSearch: 'Search students',
+    adminSort: 'Sort',
+    adminSortAnswered: 'Most answered',
+    adminSortName: 'Name',
+    adminExport: 'Export CSV',
+    adminSummary: 'Student summary',
+    adminExams: 'exams',
+    adminLessons: 'lessons with answers',
+    adminLast: 'Last activity',
+    notesTitle: 'My notes on this lesson',
+    notesPh: 'Write what you want to remember from this lesson…',
+    notesHint: 'Saved on this device and shown every time you open the lesson.',
+    notesSaved: 'Saved ✓',
+    notesMine: 'My notes',
+    notesMineSub: 'Lessons you wrote notes on.',
+    notesEmpty: 'No notes yet. Open a lesson and write one.',
     recTitle: 'Recommended for you',
     recSub: 'Lessons worth starting today — least progress first.',
     recStart: 'Start',
