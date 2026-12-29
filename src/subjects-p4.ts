@@ -1,6 +1,7 @@
 import type { Subject, Unit } from './types';
 import { arabicUnitsP4 } from './content-p4-arabic';
 import { socialUnitsP4 } from './content-p4-social';
+import { mathUnitsP4 } from './content-p4-math';
 import { buildExamsP4 } from './exams-p4';
 
 /**
@@ -42,11 +43,26 @@ export const subjectsP4: Subject[] = [
         bookUrl: BOOK + '/Social_studies_prim4_t1.pdf',
         units: tag('p4-ss', socialUnitsP4),
     },
+    {
+        id: 'p4-math',
+        name: 'Mathematics',
+        nameAr: 'الرياضيات',
+        glyphEn: 'M',
+        glyphAr: 'ر',
+        accent: '#34d399',
+        accent2: '#38bdf8',
+        lang: 'en',
+        blurb: 'Place value, big numbers, comparing, ordering and rounding',
+        book: 'Mathematics — Grade 4, Term 1 (English edition)',
+        bookUrl: BOOK + '/Math_EN_P4_T1.pdf',
+        units: tag('p4-math', mathUnitsP4),
+    },
 ];
 
 export function examsForP4() {
     return buildExamsP4([
         { id: 'p4-ar', units: arabicUnitsP4 },
         { id: 'p4-ss', units: socialUnitsP4 },
+        { id: 'p4-math', units: mathUnitsP4 },
     ]);
 }
