@@ -3015,13 +3015,22 @@ function GamesView({ lang, level, onBack }: { lang: Lang; level: number; onBack:
 
 const PLAN_KEY = 'p2-plan-pace:v1';
 
+const PACE_MIN = 1;
+const PACE_MAX = 30;
+
 function readPace(): number {
     try {
         const n = Number(localStorage.getItem(PLAN_KEY));
-        return n === 1 || n === 2 || n === 3 ? n : 2;
+        if (!Number.isFinite(n)) return 2;
+        const whole = Math.round(n);
+        return whole >= PACE_MIN && whole <= PACE_MAX ? whole : 2;
     } catch (e) {
         return 2;
     }
+}
+
+function clampPace(n: number): number {
+    return Math.min(PACE_MAX, Math.max(PACE_MIN, Math.round(n) || PACE_MIN));
 }
 
 function savePace(n: number) {
@@ -3033,6 +3042,8 @@ function savePace(n: number) {
 function PlanView({ lang, onOpen, onBack }: { lang: Lang; onOpen: (sid: string, lid: string) => void; onBack: () => void }) {
     const { data } = useAnswers();
     const [pace, setPace] = useState<number>(() => readPace());
+    const [paceDraft, setPaceDraft] = useState<string>(() => String(readPace()));
+    const [customOpen, setCustomOpen] = useState<boolean>(() => readPace() > 3);
 
     const all = useMemo(() => {
         const rows: { sid: string; s: Subject; l: Lesson; title: string; done: number; total: number }[] = [];
@@ -3103,7 +3114,66 @@ function PlanView({ lang, onOpen, onBack }: { lang: Lang; onOpen: (sid: string, 
                                 {lang === 'ar' ? `${n} في اليوم` : `${n} a day`}
                             </button>
                         ))}
+                        <button
+                            type="button"
+                            className={`p2-style-pill${pace > 3 ? ' is-on' : ''}`}
+                            aria-pressed={pace > 3}
+                            onClick={() => setCustomOpen((v) => !v)}
+                        >
+                            {lang === 'ar' ? 'مخصص' : 'Custom'}
+                        </button>
                     </div>
+
+                    {(customOpen || pace > 3) && (
+                        <div className="p2-plan-custom">
+                            <label className="p2-plan-custom-lbl" htmlFor="p2-pace-input">
+                                {lang === 'ar' ? 'كام درس في اليوم؟' : 'How many lessons a day?'}
+                            </label>
+                            <input
+                                id="p2-pace-input"
+                                className="p2-plan-input"
+                                type="number"
+                                inputMode="numeric"
+                                min={PACE_MIN}
+                                max={PACE_MAX}
+                                step={1}
+                                dir="ltr"
+                                value={paceDraft}
+                                onChange={(ev) => setPaceDraft(ev.target.value)}
+                                onBlur={() => {
+                                    const n = clampPace(Number(paceDraft));
+                                    setPace(n);
+                                    savePace(n);
+                                    setPaceDraft(String(n));
+                                }}
+                                onKeyDown={(ev) => {
+                                    if (ev.key === 'Enter') {
+                                        const n = clampPace(Number(paceDraft));
+                                        setPace(n);
+                                        savePace(n);
+                                        setPaceDraft(String(n));
+                                    }
+                                }}
+                            />
+                            <button
+                                type="button"
+                                className="p2-btn p2-plan-apply"
+                                onClick={() => {
+                                    const n = clampPace(Number(paceDraft));
+                                    setPace(n);
+                                    savePace(n);
+                                    setPaceDraft(String(n));
+                                }}
+                            >
+                                {lang === 'ar' ? 'طبّق' : 'Apply'}
+                            </button>
+                            <p className="p2-plan-custom-hint">
+                                {lang === 'ar'
+                                    ? `من ${PACE_MIN} إلى ${PACE_MAX} درس في اليوم`
+                                    : `From ${PACE_MIN} to ${PACE_MAX} lessons a day`}
+                            </p>
+                        </div>
+                    )}
 
                     {shown.map((day) => (
                         <section className="p2-plan-day" key={day.offset}>
@@ -4871,18 +4941,20 @@ function BottomNav({
     onSubjects,
     onProgress,
     onExams,
+    onPlan,
 }: {
     lang: Lang;
-    active: 'home' | 'subjects' | 'progress' | 'exams';
+    active: 'home' | 'subjects' | 'progress' | 'exams' | 'plan';
     onHome: () => void;
     onSubjects: () => void;
     onProgress: () => void;
     onExams: () => void;
 }) {
     const t = T[lang];
-    const items: { id: 'home' | 'subjects' | 'progress' | 'exams'; label: string; glyph: string; on: () => void }[] = [
+    const items: { id: 'home' | 'subjects' | 'progress' | 'exams' | 'plan'; label: string; glyph: string; on: () => void }[] = [
         { id: 'home', label: t.navHome, glyph: '⌂', on: onHome },
         { id: 'subjects', label: t.navSubjects, glyph: '▤', on: onSubjects },
+        { id: 'plan', label: t.navPlan, glyph: '▦', on: onPlan },
         { id: 'progress', label: t.navProgress, glyph: '◧', on: onProgress },
         { id: 'exams', label: t.navExams, glyph: '◈', on: onExams },
     ];
@@ -5103,6 +5175,82 @@ export function App() {
         return () => document.removeEventListener('pointerdown', onDown, true);
     }, []);
 
+    /* Swipe between the bottom-bar pages, in bar order. Horizontal intent only:
+       the gesture is ignored when the finger is mostly vertical, when it starts
+       inside a horizontally scrolling strip or a field, and while a sheet is open. */
+    useEffect(() => {
+        let x0 = 0;
+        let y0 = 0;
+        let live = false;
+        const order = ['home', 'plan', 'progress', 'exams'] as const;
+        const current = (): (typeof order)[number] =>
+            route.plan
+                ? 'plan'
+                : route.dash
+                  ? 'progress'
+                  : route.mode === 'exam' || route.exam
+                    ? 'exams'
+                    : route.subject
+                      ? 'home'
+                      : 'home';
+        const goto = (id: (typeof order)[number]) => {
+            if (id === 'home') go({ dash: false, plan: false, saved: false, cards: false, games: false, mistakes: false, report: false, books: false, quick: false, daily: false, subject: null, lesson: null, exam: null, mode: 'explain' });
+            else if (id === 'plan') go({ plan: true, dash: false, subject: null, lesson: null, exam: null, mode: 'explain' });
+            else if (id === 'progress') go({ dash: true, plan: false, subject: null, lesson: null, exam: null, mode: 'explain' });
+            else go({ dash: false, plan: false, subject: null, lesson: null, exam: null, mode: 'exam' });
+        };
+        const onStart = (ev: TouchEvent) => {
+            if (ev.touches.length !== 1) return;
+            const t = ev.target as HTMLElement | null;
+            if (!t) return;
+            if (document.querySelector('.p2-modal, .p2-sheet, .p2-intro')) return;
+            if (t.closest('input, textarea, select, .p2-flash-scope, .p2-xseg, .p2-chips, .p2-plan-pace, .p2-zoom, .p2-xnav, [data-noswipe]')) return;
+            /* leave the screen edges to the browser's own back gesture */
+            if (ev.touches[0].clientX < 24 || ev.touches[0].clientX > window.innerWidth - 24) return;
+            x0 = ev.touches[0].clientX;
+            y0 = ev.touches[0].clientY;
+            live = true;
+        };
+        const onMove = (ev: TouchEvent) => {
+            if (!live) return;
+            const t = ev.touches[0];
+            if (!t) return;
+            const dx = t.clientX - x0;
+            const dy = t.clientY - y0;
+            /* only claim the gesture once it is clearly horizontal, so vertical
+               scrolling and the browser's own back swipe never fight us */
+            if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6 && ev.cancelable) ev.preventDefault();
+        };
+        const onEnd = (ev: TouchEvent) => {
+            if (!live) return;
+            live = false;
+            const t = ev.changedTouches[0];
+            if (!t) return;
+            const dx = t.clientX - x0;
+            const dy = t.clientY - y0;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+            if (window.scrollY > 8 && Math.abs(dy) > 40) return;
+            const at = order.indexOf(current());
+            if (at < 0) return;
+            /* Reading direction decides which way the next page lies: in English
+               the next page comes from the right, so you swipe left; in Arabic
+               it comes from the left, so you swipe right. */
+            const forward = lang === 'ar' ? dx > 0 : dx < 0;
+            const next = at + (forward ? 1 : -1);
+            if (next < 0 || next >= order.length) return;
+            if (rail) setRail(false);
+            goto(order[next]);
+        };
+        document.addEventListener('touchstart', onStart, { passive: true });
+        document.addEventListener('touchmove', onMove, { passive: false });
+        document.addEventListener('touchend', onEnd, { passive: true });
+        return () => {
+            document.removeEventListener('touchstart', onStart);
+            document.removeEventListener('touchmove', onMove);
+            document.removeEventListener('touchend', onEnd);
+        };
+    }, [route, lang, rail]);
+
     const go = (patch: Partial<Route>) => {
         const next: Route = { ...route, ...patch };
         setRoute(next);
@@ -5316,18 +5464,21 @@ export function App() {
                 <BottomNav
                     lang={lang}
                     active={
-                        route.dash
-                            ? 'progress'
-                            : route.mode === 'exam' || route.exam
-                              ? 'exams'
-                              : route.subject
-                                ? 'subjects'
-                                : 'home'
+                        route.plan
+                            ? 'plan'
+                            : route.dash
+                              ? 'progress'
+                              : route.mode === 'exam' || route.exam
+                                ? 'exams'
+                                : route.subject
+                                  ? 'subjects'
+                                  : 'home'
                     }
                     onHome={() => go({ dash: false, subject: null, lesson: null, exam: null, mode: 'explain' })}
                     onSubjects={() => setRail(true)}
                     onProgress={() => go({ dash: true, subject: null, lesson: null, exam: null })}
                     onExams={() => go({ dash: false, subject: null, lesson: null, exam: null, mode: 'exam' })}
+                    onPlan={() => go({ plan: true, dash: false, subject: null, lesson: null, exam: null })}
                 />
             )}
 

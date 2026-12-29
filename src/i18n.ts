@@ -205,6 +205,7 @@ type Dict = {
     navSubjects: string;
     navProgress: string;
     navExams: string;
+    navPlan: string;
     railRecent: string;
     openSubject: string;
     booksTitle: string;
@@ -508,6 +509,7 @@ const ar: Dict = {
     navSubjects: 'المواد',
     navProgress: 'تقدّمي',
     navExams: 'امتحانات',
+    navPlan: 'المخطط',
     railRecent: 'آخر اللي فتحته',
     openSubject: 'افتح المادة',
     booksTitle: 'الكتب الرسمية',
@@ -809,6 +811,7 @@ const en: Dict = {
     navSubjects: 'Subjects',
     navProgress: 'Progress',
     navExams: 'Exams',
+    navPlan: 'Planner',
     railRecent: 'Recently opened',
     openSubject: 'Open subject',
     booksTitle: 'Official books',

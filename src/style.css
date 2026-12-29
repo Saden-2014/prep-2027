@@ -7098,3 +7098,51 @@ body,
 @media (prefers-reduced-motion: reduce) {
     .p2-spin { animation-duration: 2.4s; }
 }
+
+/* ---------- five-tab bottom bar + custom planner pace ---------- */
+.p2-nav-btn { padding-inline: 2px; }
+.p2-nav-lbl {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 380px) {
+    .p2-nav { gap: 0; }
+    .p2-nav-btn { min-width: 0; }
+    .p2-nav-lbl { font-size: 0.6rem; letter-spacing: -0.01em; }
+    .p2-nav-ico { font-size: 1rem; }
+}
+@media (min-width: 381px) and (max-width: 430px) {
+    .p2-nav-lbl { font-size: 0.66rem; }
+}
+
+.p2-plan-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 12px 14px;
+    border-radius: var(--r-card);
+    border: 1px solid var(--p2-line);
+    background: rgba(255, 255, 255, 0.035);
+}
+.p2-plan-custom-lbl { flex: 1 1 100%; font-size: 0.82rem; color: var(--p2-ink2); }
+.p2-plan-input {
+    width: 84px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--p2-line);
+    background: rgba(0, 0, 0, 0.22);
+    color: var(--p2-ink);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+.p2-plan-input:focus-visible {
+    outline: 2px solid var(--p2-ac);
+    outline-offset: 1px;
+}
+.p2-plan-apply { width: auto; min-height: 42px; padding-inline: 18px; }
+.p2-plan-custom-hint { flex: 1 1 100%; margin: 0; font-size: 0.74rem; color: var(--p2-ink3); }
