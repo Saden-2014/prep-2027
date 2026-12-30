@@ -247,13 +247,23 @@ private fun SubjectCard(s: Subject, arabic: Boolean, snapshot: Snapshot, onClick
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                // real progress: answered questions over the real total for this subject
-                LinearProgressIndicator(
-                    progress = { frac },
-                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                    color = parseColor(s.accent),
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                // real progress: answered questions over the real total for this subject,
+                // with the percentage beside it so the first answer visibly moves a number
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LinearProgressIndicator(
+                        progress = { frac },
+                        modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        color = parseColor(s.accent),
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "${(frac * 100).toInt()}%",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
