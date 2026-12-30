@@ -67,8 +67,19 @@ fun LessonScreen(
     var showTerms by remember { mutableStateOf(true) }
     var burst by remember { mutableStateOf(0) }
     var showAch by remember { mutableStateOf(false) }
+    var lastGrade by remember { mutableStateOf<Float?>(null) }
+    var wrongPhase by remember { mutableStateOf(0) }
     val allLocked = lesson.questions.indices.all { snapshot.locked.contains("${lesson.id}:$it") }
     LaunchedEffect(allLocked) { if (allLocked) showAch = true }
+    val allCorrect = lesson.questions.indices.all { (snapshot.grades["${lesson.id}:$it"] ?: 0f) >= 1f }
+    LaunchedEffect(lastGrade) {
+        val g = lastGrade ?: return@LaunchedEffect
+        if (g < 1f) {
+            wrongPhase = 0
+            kotlinx.coroutines.delay(750)
+            wrongPhase = 1
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     LazyColumn(
@@ -82,7 +93,7 @@ fun LessonScreen(
                     Text(if (arabic) "رجوع" else "Back")
                 }
                 Spacer(Modifier.width(10.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
                         text = lesson.titleFor(arabic),
                         fontSize = 18.sp,
@@ -96,6 +107,16 @@ fun LessonScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                MascotSlot(
+                    size = 54.dp,
+                    pose = when {
+                        allLocked -> if (allCorrect) MascotPose.Laugh else MascotPose.Happy
+                        lastGrade == null -> MascotPose.Thinking
+                        (lastGrade ?: 0f) >= 1f -> MascotPose.Celebrate
+                        wrongPhase == 0 -> MascotPose.Surprised
+                        else -> MascotPose.Sad
+                    }
+                )
             }
         }
 
@@ -145,6 +166,7 @@ fun LessonScreen(
                         } else {
                             Grade.written(typed[i] ?: "", q.answerText)
                         }
+                        lastGrade = grade
                         if (grade >= 1f) burst += 1
                         scope.launch {
                             repo.setAnswer(key, if (q.options.isNotEmpty()) (picked[i] ?: -1).toString() else (typed[i] ?: ""))

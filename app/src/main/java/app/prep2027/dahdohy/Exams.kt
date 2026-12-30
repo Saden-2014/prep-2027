@@ -138,6 +138,17 @@ fun ExamsScreen(subjects: List<Subject>, arabic: Boolean) {
             verticalArrangement = Arrangement.Center
         ) {
             val reduce = reduceMotion()
+            val pct = if (items.isNotEmpty()) score * 100 / items.size else 0
+            MascotSlot(
+                size = 110.dp,
+                mood = MascotMood.Raise,
+                pose = when {
+                    pct >= 90 -> MascotPose.Laugh
+                    pct >= 50 -> MascotPose.Happy
+                    else -> MascotPose.Sad
+                }
+            )
+            Spacer(Modifier.height(6.dp))
             val shown by animateIntAsState(
                 targetValue = score,
                 animationSpec = if (reduce) tween(0) else tween(durationMillis = 700),
@@ -158,9 +169,20 @@ fun ExamsScreen(subjects: List<Subject>, arabic: Boolean) {
                 fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(18.dp))
-            Button(onClick = { running = false }, shape = RoundedCornerShape(14.dp)) {
+            var askNew by remember { mutableStateOf(false) }
+            Button(onClick = { askNew = true }, shape = RoundedCornerShape(14.dp)) {
                 Text(if (arabic) "اختبار تاني" else "Another exam")
             }
+            DahdohyDialog(
+                visible = askNew,
+                title = if (arabic) "اختبار جديد؟" else "New exam?",
+                body = if (arabic) "النتيجة اللي ظهرت هتتقفل وتبدأ من الأول."
+                else "This result closes and you start again from the top.",
+                confirmLabel = if (arabic) "يلا" else "Start",
+                dismissLabel = if (arabic) "سيبها" else "Keep it",
+                onConfirm = { askNew = false; running = false },
+                onDismiss = { askNew = false }
+            )
         }
         return
     }

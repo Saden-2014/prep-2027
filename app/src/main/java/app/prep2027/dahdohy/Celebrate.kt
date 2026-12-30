@@ -76,6 +76,7 @@ fun AchievementReveal(
     subtitle: String,
     xp: Int,
     arabic: Boolean,
+    avatar: Int? = null,
     onDismiss: () -> Unit
 ) {
     val reduce = reduceMotion()
@@ -99,11 +100,7 @@ fun AchievementReveal(
                     Modifier.padding(22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(
-                        Modifier.size(74.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color(0xFFFFD36B), Color(0xFFFFA726)))),
-                        contentAlignment = Alignment.Center
-                    ) { Text("🏆", fontSize = 34.sp) }
+                    MascotSlot(size = 92.dp, pose = MascotPose.Celebrate, avatar = avatar)
                     Spacer(Modifier.height(12.dp))
                     Text(
                         text = if (arabic) "إنجاز جديد" else "New achievement",

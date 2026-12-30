@@ -34,7 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -142,7 +144,7 @@ fun WelcomeScreen(onHelp: () -> Unit, onAlone: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        MascotSlot(size = 88.dp, mood = MascotMood.Entry)
+        MascotSlot(size = 92.dp, mood = MascotMood.Entry, pose = MascotPose.Wave)
         Spacer(Modifier.height(14.dp))
         Text(
             text = stringResource(R.string.welcome_back),
@@ -182,11 +184,18 @@ fun WelcomeScreen(onHelp: () -> Unit, onAlone: () -> Unit) {
 
 @Composable
 fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) -> Unit, onNavigate: (String) -> Unit, onHelp: () -> Unit, avatar: Int = R.drawable.stage_prep2) {
+    var helpOpen by remember { mutableStateOf(false) }
+    var greeted by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(1500)
+        greeted = true
+    }
     val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
     val xp = Xp.total(snapshot, subjects)
     val level = Xp.level(xp)
     val inLevel = Xp.intoLevel(xp)
 
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -204,7 +213,11 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MascotSlot(size = 46.dp, avatar = avatar)
+                    MascotSlot(
+                        size = 50.dp,
+                        avatar = avatar,
+                        pose = if (greeted) MascotPose.Idle else MascotPose.Wave
+                    )
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -234,7 +247,7 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
                 )
-                HelpButton(onClick = onHelp, arabic = arabic)
+                HelpButton(onClick = { helpOpen = true }, arabic = arabic)
             }
             Text(
                 text = stringResource(R.string.grade_line),
@@ -246,6 +259,34 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
         itemsIndexed(subjects, key = { _, s -> s.id }) { idx, s ->
             SubjectCard(s, arabic, snapshot, idx) { onSubject(s.id) }
         }
+    }
+    DahdohySheet(visible = helpOpen, onDismiss = { helpOpen = false }) {
+        Text(
+            text = if (arabic) "مساعدة" else "Help",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = if (arabic) "تقدر تشوف جولة في التطبيق تاني، أو تكمّل لوحدك."
+            else "You can walk through the tour again, or carry on on your own.",
+            fontSize = 13.5.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(14.dp))
+        Button(
+            onClick = { helpOpen = false; onHelp() },
+            modifier = Modifier.fillMaxWidth().height(50.dp).pressScale(),
+            shape = RoundedCornerShape(14.dp)
+        ) { Text(if (arabic) "شوف الجولة تاني" else "Replay the tour") }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { helpOpen = false },
+            modifier = Modifier.fillMaxWidth().height(50.dp).pressScale(),
+            shape = RoundedCornerShape(14.dp)
+        ) { Text(if (arabic) "تمام" else "Got it") }
+    }
     }
 }
 
