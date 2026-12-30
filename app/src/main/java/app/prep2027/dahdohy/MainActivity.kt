@@ -23,6 +23,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -81,7 +86,18 @@ private fun App(nav: NavHostController = rememberNavController()) {
         }
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad)) {
-            NavHost(navController = nav, startDestination = "launch") {
+            NavHost(
+                navController = nav,
+                startDestination = "launch",
+                enterTransition = {
+                    fadeIn(tween(220)) + slideInHorizontally(tween(260)) { full -> full / 8 }
+                },
+                exitTransition = { fadeOut(tween(160)) },
+                popEnterTransition = { fadeIn(tween(200)) },
+                popExitTransition = {
+                    fadeOut(tween(160)) + slideOutHorizontally(tween(220)) { full -> full / 10 }
+                }
+            ) {
                 composable("launch") {
                     LaunchScreen(onDone = {
                         nav.navigate("welcome") { popUpTo("launch") { inclusive = true } }

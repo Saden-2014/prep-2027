@@ -1,5 +1,9 @@
 package app.prep2027.dahdohy
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,7 +124,7 @@ fun ExamsScreen(subjects: List<Subject>, arabic: Boolean) {
                             index = 0; picked = null; score = 0; finished = false; running = true
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().height(52.dp).pressScale(),
                     shape = RoundedCornerShape(14.dp)
                 ) { Text(if (arabic) "ابدأ" else "Start") }
             }
@@ -132,8 +137,20 @@ fun ExamsScreen(subjects: List<Subject>, arabic: Boolean) {
             modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
+            val reduce = reduceMotion()
+            val shown by animateIntAsState(
+                targetValue = score,
+                animationSpec = if (reduce) tween(0) else tween(durationMillis = 700),
+                label = "countUp"
+            )
+            val pop by animateFloatAsState(
+                targetValue = 1f,
+                animationSpec = if (reduce) tween(0) else spring(dampingRatio = 0.45f, stiffness = 300f),
+                label = "pop"
+            )
             Text(
-                text = (if (arabic) "نتيجتك: " else "Score: ") + "$score / ${items.size}",
+                text = (if (arabic) "نتيجتك: " else "Score: ") + "$shown / ${items.size}",
+                modifier = Modifier.graphicsLayer { scaleX = 0.9f + 0.1f * pop; scaleY = 0.9f + 0.1f * pop },
                 fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground
             )
             Text(
@@ -166,11 +183,16 @@ fun ExamsScreen(subjects: List<Subject>, arabic: Boolean) {
         q.q.options.forEachIndexed { oi, option ->
             val isRight = answered && oi == q.q.answerIndex
             val isWrong = answered && oi == picked && !isRight
-            val bg = when {
+            val bgTarget = when {
                 isRight -> Color(0xFF18875D).copy(alpha = 0.14f)
                 isWrong -> Color(0xFFD64545).copy(alpha = 0.12f)
                 else -> MaterialTheme.colorScheme.surface
             }
+            val bg by androidx.compose.animation.animateColorAsState(
+                targetValue = bgTarget,
+                animationSpec = androidx.compose.animation.core.tween(durationMillis = 240),
+                label = "examOpt"
+            )
             val edge = when {
                 isRight -> Color(0xFF18875D)
                 isWrong -> Color(0xFFD64545)
@@ -202,7 +224,7 @@ fun ExamsScreen(subjects: List<Subject>, arabic: Boolean) {
                     if (correct) score += 1
                     if (index + 1 >= items.size) finished = true else { index += 1; picked = null }
                 },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
+                modifier = Modifier.fillMaxWidth().height(50.dp).pressScale(),
                 shape = RoundedCornerShape(14.dp)
             ) { Text(if (index + 1 >= items.size) (if (arabic) "النتيجة" else "See score") else (if (arabic) "التالي" else "Next")) }
         } else {

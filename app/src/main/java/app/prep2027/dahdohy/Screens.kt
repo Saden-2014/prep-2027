@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -155,14 +157,14 @@ fun WelcomeScreen(onHelp: () -> Unit, onAlone: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = onHelp,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
+            modifier = Modifier.fillMaxWidth().height(54.dp).pressScale(),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) { Text(stringResource(R.string.help_me), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
             onClick = onAlone,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
+            modifier = Modifier.fillMaxWidth().height(54.dp).pressScale(),
             shape = RoundedCornerShape(16.dp)
         ) { Text(stringResource(R.string.on_my_own), fontSize = 16.sp) }
         Spacer(Modifier.height(18.dp))
@@ -203,16 +205,21 @@ fun HomeScreen(snapshot: Snapshot, onSubject: (String) -> Unit) {
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
-        items(subjects, key = { it.id }) { s ->
-            SubjectCard(s, arabic, snapshot) { onSubject(s.id) }
+        itemsIndexed(subjects, key = { _, s -> s.id }) { idx, s ->
+            SubjectCard(s, arabic, snapshot, idx) { onSubject(s.id) }
         }
     }
 }
 
 @Composable
-private fun SubjectCard(s: Subject, arabic: Boolean, snapshot: Snapshot, onClick: () -> Unit) {
+private fun SubjectCard(s: Subject, arabic: Boolean, snapshot: Snapshot, index: Int, onClick: () -> Unit) {
+    val reduce = reduceMotion()
+    val appear = enterAlpha(index, reduce)
     Card(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { alpha = appear; translationY = (1f - appear) * 18f }
+            .clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -235,6 +242,11 @@ private fun SubjectCard(s: Subject, arabic: Boolean, snapshot: Snapshot, onClick
                 val total = s.questionCount
                 val done = snapshot.subjectAnswered(s)
                 val frac = if (total > 0) done.toFloat() / total else 0f
+                val animatedFrac by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = frac,
+                    animationSpec = androidx.compose.animation.core.tween(durationMillis = 420),
+                    label = "bar"
+                )
                 Text(
                     text = s.nameFor(arabic),
                     fontSize = 16.sp,
@@ -251,7 +263,7 @@ private fun SubjectCard(s: Subject, arabic: Boolean, snapshot: Snapshot, onClick
                 // with the percentage beside it so the first answer visibly moves a number
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LinearProgressIndicator(
-                        progress = { frac },
+                        progress = { animatedFrac },
                         modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)),
                         color = parseColor(s.accent),
                         trackColor = MaterialTheme.colorScheme.surfaceVariant

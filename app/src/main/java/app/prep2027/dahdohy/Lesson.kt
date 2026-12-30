@@ -1,5 +1,11 @@
 package app.prep2027.dahdohy
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -160,8 +167,12 @@ private fun QuestionCard(
     val grade = snapshot.grades[key] ?: 0f
     val isChoice = question.options.isNotEmpty()
 
+    val reduce = reduceMotion()
+    val appear = enterAlpha(index, reduce)
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { alpha = appear; translationY = (1f - appear) * 22f },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -179,12 +190,17 @@ private fun QuestionCard(
                     val chosen = picked == oi
                     val correctOne = locked && oi == question.answerIndex
                     val wrongPick = locked && chosen && oi != question.answerIndex
-                    val bg = when {
+                    val bgTarget = when {
                         correctOne -> GREEN.copy(alpha = 0.14f)
                         wrongPick -> RED.copy(alpha = 0.12f)
                         chosen -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                         else -> Color.Transparent
                     }
+                    val bg by animateColorAsState(
+                        targetValue = bgTarget,
+                        animationSpec = tween(durationMillis = if (reduce) 0 else 260),
+                        label = "optBg"
+                    )
                     val edge = when {
                         correctOne -> GREEN
                         wrongPick -> RED
@@ -222,6 +238,7 @@ private fun QuestionCard(
                 Button(
                     onClick = onCheck,
                     enabled = if (isChoice) picked != null else typed.trim().length > 2,
+                    modifier = Modifier.pressScale(),
                     shape = RoundedCornerShape(12.dp)
                 ) { Text(if (arabic) "تحقّق" else "Check") }
             } else {
@@ -235,7 +252,12 @@ private fun QuestionCard(
                     grade <= 0f -> RED
                     else -> MaterialTheme.colorScheme.primary
                 }
-                Text(line, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = col)
+                AnimatedVisibility(
+                    visible = locked,
+                    enter = fadeIn(tween(if (reduce) 0 else 220)) + slideInVertically(tween(if (reduce) 0 else 240)) { it / 3 }
+                ) {
+                    Text(line, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = col)
+                }
                 if (!isChoice && grade < 1f) {
                     val miss = Grade.missing(typed, question.answerText)
                     if (miss.isNotEmpty()) {

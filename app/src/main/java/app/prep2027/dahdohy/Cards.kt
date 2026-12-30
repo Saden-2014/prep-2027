@@ -62,6 +62,12 @@ fun CardsScreen(subjects: List<Subject>, snapshot: Snapshot, repo: ProgressRepo,
     var index by remember { mutableStateOf(0) }
     var flipped by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val reduce = reduceMotion()
+    val enter by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = if (reduce) tween(0) else tween(durationMillis = 220),
+        label = "cardEnter"
+    )
     val rotation by animateFloatAsState(
         targetValue = if (flipped) 180f else 0f,
         animationSpec = tween(durationMillis = 420),
@@ -97,6 +103,8 @@ fun CardsScreen(subjects: List<Subject>, snapshot: Snapshot, repo: ProgressRepo,
                 .graphicsLayer {
                     rotationY = rotation
                     cameraDistance = 12f * density
+                    alpha = enter
+                    translationY = (1f - enter) * 16f
                 }
                 .clickable { flipped = !flipped },
             shape = RoundedCornerShape(22.dp),
@@ -140,7 +148,7 @@ fun CardsScreen(subjects: List<Subject>, snapshot: Snapshot, repo: ProgressRepo,
                 scope.launch { repo.markKnown(card.key, true) }
                 if (index < cards.size - 1) { index += 1; flipped = false }
             },
-            modifier = Modifier.fillMaxWidth().height(50.dp),
+            modifier = Modifier.fillMaxWidth().height(50.dp).pressScale(),
             shape = RoundedCornerShape(14.dp)
         ) { Text(if (arabic) "عرفتها ✓" else "I knew it ✓") }
     }
