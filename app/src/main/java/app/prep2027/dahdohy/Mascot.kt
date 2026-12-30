@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -90,6 +92,8 @@ fun MascotSlot(
     avatar: Int? = null
 ) {
     val reduce = reduceMotion()
+    val lowEnd = lowEndDevice()
+    val idle = !reduce && !lowEnd
     val loop = rememberInfiniteTransition(label = "mascot")
     val breath by loop.animateFloat(
         initialValue = 1f,
@@ -100,7 +104,7 @@ fun MascotSlot(
     val tilt by loop.animateFloat(
         initialValue = -2.4f,
         targetValue = 2.4f,
-        animationSpec = infiniteRepeatable(tween(4900, easing = LinearEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(4900, easing = Mx.standard), RepeatMode.Reverse),
         label = "tilt"
     )
     val pop = remember { Animatable(1f) }
@@ -121,8 +125,8 @@ fun MascotSlot(
     }
 
     val base = if (mood == MascotMood.Raise) 1.06f else 1f
-    val scale = if (reduce) base else base * breath * pop.value
-    val rotate = if (reduce) 0f else tilt
+    val scale = if (!idle) base * pop.value else base * breath * pop.value
+    val rotate = if (idle) tilt else 0f
     val shift = if (mood == MascotMood.Raise) -10f else bob.value
 
     Box(
@@ -136,8 +140,13 @@ fun MascotSlot(
             },
         contentAlignment = Alignment.Center
     ) {
+        val context = LocalContext.current
+        val density = LocalDensity.current
+        val artRes = avatar ?: MascotPose.art(pose)
+        val px = with(density) { size.roundToPx() }
+        val art = remember(artRes, px) { MascotArt.bitmap(context, artRes, px) }
         Image(
-            painter = painterResource(id = avatar ?: MascotPose.art(pose)),
+            bitmap = art,
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit

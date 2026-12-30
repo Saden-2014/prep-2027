@@ -45,6 +45,7 @@ import kotlinx.coroutines.delay
 fun CinematicLaunch(onReady: () -> Unit) {
     val context = LocalContext.current
     val reduce = reduceMotion()
+    val lowEnd = lowEndDevice()
     var progress by remember { mutableFloatStateOf(0f) }
     var loaded by remember { mutableFloatStateOf(0f) }
     val wordScale = remember { Animatable(if (reduce) 1f else 0.86f) }
@@ -58,7 +59,7 @@ fun CinematicLaunch(onReady: () -> Unit) {
         wordScale.animateTo(1f, tween(if (reduce) 0 else 720))
     }
     LaunchedEffect(Unit) {
-        if (!reduce) sweep.animateTo(1f, tween(durationMillis = 1800, easing = LinearEasing))
+        if (!reduce && !lowEnd) sweep.animateTo(1f, tween(durationMillis = 1800, easing = Mx.standard))
     }
     // real step 1: the curriculum really is read here
     LaunchedEffect(Unit) {

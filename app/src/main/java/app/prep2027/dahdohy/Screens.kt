@@ -63,7 +63,7 @@ fun LaunchScreen(onDone: () -> Unit) {
     val word = remember { Animatable(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current.density
 
-    LaunchedEffect(Unit) { orbit.animateTo(1f, tween(durationMillis = 1100, easing = LinearEasing)) }
+    LaunchedEffect(Unit) { orbit.animateTo(1f, tween(durationMillis = 1100, easing = Mx.standard)) }
     LaunchedEffect(Unit) {
         delay(700)
         word.snapTo(1f)
@@ -191,6 +191,7 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
         greeted = true
     }
     val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
+    val groupProgress = rememberGroupProgress(subjects.size, reduceMotion())
     val xp = Xp.total(snapshot, subjects)
     val level = Xp.level(xp)
     val inLevel = Xp.intoLevel(xp)
@@ -257,7 +258,7 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
             )
         }
         itemsIndexed(subjects, key = { _, s -> s.id }) { idx, s ->
-            SubjectCard(s, arabic, snapshot, idx) { onSubject(s.id) }
+            SubjectCard(s, arabic, snapshot, idx, groupProgress, subjects.size) { onSubject(s.id) }
         }
     }
     DahdohySheet(visible = helpOpen, onDismiss = { helpOpen = false }) {
@@ -291,13 +292,19 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
 }
 
 @Composable
-private fun SubjectCard(s: Subject, arabic: Boolean, snapshot: Snapshot, index: Int, onClick: () -> Unit) {
-    val reduce = reduceMotion()
-    val appear = enterAlpha(index, reduce)
+private fun SubjectCard(
+    s: Subject,
+    arabic: Boolean,
+    snapshot: Snapshot,
+    index: Int,
+    progress: androidx.compose.runtime.State<Float>,
+    count: Int,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer { alpha = appear; translationY = (1f - appear) * 18f }
+            .groupEnter(progress, index, count, rise = 18f)
             .clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

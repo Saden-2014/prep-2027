@@ -153,7 +153,8 @@ fun CorrectBurst(pulse: Int) {
             playing = false
         }
     }
-    if (progress > 0f && progress < 1f) {
+    val lowEnd = lowEndDevice()
+    if (!lowEnd && progress > 0f && progress < 1f) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val dots = 10
             repeat(dots) { i ->

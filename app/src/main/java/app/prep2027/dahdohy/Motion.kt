@@ -40,7 +40,7 @@ fun Modifier.pressScale(pressedScale: Float = 0.97f): Modifier = composed {
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 900f),
+        animationSpec = Mx.springPress<Float>(),
         label = "press"
     )
     this
@@ -53,7 +53,7 @@ fun enterAlpha(index: Int, reduce: Boolean): Float {
     val target = 1f
     val alpha by animateFloatAsState(
         targetValue = target,
-        animationSpec = if (reduce) tween(120) else tween(durationMillis = 260, delayMillis = (index.coerceAtMost(8)) * 45),
+        animationSpec = Mx.tweenDelayed<Float>(Mx.card, reduce, Mx.enterMillis(index, reduce), Mx.decelerate),
         label = "enterAlpha"
     )
     return alpha
