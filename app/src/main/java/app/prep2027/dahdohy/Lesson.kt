@@ -262,14 +262,11 @@ private fun QuestionCard(
                     }
                 }
             } else {
-                OutlinedTextField(
+                MxTextField(
                     value = typed,
                     onValueChange = onType,
-                    enabled = !locked,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(if (arabic) "اكتب إجابتك" else "Your answer") },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    shape = RoundedCornerShape(12.dp)
+                    label = if (arabic) "اكتب إجابتك" else "Your answer",
+                    enabled = !locked
                 )
             }
 
