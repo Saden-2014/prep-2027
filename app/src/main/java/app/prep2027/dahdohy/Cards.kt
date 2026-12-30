@@ -60,6 +60,7 @@ private fun buildCards(subjects: List<Subject>, arabic: Boolean): List<Card> {
 fun CardsScreen(subjects: List<Subject>, snapshot: Snapshot, repo: ProgressRepo, arabic: Boolean) {
     val cards = remember(subjects, arabic) { buildCards(subjects, arabic) }
     var index by remember { mutableStateOf(0) }
+    var toast by remember { mutableStateOf<String?>(null) }
     var flipped by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val reduce = reduceMotion()
@@ -88,8 +89,9 @@ fun CardsScreen(subjects: List<Subject>, snapshot: Snapshot, repo: ProgressRepo,
     val card = cards[index.coerceIn(0, cards.lastIndex)]
     val knownCount = cards.count { snapshot.isKnown(it.key) }
 
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     Column(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp)
+        modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
         Text(
             text = if (arabic) "الفلاش كاردز" else "Flashcards",
@@ -151,10 +153,13 @@ fun CardsScreen(subjects: List<Subject>, snapshot: Snapshot, repo: ProgressRepo,
         Button(
             onClick = {
                 scope.launch { repo.markKnown(card.key, true) }
+                toast = if (arabic) "اتحفظت" else "Saved as known"
                 if (index < cards.size - 1) { index += 1; flipped = false }
             },
             modifier = Modifier.fillMaxWidth().height(50.dp).pressScale(),
             shape = RoundedCornerShape(14.dp)
         ) { Text(if (arabic) "عرفتها ✓" else "I knew it ✓") }
+    }
+    MxToast(message = toast, bottomPadding = 24.dp) { toast = null }
     }
 }

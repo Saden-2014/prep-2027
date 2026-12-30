@@ -68,9 +68,9 @@ object MascotArt {
  * single animation, so ten cards cost one animation object, not ten.
  */
 @Composable
-fun rememberGroupProgress(count: Int, reduce: Boolean): State<Float> {
+fun rememberGroupProgress(count: Int, reduce: Boolean, resetKey: Any? = null): State<Float> {
     val anim = remember { Animatable(0f) }
-    LaunchedEffect(count, reduce) {
+    LaunchedEffect(count, reduce, resetKey) {
         anim.snapTo(0f)
         if (count > 0) {
             val total = Mx.card + Mx.stagger * min(count, Mx.maxStaggerIndex)

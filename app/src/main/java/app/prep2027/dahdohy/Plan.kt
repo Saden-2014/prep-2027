@@ -1,6 +1,14 @@
 package app.prep2027.dahdohy
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +47,8 @@ private data class DayPlan(val dayLabel: String, val lessons: List<Pair<Subject,
 @Composable
 fun PlannerScreen(subjects: List<Subject>, snapshot: Snapshot, arabic: Boolean) {
     var pace by remember { mutableStateOf(2) }
+    var openDay by remember { mutableStateOf(0) }
+    val reduce = reduceMotion()
 
     val remaining = ArrayList<Pair<Subject, Lesson>>()
     subjects.forEach { s ->
@@ -83,6 +93,8 @@ fun PlannerScreen(subjects: List<Subject>, snapshot: Snapshot, arabic: Boolean) 
         return
     }
 
+    val dayProgress = rememberGroupProgress(days.size, reduce, resetKey = pace)
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(16.dp),
@@ -112,27 +124,59 @@ fun PlannerScreen(subjects: List<Subject>, snapshot: Snapshot, arabic: Boolean) 
         }
         items(days.size) { di ->
             val day = days[di]
+            val open = openDay == di
+            val turn by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (open) 180f else 0f,
+                animationSpec = Mx.tween(Mx.feedback, reduce),
+                label = "dayChevron"
+            )
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .groupEnter(dayProgress, di, days.size, rise = 16f),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(Modifier.padding(14.dp)) {
-                    Text(day.dayLabel, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(6.dp))
-                    day.lessons.forEach { (s, l) ->
-                        Text(
-                            text = l.titleFor(arabic),
-                            fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = s.nameFor(arabic),
-                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(6.dp))
+                    Row(
+                        Modifier.fillMaxWidth().pressScale().clickable { openDay = if (open) -1 else di },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(day.dayLabel, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                if (arabic) "${day.lessons.size} دروس" else "${day.lessons.size} lessons",
+                                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text("⌄", fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.graphicsLayer { rotationZ = turn })
+                    }
+                    AnimatedVisibility(
+                        visible = open,
+                        enter = fadeIn(Mx.tween(Mx.feedback, reduce)) +
+                            expandVertically(Mx.tween(Mx.card, reduce, Mx.decelerate)),
+                        exit = fadeOut(Mx.tween(Mx.feedback, reduce)) +
+                            shrinkVertically(Mx.tween(Mx.feedback, reduce, Mx.accelerate))
+                    ) {
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            day.lessons.forEach { (s, l) ->
+                                Text(
+                                    text = l.titleFor(arabic),
+                                    fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = s.nameFor(arabic),
+                                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.height(6.dp))
+                            }
+                        }
                     }
                 }
             }
