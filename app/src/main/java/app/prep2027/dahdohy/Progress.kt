@@ -16,8 +16,10 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "da
 data class Snapshot(
     val answers: Map<String, String>,
     val locked: Set<String>,
-    val grades: Map<String, Float>
+    val grades: Map<String, Float>,
+    val knownCards: Set<String> = emptySet()
 ) {
+    fun isKnown(cardKey: String): Boolean = knownCards.contains(cardKey)
     fun answered(lessonId: String): Int = answers.keys.count { it.startsWith("$lessonId:") }
     fun correct(lessonId: String, total: Int): Int {
         var n = 0
@@ -32,8 +34,12 @@ data class Snapshot(
     fun subjectAnswered(subject: Subject): Int =
         subject.units.sumOf { u -> u.lessons.sumOf { answered(it.id) } }
 
+    /** lessons that have at least one answer on this device */
+    fun lessonsStarted(subject: Subject): Int =
+        subject.units.sumOf { u -> u.lessons.count { answered(it.id) > 0 } }
+
     companion object {
-        val Empty = Snapshot(emptyMap(), emptySet(), emptyMap())
+        val Empty = Snapshot(emptyMap(), emptySet(), emptyMap(), emptySet())
     }
 }
 
@@ -42,12 +48,14 @@ class ProgressRepo(private val context: Context) {
     private val K_ANSWERS = stringPreferencesKey("answers")
     private val K_LOCKED = stringPreferencesKey("locked")
     private val K_GRADES = stringPreferencesKey("grades")
+    private val K_KNOWN = stringPreferencesKey("known_cards")
 
     val state: Flow<Snapshot> = context.dataStore.data.map { p ->
         Snapshot(
             answers = parseObject(p[K_ANSWERS]),
             locked = parseArray(p[K_LOCKED]),
-            grades = parseObject(p[K_GRADES]).mapValues { it.value.toFloatOrNull() ?: 0f }
+            grades = parseObject(p[K_GRADES]).mapValues { it.value.toFloatOrNull() ?: 0f },
+            knownCards = parseArray(p[K_KNOWN])
         )
     }
 
@@ -68,6 +76,15 @@ class ProgressRepo(private val context: Context) {
             val g = JSONObject(p[K_GRADES] ?: "{}")
             g.put(key, grade)
             p[K_GRADES] = g.toString()
+        }
+    }
+
+    suspend fun markKnown(cardKey: String, known: Boolean) {
+        context.dataStore.edit { p ->
+            val arr = JSONArray(p[K_KNOWN] ?: "[]")
+            val set = (0 until arr.length()).map { arr.getString(it) }.toMutableSet()
+            if (known) set.add(cardKey) else set.remove(cardKey)
+            p[K_KNOWN] = JSONArray(set.toList()).toString()
         }
     }
 
