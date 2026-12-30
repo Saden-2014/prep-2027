@@ -192,12 +192,14 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
     }
     val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
     val groupProgress = rememberGroupProgress(subjects.size, reduceMotion())
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val xp = Xp.total(snapshot, subjects)
     val level = Xp.level(xp)
     val inLevel = Xp.intoLevel(xp)
 
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
@@ -205,7 +207,20 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            PromoSlider(arabic = arabic, onAction = onNavigate, avatar = avatar)
+            // scroll-linked, draw-phase only: the slider settles back as it leaves the top,
+            // and because the state is read inside the layer block nothing recomposes
+            Box(
+                Modifier.graphicsLayer {
+                    val offset = listState.firstVisibleItemScrollOffset
+                    val t = (offset / 520f).coerceIn(0f, 1f)
+                    val k = 1f - 0.05f * t
+                    scaleX = k
+                    scaleY = k
+                    alpha = 1f - 0.55f * t
+                }
+            ) {
+                PromoSlider(arabic = arabic, onAction = onNavigate, avatar = avatar)
+            }
         }
         item {
             Card(
