@@ -65,18 +65,23 @@ fun CardsScreen(subjects: List<Subject>, snapshot: Snapshot, repo: ProgressRepo,
     val reduce = reduceMotion()
     val enter by animateFloatAsState(
         targetValue = 1f,
-        animationSpec = if (reduce) tween(0) else tween(durationMillis = 220),
+        animationSpec = Mx.tween(Mx.card, reduce),
         label = "cardEnter"
     )
     val rotation by animateFloatAsState(
         targetValue = if (flipped) 180f else 0f,
-        animationSpec = tween(durationMillis = 420),
+        animationSpec = Mx.tween(Mx.slider, reduce),
         label = "flip"
     )
 
     if (cards.isEmpty()) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
-            Text(if (arabic) "مفيش كروت" else "No cards")
+            MxEmpty(
+                title = if (arabic) "مفيش كروت لسه" else "No cards yet",
+                body = if (arabic) "الكروت بتتبني من مصطلحات الدروس. افتح درس فيه مصطلحات وهتلاقيها هنا."
+                else "Cards come from the lesson terms. Open a lesson with terms and they show up here.",
+                actionLabel = if (arabic) "روح لبيتي" else "Go home"
+            ) { }
         }
         return
     }

@@ -2,6 +2,7 @@ package app.prep2027.dahdohy
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -67,6 +69,18 @@ fun PlannerScreen(subjects: List<Subject>, snapshot: Snapshot, arabic: Boolean) 
         i += pace
         d += 1
         if (d == 2) cal.add(Calendar.DAY_OF_YEAR, 1)
+    }
+
+    if (days.isEmpty()) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+            MxEmpty(
+                title = if (arabic) "مفيش دروس فاضلة" else "Nothing left to plan",
+                body = if (arabic) "كل الدروس اتقفلت. افتح أي درس تراجعه تاني."
+                else "Every lesson is answered. Open any lesson to go over it again.",
+                actionLabel = if (arabic) "روح لبيتي" else "Go home"
+            ) { }
+        }
+        return
     }
 
     LazyColumn(
