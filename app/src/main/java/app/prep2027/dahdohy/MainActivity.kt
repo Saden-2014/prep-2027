@@ -46,9 +46,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Tab(val route: String, val labelAr: String, val labelEn: String, val glyph: String)
+data class Tab(val route: String, val labelAr: String, val labelEn: String, val glyph: String)
 
-private val TABS = listOf(
+val TABS = listOf(
     Tab("home", "بيتي", "Home", "⌂"),
     Tab("plan", "المخطط", "Planner", "▦"),
     Tab("cards", "الكروت", "Cards", "▤"),
@@ -68,28 +68,26 @@ private fun App(nav: NavHostController = rememberNavController()) {
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showBar = TABS.any { it.route == route }
+    val reduceMotionNow = reduceMotion()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    TABS.forEach { tab ->
-                        NavigationBarItem(
-                            selected = route == tab.route,
-                            onClick = {
-                                if (route != tab.route) {
-                                    nav.navigate(tab.route) {
-                                        popUpTo("home")
-                                        launchSingleTop = true
-                                    }
-                                }
-                            },
-                            icon = { Text(tab.glyph, fontSize = 17.sp) },
-                            label = { Text(if (arabic) tab.labelAr else tab.labelEn, fontSize = 11.sp) }
-                        )
+                DahdohyBottomBar(
+                    tabs = TABS,
+                    route = route,
+                    arabic = arabic,
+                    onSelect = { target ->
+                        if (route != target) {
+                            nav.navigate(target) {
+                                popUpTo("home") { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
                     }
-                }
+                )
             }
         }
     ) { pad ->
@@ -98,12 +96,22 @@ private fun App(nav: NavHostController = rememberNavController()) {
                 navController = nav,
                 startDestination = "launch",
                 enterTransition = {
-                    fadeIn(tween(220)) + slideInHorizontally(tween(260)) { full -> full / 8 }
+                    fadeIn(Mx.tween<Float>(Mx.page, reduceMotionNow, Mx.decelerate)) +
+                        slideInHorizontally(
+                            Mx.tween<androidx.compose.ui.unit.IntOffset>(Mx.page, reduceMotionNow, Mx.decelerate)
+                        ) { full -> full / 8 }
                 },
-                exitTransition = { fadeOut(tween(160)) },
-                popEnterTransition = { fadeIn(tween(200)) },
+                exitTransition = {
+                    fadeOut(Mx.tween<Float>(Mx.feedback, reduceMotionNow, Mx.accelerate))
+                },
+                popEnterTransition = {
+                    fadeIn(Mx.tween<Float>(Mx.page, reduceMotionNow, Mx.decelerate))
+                },
                 popExitTransition = {
-                    fadeOut(tween(160)) + slideOutHorizontally(tween(220)) { full -> full / 10 }
+                    fadeOut(Mx.tween<Float>(Mx.feedback, reduceMotionNow, Mx.accelerate)) +
+                        slideOutHorizontally(
+                            Mx.tween<androidx.compose.ui.unit.IntOffset>(Mx.feedback, reduceMotionNow, Mx.accelerate)
+                        ) { full -> full / 10 }
                 }
             ) {
                 composable("launch") {
