@@ -142,6 +142,8 @@ fun WelcomeScreen(onHelp: () -> Unit, onAlone: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
+        MascotSlot(size = 88.dp, mood = MascotMood.Entry)
+        Spacer(Modifier.height(14.dp))
         Text(
             text = stringResource(R.string.welcome_back),
             fontSize = 24.sp,
@@ -179,10 +181,11 @@ fun WelcomeScreen(onHelp: () -> Unit, onAlone: () -> Unit) {
 /* ---------------- home ---------------- */
 
 @Composable
-fun HomeScreen(snapshot: Snapshot, onSubject: (String) -> Unit) {
-    val context = LocalContext.current
-    val subjects = remember { Content.subjects(context) }
+fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) -> Unit, onNavigate: (String) -> Unit, onHelp: () -> Unit, avatar: Int = R.drawable.stage_prep2) {
     val arabic = LocalConfiguration.current.locales[0].language.startsWith("ar")
+    val xp = Xp.total(snapshot, subjects)
+    val level = Xp.level(xp)
+    val inLevel = Xp.intoLevel(xp)
 
     LazyColumn(
         modifier = Modifier
@@ -192,12 +195,47 @@ fun HomeScreen(snapshot: Snapshot, onSubject: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(
-                text = stringResource(R.string.my_subjects),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
+            PromoSlider(arabic = arabic, onAction = onNavigate, avatar = avatar)
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MascotSlot(size = 46.dp, avatar = avatar)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = (if (arabic) "المستوى " else "Level ") + "$level",
+                            fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = "$inLevel / ${Xp.PER_LEVEL} XP",
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        LinearProgressIndicator(
+                            progress = { inLevel.toFloat() / Xp.PER_LEVEL },
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+                        )
+                    }
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.my_subjects),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f)
+                )
+                HelpButton(onClick = onHelp, arabic = arabic)
+            }
             Text(
                 text = stringResource(R.string.grade_line),
                 fontSize = 13.sp,

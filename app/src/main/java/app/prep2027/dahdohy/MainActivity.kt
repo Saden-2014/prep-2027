@@ -13,6 +13,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -57,6 +62,9 @@ private fun App(nav: NavHostController = rememberNavController()) {
     val snapshot by repo.state.collectAsState(initial = Snapshot.Empty)
     val subjects = remember { Content.subjects(context) }
     val arabic = Locale.getDefault().language.startsWith("ar")
+    val scope = rememberCoroutineScope()
+    val mode by produceState<String?>(initialValue = null) { value = repo.onboardingMode() }
+    var tourStep by remember { mutableStateOf(-1) }
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showBar = TABS.any { it.route == route }
@@ -99,18 +107,43 @@ private fun App(nav: NavHostController = rememberNavController()) {
                 }
             ) {
                 composable("launch") {
-                    LaunchScreen(onDone = {
-                        nav.navigate("welcome") { popUpTo("launch") { inclusive = true } }
+                    CinematicLaunch(onReady = {
+                        val next = when {
+                            mode == null -> "welcome"
+                            snapshot.age == null -> "age"
+                            else -> "home"
+                        }
+                        nav.navigate(next) { popUpTo("launch") { inclusive = true } }
                     })
                 }
                 composable("welcome") {
                     WelcomeScreen(
-                        onHelp = { nav.navigate("home") { popUpTo("welcome") { inclusive = true } } },
-                        onAlone = { nav.navigate("home") { popUpTo("welcome") { inclusive = true } } }
+                        onHelp = {
+                            scope.launch { repo.setOnboarding("help") }
+                            nav.navigate("age") { popUpTo("welcome") { inclusive = true } }
+                            tourStep = 0
+                        },
+                        onAlone = {
+                            scope.launch { repo.setOnboarding("alone") }
+                            nav.navigate("age") { popUpTo("welcome") { inclusive = true } }
+                        }
                     )
                 }
+                composable("age") {
+                    AgeScreen(arabic = arabic, onDone = { picked ->
+                        scope.launch { repo.setAge(picked) }
+                        nav.navigate("home") { popUpTo("age") { inclusive = true } }
+                    })
+                }
                 composable("home") {
-                    HomeScreen(snapshot = snapshot, onSubject = { id -> nav.navigate("subject/$id") })
+                    HomeScreen(
+                        snapshot = snapshot,
+                        subjects = subjects,
+                        onSubject = { id -> nav.navigate("subject/$id") },
+                        onNavigate = { route -> if (TABS.any { it.route == route }) nav.navigate(route) { launchSingleTop = true } },
+                        onHelp = { tourStep = 0 },
+                        avatar = MascotStages.forAge(snapshot.age ?: 12)
+                    )
                 }
                 composable("plan") {
                     PlannerScreen(subjects = subjects, snapshot = snapshot, arabic = arabic)
@@ -144,6 +177,30 @@ private fun App(nav: NavHostController = rememberNavController()) {
                             onBack = { nav.popBackStack() }
                         )
                     }
+                }
+            }
+            if (tourStep in 0..(TOUR.size - 1)) {
+                Box(Modifier.fillMaxSize()) {
+                    TourOverlay(
+                        step = tourStep,
+                        arabic = arabic,
+                        onNext = {
+                            if (tourStep >= TOUR.lastIndex) {
+                                tourStep = -1
+                            } else {
+                                tourStep += 1
+                                val r = TOUR[tourStep].route
+                                nav.navigate(r) { launchSingleTop = true }
+                            }
+                        },
+                        onPrev = {
+                            if (tourStep > 0) {
+                                tourStep -= 1
+                                nav.navigate(TOUR[tourStep].route) { launchSingleTop = true }
+                            }
+                        },
+                        onSkip = { tourStep = -1 }
+                    )
                 }
             }
         }

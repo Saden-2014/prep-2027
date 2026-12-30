@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,7 +19,8 @@ data class Snapshot(
     val answers: Map<String, String>,
     val locked: Set<String>,
     val grades: Map<String, Float>,
-    val knownCards: Set<String> = emptySet()
+    val knownCards: Set<String> = emptySet(),
+    val age: Int? = null
 ) {
     fun isKnown(cardKey: String): Boolean = knownCards.contains(cardKey)
     fun answered(lessonId: String): Int = answers.keys.count { it.startsWith("$lessonId:") }
@@ -49,13 +52,17 @@ class ProgressRepo(private val context: Context) {
     private val K_LOCKED = stringPreferencesKey("locked")
     private val K_GRADES = stringPreferencesKey("grades")
     private val K_KNOWN = stringPreferencesKey("known_cards")
+    private val K_ONBOARD = stringPreferencesKey("onboard_mode")
+    private val K_XP = stringPreferencesKey("xp_events")
+    private val K_AGE = intPreferencesKey("age")
 
     val state: Flow<Snapshot> = context.dataStore.data.map { p ->
         Snapshot(
             answers = parseObject(p[K_ANSWERS]),
             locked = parseArray(p[K_LOCKED]),
             grades = parseObject(p[K_GRADES]).mapValues { it.value.toFloatOrNull() ?: 0f },
-            knownCards = parseArray(p[K_KNOWN])
+            knownCards = parseArray(p[K_KNOWN]),
+            age = p[K_AGE]
         )
     }
 
@@ -77,6 +84,25 @@ class ProgressRepo(private val context: Context) {
             g.put(key, grade)
             p[K_GRADES] = g.toString()
         }
+    }
+
+    /** null until the student has chosen on the welcome screen; then "help" or "alone". */
+    suspend fun onboardingMode(): String? {
+        val p = context.dataStore.data.first()
+        return p[K_ONBOARD]
+    }
+
+    /** The age the student gives once; it picks which stage character they get. */
+    suspend fun setAge(value: Int) {
+        context.dataStore.edit { it[K_AGE] = value }
+    }
+
+    suspend fun setOnboarding(mode: String) {
+        context.dataStore.edit { it[K_ONBOARD] = mode }
+    }
+
+    suspend fun resetOnboarding() {
+        context.dataStore.edit { it.remove(K_ONBOARD) }
     }
 
     suspend fun markKnown(cardKey: String, known: Boolean) {

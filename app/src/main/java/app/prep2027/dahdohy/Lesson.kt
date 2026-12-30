@@ -32,6 +32,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -63,9 +65,14 @@ fun LessonScreen(
     val picked = remember { mutableStateMapOf<Int, Int>() }
     val typed = remember { mutableStateMapOf<Int, String>() }
     var showTerms by remember { mutableStateOf(true) }
+    var burst by remember { mutableStateOf(0) }
+    var showAch by remember { mutableStateOf(false) }
+    val allLocked = lesson.questions.indices.all { snapshot.locked.contains("${lesson.id}:$it") }
+    LaunchedEffect(allLocked) { if (allLocked) showAch = true }
 
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -138,6 +145,7 @@ fun LessonScreen(
                         } else {
                             Grade.written(typed[i] ?: "", q.answerText)
                         }
+                        if (grade >= 1f) burst += 1
                         scope.launch {
                             repo.setAnswer(key, if (q.options.isNotEmpty()) (picked[i] ?: -1).toString() else (typed[i] ?: ""))
                             repo.lock(key, grade)
@@ -146,6 +154,16 @@ fun LessonScreen(
                 )
             }
         }
+    }
+    CorrectBurst(pulse = burst)
+    AchievementReveal(
+        visible = showAch,
+        title = if (arabic) "خلصت الدرس" else "Lesson complete",
+        subtitle = if (arabic) "كل الأسئلة اتقفلت، وده شغل حقيقي" else "Every question answered, real work done",
+        xp = Xp.PER_LESSON_DONE,
+        arabic = arabic,
+        onDismiss = { showAch = false }
+    )
     }
 }
 
