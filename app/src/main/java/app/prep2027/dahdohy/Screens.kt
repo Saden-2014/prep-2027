@@ -272,8 +272,33 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
-        itemsIndexed(subjects, key = { _, s -> s.id }) { idx, s ->
-            SubjectCard(s, arabic, snapshot, idx, groupProgress, subjects.size) { onSubject(s.id) }
+        item {
+            val answered = subjects.sumOf { s -> s.units.sumOf { u -> u.lessons.sumOf { snapshot.answered(it.id) } } }
+            val done = subjects.sumOf { s -> s.units.sumOf { u -> u.lessons.count { l -> l.questions.isNotEmpty() && snapshot.answered(l.id) == l.questions.size } } }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomeStat(if (arabic) "إجابات" else "Answers", "$answered")
+                HomeStat(if (arabic) "دروس كاملة" else "Full lessons", "$done")
+                HomeStat(if (arabic) "كروت" else "Cards", "${snapshot.knownCards.size}")
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { onNavigate("subjects") },
+                    modifier = Modifier.weight(1f).height(48.dp).pressScale(),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text(if (arabic) "المواد" else "Subjects") }
+                OutlinedButton(
+                    onClick = { onNavigate("plan") },
+                    modifier = Modifier.weight(1f).height(48.dp).pressScale(),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text(if (arabic) "المخطط" else "Planner") }
+                OutlinedButton(
+                    onClick = { onNavigate("cards") },
+                    modifier = Modifier.weight(1f).height(48.dp).pressScale(),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text(if (arabic) "الكروت" else "Cards") }
+            }
         }
     }
     DahdohySheet(visible = helpOpen, onDismiss = { helpOpen = false }) {
@@ -307,7 +332,7 @@ fun HomeScreen(snapshot: Snapshot, subjects: List<Subject>, onSubject: (String) 
 }
 
 @Composable
-private fun SubjectCard(
+fun SubjectCard(
     s: Subject,
     arabic: Boolean,
     snapshot: Snapshot,
@@ -378,6 +403,19 @@ private fun SubjectCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeStat(label: String, value: String) {
+    Card(
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Text(value, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(label, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

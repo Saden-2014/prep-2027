@@ -17,6 +17,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -25,7 +26,9 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -52,13 +55,20 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-data class Tab(val route: String, val labelAr: String, val labelEn: String, val glyph: String)
+data class Tab(
+    val route: String,
+    val labelAr: String,
+    val labelEn: String,
+    val glyph: String,
+    val raised: Boolean = false
+)
 
 val TABS = listOf(
-    Tab("home", "بيتي", "Home", "⌂"),
-    Tab("plan", "المخطط", "Planner", "▦"),
-    Tab("cards", "الكروت", "Cards", "▤"),
-    Tab("exams", "امتحانات", "Exams", "◈")
+    Tab("profile", "حسابي", "Profile", "☺"),
+    Tab("exams", "الامتحانات", "Exams", "◈"),
+    Tab("home", "الرئيسية", "Home", "⌂", raised = true),
+    Tab("study", "المذاكرة", "Study", "✎"),
+    Tab("subjects", "المواد", "Subjects", "▤")
 )
 
 @Composable
@@ -73,8 +83,14 @@ private fun App(nav: NavHostController = rememberNavController()) {
     var tourStep by remember { mutableStateOf(-1) }
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
-    val showBar = TABS.any { it.route == route }
+    var menuOpen by remember { mutableStateOf(false) }
+    val showBar = TABS.any { it.route == route } || route == "more"
+    val onMenuPage = route == "more" || menuOpen
     val reduceMotionNow = reduceMotion()
+    LaunchedEffect(snapshot.quality, snapshot.reduceOverride) {
+        MotionPrefs.quality = snapshot.quality
+        MotionPrefs.reduceOverride = snapshot.reduceOverride
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -85,8 +101,22 @@ private fun App(nav: NavHostController = rememberNavController()) {
                     tabs = TABS,
                     route = route,
                     arabic = arabic,
+                    menuOpen = onMenuPage,
+                    onToggleMenu = {
+                        if (onMenuPage) {
+                            menuOpen = false
+                            nav.navigate("home") {
+                                popUpTo("home") { inclusive = false }
+                                launchSingleTop = true
+                            }
+                        } else {
+                            menuOpen = true
+                            nav.navigate("more") { launchSingleTop = true }
+                        }
+                    },
                     onSelect = { target ->
                         if (route != target) {
+                            menuOpen = false
                             nav.navigate(target) {
                                 popUpTo("home") { saveState = true }
                                 launchSingleTop = true
@@ -104,6 +134,23 @@ private fun App(nav: NavHostController = rememberNavController()) {
                 .padding(pad)
                 .windowInsetsPadding(WindowInsets.systemBars)
                 .imePadding()
+                .pointerInput(route) {
+                    var total = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = {
+                            if (total < -140f && route != "more") {
+                                menuOpen = true
+                                nav.navigate("more") { launchSingleTop = true }
+                            } else if (total > 140f && route == "more") {
+                                menuOpen = false
+                                nav.navigate("home") { launchSingleTop = true }
+                            }
+                            total = 0f
+                        },
+                        onHorizontalDrag = { _, delta -> total += delta }
+                    )
+                }
         ) {
             NavHost(
                 navController = nav,
@@ -164,6 +211,48 @@ private fun App(nav: NavHostController = rememberNavController()) {
                         onNavigate = { route -> if (TABS.any { it.route == route }) nav.navigate(route) { launchSingleTop = true } },
                         onHelp = { tourStep = 0 },
                         avatar = MascotStages.forAge(snapshot.age ?: 12)
+                    )
+                }
+                composable("more") {
+                    MoreScreen(arabic = arabic) { target ->
+                        menuOpen = false
+                        nav.navigate(target) { launchSingleTop = true }
+                    }
+                }
+                composable("subjects") {
+                    SubjectsScreen(
+                        snapshot = snapshot,
+                        subjects = subjects,
+                        arabic = arabic,
+                        onSubject = { id -> nav.navigate("subject/$id") }
+                    )
+                }
+                composable("study") {
+                    StudyScreen(
+                        subjects = subjects,
+                        snapshot = snapshot,
+                        arabic = arabic,
+                        onLesson = { sid, lid -> nav.navigate("lesson/$sid/$lid") }
+                    )
+                }
+                composable("profile") {
+                    ProfileScreen(
+                        snapshot = snapshot,
+                        subjects = subjects,
+                        arabic = arabic,
+                        onSettings = { nav.navigate("settings") }
+                    )
+                }
+                composable("achievements") {
+                    AchievementsScreen(snapshot = snapshot, subjects = subjects, arabic = arabic)
+                }
+                composable("settings") {
+                    SettingsScreen(
+                        snapshot = snapshot,
+                        arabic = arabic,
+                        onQuality = { q -> scope.launch { repo.setQuality(q) } },
+                        onReduce = { on -> scope.launch { repo.setReduceMotion(on) } },
+                        onReplayTour = { tourStep = 0 }
                     )
                 }
                 composable("plan") {

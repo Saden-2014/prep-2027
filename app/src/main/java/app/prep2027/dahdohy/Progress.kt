@@ -20,7 +20,9 @@ data class Snapshot(
     val locked: Set<String>,
     val grades: Map<String, Float>,
     val knownCards: Set<String> = emptySet(),
-    val age: Int? = null
+    val age: Int? = null,
+    val quality: String? = null,
+    val reduceOverride: Boolean? = null
 ) {
     fun isKnown(cardKey: String): Boolean = knownCards.contains(cardKey)
     fun answered(lessonId: String): Int = answers.keys.count { it.startsWith("$lessonId:") }
@@ -55,6 +57,8 @@ class ProgressRepo(private val context: Context) {
     private val K_ONBOARD = stringPreferencesKey("onboard_mode")
     private val K_XP = stringPreferencesKey("xp_events")
     private val K_AGE = intPreferencesKey("age")
+    private val K_QUALITY = stringPreferencesKey("quality")
+    private val K_REDUCE = stringPreferencesKey("reduce_motion")
 
     val state: Flow<Snapshot> = context.dataStore.data.map { p ->
         Snapshot(
@@ -62,7 +66,13 @@ class ProgressRepo(private val context: Context) {
             locked = parseArray(p[K_LOCKED]),
             grades = parseObject(p[K_GRADES]).mapValues { it.value.toFloatOrNull() ?: 0f },
             knownCards = parseArray(p[K_KNOWN]),
-            age = p[K_AGE]
+            age = p[K_AGE],
+            quality = p[K_QUALITY],
+            reduceOverride = when (p[K_REDUCE]) {
+                "on" -> true
+                "off" -> false
+                else -> null
+            }
         )
     }
 
@@ -90,6 +100,24 @@ class ProgressRepo(private val context: Context) {
     suspend fun onboardingMode(): String? {
         val p = context.dataStore.data.first()
         return p[K_ONBOARD]
+    }
+
+    /** "standard" or "lite". Null means the device decided. */
+    suspend fun setQuality(value: String?) {
+        context.dataStore.edit { prefs ->
+            if (value == null) prefs.remove(K_QUALITY) else prefs[K_QUALITY] = value
+        }
+    }
+
+    /** true or false forces the choice; null follows the system setting. */
+    suspend fun setReduceMotion(value: Boolean?) {
+        context.dataStore.edit { prefs ->
+            when (value) {
+                null -> prefs.remove(K_REDUCE)
+                true -> prefs[K_REDUCE] = "on"
+                false -> prefs[K_REDUCE] = "off"
+            }
+        }
     }
 
     /** The age the student gives once; it picks which stage character they get. */

@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 fun reduceMotion(): Boolean {
     val context = LocalContext.current
-    return remember {
+    val systemOff = remember {
         try {
             Settings.Global.getFloat(
                 context.contentResolver,
@@ -32,6 +32,8 @@ fun reduceMotion(): Boolean {
             false
         }
     }
+    // the student's own switch wins over the system setting, and Lite counts as reduced
+    return MotionPrefs.reduced(systemOff)
 }
 
 /** Press feedback: the surface dips a little while a finger is on it. */

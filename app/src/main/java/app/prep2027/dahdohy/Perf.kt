@@ -22,11 +22,22 @@ import kotlin.math.min
  * What this device can afford. The signals come from the platform itself, never from the
  * model name: a low-RAM device or a small memory class turns the expensive extras off.
  */
+/** The student's own choice, kept in one place so every component sees it without plumbing. */
+object MotionPrefs {
+    @Volatile var quality: String? = null
+    @Volatile var reduceOverride: Boolean? = null
+
+    fun lite(): Boolean = quality == "lite"
+    fun reduced(systemScaleZero: Boolean): Boolean = reduceOverride ?: (systemScaleZero || lite())
+}
+
 @Composable
 fun lowEndDevice(): Boolean {
     val context = LocalContext.current
     return remember {
-        try {
+        if (MotionPrefs.lite()) {
+            true
+        } else try {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             am.isLowRamDevice || am.memoryClass <= 128
         } catch (e: Exception) {
