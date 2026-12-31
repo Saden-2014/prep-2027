@@ -88,7 +88,9 @@ fun PromoSlider(arabic: Boolean, onAction: (String) -> Unit, avatar: Int? = null
     LaunchedEffect(state.currentPage, touching, resumed) {
         if (reduce || touching || !resumed) return@LaunchedEffect
         delay(4800)
-        state.animateScrollToPage(state.currentPage + 1)
+        // Lite fades between slides instead of sliding them
+        if (MotionPrefs.lite()) state.scrollToPage(state.currentPage + 1)
+        else state.animateScrollToPage(state.currentPage + 1)
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -104,9 +106,11 @@ fun PromoSlider(arabic: Boolean, onAction: (String) -> Unit, avatar: Int? = null
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer {
-                            alpha = 1f - 0.35f * kotlin.math.abs(offset)
-                            scaleX = 1f - 0.04f * kotlin.math.abs(offset)
-                            scaleY = 1f - 0.04f * kotlin.math.abs(offset)
+                            val d = kotlin.math.abs(offset)
+                            alpha = 1f - 0.35f * d
+                            val k = if (MotionPrefs.lite()) 1f else 1f - 0.04f * d
+                            scaleX = k
+                            scaleY = k
                         }
                         .clip(RoundedCornerShape(22.dp))
                         .background(Brush.linearGradient(listOf(slide.from, slide.to)))
